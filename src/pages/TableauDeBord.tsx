@@ -8,6 +8,7 @@ import { compteursDuJour } from '../passages'
 import { peutVoir } from '../roles'
 import { useUtilisateur } from '../utilisateur'
 import { TableauFile } from './FileAttente'
+import { ListeNotifications } from './NotificationsPage'
 
 const LIBELLE_RDV: Record<RendezVous['statut'], string> = { confirme: 'Confirmé', 'a-venir': 'À venir', annule: 'Annulé' }
 
@@ -75,8 +76,8 @@ export function TableauDeBordAccueil() {
         </div>
         <div className="pile">
           <RendezVousDuJour />
-          <Carte titre="Notifications récentes" icone={Bell}>
-            <p className="a-venir">Aucune notification. Les messages des médecins arriveront ici (étape 2).</p>
+          <Carte titre="Notifications récentes" icone={Bell} actions={<Link to="/notifications">Voir tout ›</Link>}>
+            <ListeNotifications max={4} />
           </Carte>
         </div>
       </div>
@@ -92,7 +93,7 @@ export function RendezVousDuJour({ medecinId, titre = 'Rendez-vous à venir' }: 
   const jour = dateISO(new Date())
   const liste = rdvs.filter((r) => r.date === jour && (!medecinId || r.medecinId === medecinId)).sort((a, b) => a.heure.localeCompare(b.heure))
   return (
-    <Carte titre={titre} icone={Star} className="carte-rdv">
+    <Carte titre={titre} icone={Star} className="carte-rdv" actions={<Link to="/rendez-vous">Voir tout ›</Link>}>
       {liste.length === 0 ? (
         <p className="a-venir">Aucun rendez-vous aujourd'hui.</p>
       ) : (

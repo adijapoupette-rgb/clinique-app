@@ -1,4 +1,4 @@
-import { Play, Stethoscope, User } from 'lucide-react'
+import { Bell, Play, Stethoscope, User } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { BadgeStatut, Carte, Chargement } from '../components/ui'
 import { dateISO } from '../db/donneesTest'
@@ -8,6 +8,7 @@ import { fileDuJour } from '../passages'
 import { useUtilisateur } from '../utilisateur'
 import { calculerAge } from '../utils/texte'
 import { appelerPatient, TableauFile } from './FileAttente'
+import { EnvoyerMessage, ListeNotifications } from './NotificationsPage'
 import { RendezVousDuJour } from './TableauDeBord'
 
 /** Tâche 1.10 : espace du médecin — sa file d'attente, « Appeler », son agenda du jour. */
@@ -77,6 +78,10 @@ export function EspaceMedecin() {
         </div>
         <div className="pile">
           <RendezVousDuJour medecinId={utilisateur?.medecinId} titre="Agenda du jour" />
+          <Carte titre="Mes notifications" icone={Bell} actions={<Link to="/notifications">Voir tout ›</Link>}>
+            <ListeNotifications max={3} />
+          </Carte>
+          <EnvoyerMessage />
           <Carte titre="Aujourd'hui">
             <ul className="resume-jour">
               {miens.map((p) => (

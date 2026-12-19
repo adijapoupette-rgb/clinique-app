@@ -143,3 +143,61 @@ describe('espace médecin et consultation', () => {
     expect(within(suivant).getByText(/LOUA/)).toBeTruthy()
   })
 })
+
+describe('étape 2 : rendez-vous et notifications', () => {
+  it('l\'accueil programme un RDV dans un créneau libre ; le médecin est prévenu', async () => {
+    localStorage.setItem('medigest-utilisateur', JSON.stringify({ role: 'accueil', nom: 'Agent d\'accueil' }))
+    ouvrirApp('/rendez-vous/nouveau')
+    fireEvent.click(await screen.findByRole('button', { name: 'Pneumologie' }))
+    // un seul médecin dans ce service : il est choisi tout seul ; on prend le dernier jour proposé
+    await screen.findByLabelText('Autre date')
+    const boutonsJour = document.querySelectorAll('.choix-boutons.jours button')
+    fireEvent.click(boutonsJour[boutonsJour.length - 1])
+    fireEvent.click(await screen.findByRole('button', { name: '15:00' }))
+    fireEvent.change(screen.getByLabelText('Rechercher le patient'), { target: { value: 'Diarra' } })
+    fireEvent.click(await screen.findByRole('button', { name: /DIARRA Fatou/ }))
+    fireEvent.change(screen.getByPlaceholderText(/Contrôle, Suivi grossesse/), { target: { value: 'Asthme' } })
+    fireEvent.click(screen.getByRole('button', { name: /Confirmer le RDV/ }))
+
+    // L'agenda du jour choisi montre le RDV
+    expect(await screen.findByText(/Asthme/)).toBeTruthy()
+
+    // Le Dr BAMBA voit une notification
+    cleanup()
+    localStorage.setItem('medigest-utilisateur', JSON.stringify({ role: 'medecin', nom: 'Dr BAMBA Ibrahim', medecinId: 'medecin:bamba-ibrahim' }))
+    ouvrirApp('/notifications')
+    expect(await screen.findByText(/Nouveau RDV : DIARRA Fatou/)).toBeTruthy()
+    expect(screen.getByRole('link', { name: /Notifications : 1 non lue/ })).toBeTruthy()
+  })
+
+  it('confirmer l\'arrivée d\'un patient avec RDV en un clic → constantes → file d\'attente', async () => {
+    localStorage.setItem('medigest-utilisateur', JSON.stringify({ role: 'accueil', nom: 'Agent d\'accueil' }))
+    ouvrirApp('/rendez-vous')
+    const ligne = (await screen.findByText('SORO Mariam')).closest('li')!
+    fireEvent.click(within(ligne).getByRole('button', { name: /Arrivé/ }))
+    // Page des constantes du patient
+    expect(await screen.findByRole('heading', { name: /Constantes — Suivi grossesse/ })).toBeTruthy()
+    fireEvent.change(screen.getByLabelText('Température'), { target: { value: '37' } })
+    fireEvent.click(screen.getByRole('button', { name: /Enregistrer les constantes/ }))
+    // Dans la file : type RDV
+    cleanup()
+    ouvrirApp('/file-attente')
+    const l = (await screen.findByText(/SORO Mariam/)).closest('tr')!
+    expect(within(l).getByText('RDV')).toBeTruthy()
+    expect(within(l).getByText('En attente')).toBeTruthy()
+  })
+
+  it('le médecin annule un RDV : l\'accueil reçoit une notification', async () => {
+    localStorage.setItem('medigest-utilisateur', JSON.stringify({ role: 'medecin', nom: 'Dr KONÉ Awa', medecinId: 'medecin:kone-awa' }))
+    window.confirm = () => true
+    ouvrirApp('/rendez-vous')
+    const ligne = (await screen.findByText('KOUAMÉ Pascal')).closest('li')!
+    fireEvent.click(within(ligne).getByRole('button', { name: /Annuler le RDV/ }))
+    expect(await within(ligne).findByText('Annulé')).toBeTruthy()
+
+    cleanup()
+    localStorage.setItem('medigest-utilisateur', JSON.stringify({ role: 'accueil', nom: 'Agent d\'accueil' }))
+    ouvrirApp('/notifications')
+    expect(await screen.findByText(/Rendez-vous annulé : KOUAMÉ Pascal/)).toBeTruthy()
+  })
+})

@@ -426,3 +426,48 @@ main { padding: 20px; }
 @media (max-width: 520px) {
   .utilisateur-nom { display: none; }
 }
+
+/* =====================================================================
+   Étape 2 : rendez-vous et notifications
+   ===================================================================== */
+.barre-date { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+.barre-date strong { font-size: 18px; min-width: 200px; text-align: center; }
+.barre-date input, .barre-date select { font: inherit; padding: 8px 10px; border: 1px solid var(--bordure); border-radius: 10px; }
+.liste-rdv.agenda li { grid-template-columns: 76px 1fr auto; }
+.rdv-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.rdv-annule { opacity: 0.6; }
+.rdv-annule .rdv-qui strong { text-decoration: line-through; }
+.choix-creneau { display: flex; flex-direction: column; gap: 12px; margin-bottom: 12px; }
+.choix-boutons.jours button { min-height: 44px; padding: 8px 14px; }
+.choix-boutons.jours input { font: inherit; padding: 8px 10px; border: 1px solid var(--bordure); border-radius: 10px; }
+.creneaux { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
+.creneaux button { min-height: 46px; border-radius: 10px; border: 2px solid var(--vert); background: #effbf6; color: #0b7a55; font-size: 16px; font-weight: 700; }
+.creneaux button:disabled { border-color: var(--bordure); background: #eef1f6; color: #a3aec2; text-decoration: line-through; cursor: not-allowed; }
+.creneaux button.choisi { background: var(--vert); color: white; }
+.patient-choisi { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: var(--bleu-clair); padding: 12px; border-radius: 10px; margin-bottom: 12px; }
+.resultats-courts { list-style: none; padding: 0; margin: 8px 0; display: flex; flex-direction: column; gap: 6px; }
+.resultats-courts .bouton { justify-content: flex-start; width: 100%; white-space: normal; text-align: left; }
+.liste-simple { margin: 0 0 12px; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.horaires { border: 1px solid var(--bordure); border-radius: 12px; padding: 12px 16px; margin: 0 0 12px; }
+.horaires legend { font-weight: 700; padding: 0 6px; }
+.horaires-heures { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-top: 10px; }
+.horaires-heures input { font: inherit; padding: 6px 8px; border: 1px solid var(--bordure); border-radius: 8px; }
+.horaires-heures input[type=number] { width: 70px; }
+a.cloche { display: inline-flex; }
+.liste-notifs { list-style: none; margin: 0; padding: 0; }
+.liste-notifs button {
+  display: grid; grid-template-columns: 12px 22px 1fr auto; gap: 10px; align-items: center; width: 100%;
+  padding: 10px 4px; border: none; border-bottom: 1px solid var(--bordure); background: none; color: var(--texte); text-align: left; font-size: 15px;
+}
+.liste-notifs button:hover { background: var(--bleu-clair); }
+.liste-notifs svg { color: var(--bleu); }
+.pastille-notif { width: 10px; height: 10px; border-radius: 50%; background: transparent; }
+.non-lue .pastille-notif { background: var(--rouge); }
+.non-lue .notif-texte { font-weight: 600; }
+.notif-texte small { display: block; color: var(--gris); font-weight: 400; }
+.notif-heure { color: var(--gris); font-size: 14px; white-space: nowrap; }
+@media (max-width: 600px) {
+  .liste-rdv.agenda li { grid-template-columns: 64px 1fr; }
+  .rdv-actions { grid-column: 1 / -1; justify-content: flex-start; }
+}
+.horaires-heures select { font: inherit; padding: 6px 8px; border: 1px solid var(--bordure); border-radius: 8px; background: white; }

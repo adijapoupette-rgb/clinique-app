@@ -7,9 +7,21 @@ export type Service = {
   nom: string
 }
 
+/** Horaires de travail d'un médecin (tâche 2.1). Les mêmes heures chaque jour travaillé. */
+export type Horaires = {
+  jours: number[] // 1 = lundi … 6 = samedi, 0 = dimanche
+  debut: string // "08:00"
+  fin: string // "16:00"
+  pauseDebut?: string // "12:00"
+  pauseFin?: string // "13:00"
+  dureeRdv: number // minutes
+}
+
 export type Medecin = {
   _id: string // "medecin:kone-awa"
+  _rev?: string
   type: 'medecin'
+  horaires?: Horaires
   titre: string // "Dr"
   nom: string
   prenoms: string
@@ -63,6 +75,7 @@ export type StatutRendezVous = 'a-venir' | 'confirme' | 'annule'
 
 export type RendezVous = {
   _id: string // "rdv:2026-12-19T09:00:medecin:kone-awa"
+  _rev?: string
   type: 'rendez-vous'
   patientId: string
   medecinId: string
@@ -71,6 +84,10 @@ export type RendezVous = {
   heure: string // "09:00"
   motif: string
   statut: StatutRendezVous
+  /** Qui l'a programmé (« Accueil », « Dr KONÉ Awa ») */
+  creePar?: string
+  /** Rempli quand le patient est arrivé (tâche 2.4) */
+  passageId?: string
 }
 
 export type Constantes = {
@@ -134,4 +151,21 @@ export type ListeAssureurs = {
   liste: string[]
 }
 
-export type Document = Service | Medecin | Patient | RendezVous | Passage | Compteur | ListeAssureurs
+/** Destinataire d'une notification : l'accueil ou un médecin précis. */
+export type Destinataire = 'accueil' | `medecin:${string}`
+
+/** Notification interne (tâche 2.6). */
+export type Notification = {
+  _id: string // "notif:2026-12-19T10:05:00.000Z:abc"
+  _rev?: string
+  type: 'notification'
+  pour: Destinataire
+  de: string // « Dr KONÉ Awa », « Accueil », « MEDIGEST »
+  genre: 'rdv-annule' | 'rdv-nouveau' | 'agenda-modifie' | 'resultat' | 'message'
+  message: string
+  lien?: string // page à ouvrir, ex. "/rendez-vous?date=2026-12-20"
+  creeLe: string // date ISO
+  lue: boolean
+}
+
+export type Document = Service | Notification | Medecin | Patient | RendezVous | Passage | Compteur | ListeAssureurs
