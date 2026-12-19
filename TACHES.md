@@ -18,7 +18,7 @@ L'apparence suit les maquettes de `docs/maquettes/`.
 ## Étape 1 — Accueil, file d'attente et espace médecin (MVP 1)
 
 - [x] **1.1** Base de données locale (PouchDB) avec des données fictives : patients, médecins, services, rendez-vous. Bouton caché « Réinitialiser les données de test ».
-- [ ] **1.2** Choix de l'utilisateur au démarrage (« Je suis : Accueil / Médecin / Propriétaire ») et **droits par rôle** : chaque rôle ne voit que son menu et ses écrans.
+- [x] **1.2** Choix de l'utilisateur au démarrage (« Je suis : Accueil / Médecin / Propriétaire ») et **droits par rôle** : chaque rôle ne voit que son menu et ses écrans.
 - [ ] **1.3** **Rechercher un patient** par téléphone, nom ou n° de dossier. Avertir si un patient semblable existe déjà (anti-doublon).
 - [ ] **1.4** **Nouveau patient** : nom, prénoms, sexe, date de naissance (ou âge), téléphone, profession, commune/quartier, personne à prévenir. Numéro de dossier `MED-000001`.
 - [ ] **1.5** Les 3 cas d'admission : **carte d'assurance** (assureur, n° de carte, taux), **pièce d'identité** (type et n°), **sans document**. Liste d'assureurs modifiable.

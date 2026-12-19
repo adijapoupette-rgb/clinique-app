@@ -1,0 +1,50 @@
+// L'utilisateur choisi au démarrage. Il est gardé sur l'appareil (même après fermeture).
+// Les comptes avec code PIN remplaceront ce choix simple à la tâche 4.3.
+import { createContext, useContext, useState, type ReactNode } from 'react'
+import type { Role } from './roles'
+
+export type Utilisateur = {
+  role: Role
+  nom: string // "Agent d'accueil", "Dr KONÉ Awa", "Propriétaire"
+  medecinId?: string
+}
+
+const CLE = 'medigest-utilisateur'
+
+function lire(): Utilisateur | null {
+  try {
+    const texte = localStorage.getItem(CLE)
+    return texte ? (JSON.parse(texte) as Utilisateur) : null
+  } catch {
+    return null
+  }
+}
+
+type Contexte = {
+  utilisateur: Utilisateur | null
+  connecter: (u: Utilisateur) => void
+  deconnecter: () => void
+}
+
+const ContexteUtilisateur = createContext<Contexte | null>(null)
+
+export function FournisseurUtilisateur({ children }: { children: ReactNode }) {
+  const [utilisateur, setUtilisateur] = useState<Utilisateur | null>(lire)
+
+  const connecter = (u: Utilisateur) => {
+    localStorage.setItem(CLE, JSON.stringify(u))
+    setUtilisateur(u)
+  }
+  const deconnecter = () => {
+    localStorage.removeItem(CLE)
+    setUtilisateur(null)
+  }
+
+  return <ContexteUtilisateur.Provider value={{ utilisateur, connecter, deconnecter }}>{children}</ContexteUtilisateur.Provider>
+}
+
+export function useUtilisateur(): Contexte {
+  const c = useContext(ContexteUtilisateur)
+  if (!c) throw new Error('useUtilisateur doit être utilisé dans FournisseurUtilisateur')
+  return c
+}

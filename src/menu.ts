@@ -12,7 +12,7 @@ export type EntreeMenu = {
 }
 
 // Toutes les entrées des maquettes (accueil + médecin).
-// Le tri par rôle (chacun ne voit que son menu) arrive à la tâche 1.2.
+// Chaque rôle n'en voit qu'une partie : voir src/roles.ts.
 export const MENU: EntreeMenu[] = [
   { chemin: '/', libelle: 'Accueil', icone: Home, description: 'Tableau de bord : grandes cartes d\'action, compteurs du jour, file d\'attente, rendez-vous à venir et notifications.' },
   { chemin: '/patients', libelle: 'Patients', icone: User, description: 'Rechercher un patient (téléphone, nom, n° de dossier) et créer un nouveau patient sans doublon.' },
