@@ -20,7 +20,9 @@ const DROITS: Record<Role, string[] | 'tout'> = {
 /** Ce rôle a-t-il le droit d'ouvrir cette page ? */
 export function peutVoir(role: Role, chemin: string): boolean {
   const droits = DROITS[role]
-  return droits === 'tout' || droits.includes(chemin)
+  // "/patients/MED-000001" suit les droits de "/patients"
+  const rubrique = '/' + (chemin.split('/')[1] ?? '')
+  return droits === 'tout' || droits.includes(rubrique)
 }
 
 export function libelleRole(role: Role): string {

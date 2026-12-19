@@ -24,20 +24,39 @@ export type Assurance = {
   taux: number
 }
 
+export type PieceIdentite = {
+  type: string // "CNI", "Passeport", …
+  numero: string
+}
+
+/** Les 3 cas d'admission. */
+export type ModeAdmission = 'assurance' | 'piece' | 'aucun'
+
 export type Patient = {
   _id: string // "patient:MED-000001"
+  _rev?: string
   type: 'patient'
   numeroDossier: string // "MED-000001"
   nom: string
   prenoms: string
   sexe: 'F' | 'M'
   dateNaissance: string // "aaaa-mm-jj"
+  /** true si on ne connaissait que l'âge (date = 1er janvier de l'année estimée) */
+  dateApproximative?: boolean
   telephone: string // 10 chiffres, sans espaces
   profession: string
   commune: string
   quartier: string
   personneAPrevenir: { nom: string; telephone: string }
+  modeAdmission: ModeAdmission
   assurance: Assurance | null
+  pieceIdentite: PieceIdentite | null
+  /** Photos (image JPEG en texte « data: ») */
+  photo?: string
+  photoDocument?: string
+  /** Antécédents médicaux, chirurgicaux, allergies (rempli par le médecin) */
+  antecedents?: string
+  creeLe: string // date ISO
 }
 
 export type StatutRendezVous = 'a-venir' | 'confirme' | 'annule'
@@ -54,11 +73,65 @@ export type RendezVous = {
   statut: StatutRendezVous
 }
 
+export type Constantes = {
+  temperature?: number // °C
+  tensionSystolique?: number // mmHg (le 120 de 120/80)
+  tensionDiastolique?: number // mmHg (le 80 de 120/80)
+  frequenceCardiaque?: number // battements / min
+  poids?: number // kg
+  taille?: number // cm
+  prisesLe?: string // date ISO
+}
+
+export type LigneOrdonnance = {
+  medicament: string // "Paracétamol 1 g"
+  posologie: string // "1 comprimé 3 fois par jour pendant 3 jours"
+}
+
+export type Consultation = {
+  observations: string
+  diagnostic: string
+  examens: string[] // examens demandés
+  traitement: LigneOrdonnance[]
+  recommandations: string
+  clotureeLe?: string // date ISO
+}
+
+export type StatutPassage = 'en-attente' | 'en-consultation' | 'termine'
+
+/** Un passage = une venue du patient à la clinique (une ligne de la file d'attente). */
+export type Passage = {
+  _id: string // "passage:2026-12-19T10:05:00.000Z:MED-000002"
+  _rev?: string
+  type: 'passage'
+  patientId: string
+  date: string // "aaaa-mm-jj"
+  heureArrivee: string // "10:05"
+  avecRendezVous: boolean
+  rendezVousId?: string
+  motif: string
+  symptomes: string[]
+  serviceId: string
+  medecinId: string
+  statut: StatutPassage
+  constantes: Constantes
+  consultation?: Consultation
+}
+
 /** Garde le dernier numéro de dossier utilisé. */
 export type Compteur = {
   _id: 'compteur:dossier'
+  _rev?: string
   type: 'compteur'
   dernier: number
 }
 
-export type Document = Service | Medecin | Patient | RendezVous | Compteur
+/** Liste d'assureurs modifiable dans Paramètres. */
+export type ListeAssureurs = {
+  _id: 'parametre:assureurs'
+  _rev?: string
+  type: 'parametre'
+  liste: string[]
+}
+
+export type Document = Service | Medecin | Patient | RendezVous | Passage | Compteur | ListeAssureurs

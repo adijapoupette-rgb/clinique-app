@@ -1,24 +1,57 @@
 import { Lock } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { HashRouter, Route, Routes } from 'react-router-dom'
+import { HashRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { BarreDuHaut } from './components/BarreDuHaut'
 import { Menu } from './components/Menu'
 import { MENU } from './menu'
 import { ChoixUtilisateur } from './pages/ChoixUtilisateur'
+import { ConsultationPage } from './pages/ConsultationPage'
+import { ConstantesPassage } from './pages/ConstantesPassage'
+import { EspaceMedecin } from './pages/EspaceMedecin'
+import { FileAttente } from './pages/FileAttente'
+import { FormulairePatientPage } from './pages/FichePatientFormulaire'
+import { ListeConsultations, ListeExamens, ListeOrdonnances, PageRendezVous } from './pages/Listes'
+import { OrdonnancePage } from './pages/OrdonnancePage'
 import { PageVide } from './pages/PageVide'
 import { Parametres } from './pages/Parametres'
+import { FichePatient } from './pages/patient/FichePatient'
+import { NouveauPassage } from './pages/patient/NouveauPassage'
+import { RecherchePatients } from './pages/RecherchePatients'
+import { TableauDeBordAccueil } from './pages/TableauDeBord'
 import { peutVoir } from './roles'
 import { FournisseurUtilisateur, useUtilisateur } from './utilisateur'
 
-const PAGES_SPECIALES: Record<string, ReactNode> = {
-  '/parametres': <Parametres />,
+/** Affiche la page seulement si le rôle y a droit. */
+function Protegee({ children }: { children: ReactNode }) {
+  const { utilisateur } = useUtilisateur()
+  const { pathname } = useLocation()
+  if (utilisateur && peutVoir(utilisateur.role, pathname)) return <>{children}</>
+  return <PageVide titre="Accès non autorisé" icone={Lock} description="Ton rôle ne permet pas d'ouvrir cette page. Utilise le menu à gauche." />
 }
 
-/** Affiche la page seulement si le rôle y a droit. */
-function Protegee({ chemin, children }: { chemin: string; children: ReactNode }) {
+function Accueil() {
   const { utilisateur } = useUtilisateur()
-  if (utilisateur && peutVoir(utilisateur.role, chemin)) return <>{children}</>
-  return <PageVide titre="Accès non autorisé" icone={Lock} description="Ton rôle ne permet pas d'ouvrir cette page. Utilise le menu à gauche." />
+  return utilisateur?.role === 'medecin' ? <EspaceMedecin /> : <TableauDeBordAccueil />
+}
+
+// Pages qui ont déjà un vrai contenu. Les autres entrées du menu affichent une page « à venir ».
+const PAGES: Record<string, ReactNode> = {
+  '/': <Accueil />,
+  '/patients': <RecherchePatients />,
+  '/patients/nouveau': <FormulairePatientPage />,
+  '/patients/:numero': <FichePatient />,
+  '/patients/:numero/modifier': <FormulairePatientPage />,
+  '/patients/:numero/passage': <NouveauPassage />,
+  '/rendez-vous': <PageRendezVous />,
+  '/file-attente': <FileAttente />,
+  '/file-attente/:id/constantes': <ConstantesPassage />,
+  '/consultations': <ListeConsultations />,
+  '/consultations/:id': <ConsultationPage />,
+  '/examens': <ListeExamens />,
+  '/ordonnances': <ListeOrdonnances />,
+  '/ordonnances/:id': <OrdonnancePage />,
+  '/dossiers': <RecherchePatients titre="Dossiers" />,
+  '/parametres': <Parametres />,
 }
 
 export function Cadre() {
@@ -34,16 +67,11 @@ export function Cadre() {
         <BarreDuHaut ouvrirMenu={() => setMenuOuvert(true)} />
         <main>
           <Routes>
-            {MENU.map((e) => (
-              <Route
-                key={e.chemin}
-                path={e.chemin}
-                element={
-                  <Protegee chemin={e.chemin}>
-                    {PAGES_SPECIALES[e.chemin] ?? <PageVide titre={e.libelle} icone={e.icone} description={e.description} />}
-                  </Protegee>
-                }
-              />
+            {Object.entries(PAGES).map(([chemin, page]) => (
+              <Route key={chemin} path={chemin} element={<Protegee>{page}</Protegee>} />
+            ))}
+            {MENU.filter((e) => !PAGES[e.chemin]).map((e) => (
+              <Route key={e.chemin} path={e.chemin} element={<Protegee><PageVide titre={e.libelle} icone={e.icone} description={e.description} /></Protegee>} />
             ))}
             <Route path="*" element={<PageVide titre="Page introuvable" icone={Lock} description="Utilise le menu à gauche." />} />
           </Routes>

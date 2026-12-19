@@ -1,6 +1,6 @@
 // Données FICTIVES pour tester l'app. Aucun vrai patient ici.
 import { numeroDossier } from './numeroDossier'
-import type { Compteur, Document, Medecin, Patient, RendezVous, Service } from './types'
+import type { Compteur, Document, ListeAssureurs, Medecin, Passage, Patient, RendezVous, Service } from './types'
 
 export const ASSUREURS = ['Allianz', 'NSIA Assurances', 'MUGEFCI', 'Sanlam', 'AXA', 'SUNU Assurances']
 
@@ -102,7 +102,11 @@ export function genererDonneesTest(aujourdhui: Date): Document[] {
         commune,
         quartier,
         personneAPrevenir: { nom: `Proche de ${prenoms}`, telephone: `07070099${String(i + 1).padStart(2, '0')}` },
+        // Avec assurance → carte ; sinon un patient sur deux a montré sa CNI, les autres rien.
+        modeAdmission: assurance ? 'assurance' : i % 2 === 0 ? 'piece' : 'aucun',
         assurance: assurance ? { assureur: assurance[0], numeroCarte: `CARTE-${1000 + i + 1}`, taux: assurance[1] } : null,
+        pieceIdentite: !assurance && i % 2 === 0 ? { type: 'CNI', numero: `CI00${1000 + i + 1}` } : null,
+        creeLe: '2026-01-01T08:00:00.000Z',
       }
     },
   )
@@ -123,7 +127,49 @@ export function genererDonneesTest(aujourdhui: Date): Document[] {
     }
   })
 
+  // File d'attente du jour : [n° patient, n° médecin, heure, RDV ?, motif, symptômes, statut, constantes]
+  type LignePassage = [number, number, string, boolean, string, string[], Passage['statut'], Passage['constantes']]
+  const PASSAGES: LignePassage[] = [
+    [1, 0, '08:25', true, 'Consultation de suivi', ['Fatigue'], 'termine', { temperature: 36.8, tensionSystolique: 125, tensionDiastolique: 80, frequenceCardiaque: 76, poids: 68, taille: 165 }],
+    [2, 1, '09:05', false, 'Douleur abdominale', ['Douleur abdominale', 'Nausées'], 'en-consultation', { temperature: 37.2, tensionSystolique: 130, tensionDiastolique: 85, frequenceCardiaque: 82, poids: 74, taille: 172 }],
+    [3, 2, '09:10', true, 'Contrôle médical', [], 'en-attente', { temperature: 36.6, tensionSystolique: 118, tensionDiastolique: 76, frequenceCardiaque: 70, poids: 60, taille: 160 }],
+    [4, 0, '09:15', false, 'Fièvre', ['Fièvre', 'Maux de tête', 'Courbatures'], 'en-attente', { temperature: 38.9, tensionSystolique: 120, tensionDiastolique: 80, frequenceCardiaque: 104, poids: 65, taille: 175 }],
+    [7, 0, '09:20', false, 'Fièvre', ['Fièvre', 'Fatigue', 'Maux de tête'], 'en-attente', { temperature: 38.5, tensionSystolique: 120, tensionDiastolique: 80, frequenceCardiaque: 88, poids: 65, taille: 165 }],
+    [18, 4, '09:25', false, 'Toux', ['Toux', 'Essoufflement'], 'en-attente', {}],
+  ]
+  const passages: Passage[] = PASSAGES.map(([numPatient, indexMedecin, heure, avecRendezVous, motif, symptomes, statut, constantes]) => {
+    const medecin = medecins[indexMedecin]
+    const numero = numeroDossier(numPatient)
+    return {
+      _id: `passage:${jour}T${heure}:${numero}`,
+      type: 'passage',
+      patientId: `patient:${numero}`,
+      date: jour,
+      heureArrivee: heure,
+      avecRendezVous,
+      motif,
+      symptomes,
+      serviceId: medecin.serviceId,
+      medecinId: medecin._id,
+      statut,
+      constantes,
+      consultation:
+        statut === 'termine'
+          ? {
+              observations: 'Patiente en bon état général. Examen normal.',
+              diagnostic: 'Asthénie passagère',
+              examens: ['NFS'],
+              traitement: [{ medicament: 'Vitamine C 500 mg', posologie: '1 comprimé par jour pendant 10 jours' }],
+              recommandations: 'Repos, bien s\'hydrater.',
+              clotureeLe: `${jour}T09:00:00.000Z`,
+            }
+          : undefined,
+    }
+  })
+
+  const assureurs: ListeAssureurs = { _id: 'parametre:assureurs', type: 'parametre', liste: ASSUREURS }
+
   const compteur: Compteur = { _id: 'compteur:dossier', type: 'compteur', dernier: patients.length }
 
-  return [...services, ...medecins, ...patients, ...rendezVous, compteur]
+  return [...services, ...medecins, ...patients, ...rendezVous, ...passages, assureurs, compteur]
 }
