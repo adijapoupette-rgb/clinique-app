@@ -1,10 +1,11 @@
-import { CalendarPlus, CreditCard, IdCard, Pencil, Phone, User, UserX } from 'lucide-react'
+import { CalendarDays, CalendarPlus, CreditCard, IdCard, Pencil, Phone, User, UserX } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { DossierOnglets } from '../../components/DossierOnglets'
 import { BadgeStatut, Carte, Chargement } from '../../components/ui'
 import { dateISO } from '../../db/donneesTest'
 import { nomMedecin, useAnnuaire, useDocument, useListe } from '../../db/hooks'
-import type { Passage, Patient } from '../../db/types'
+import type { Passage, Patient, RendezVous } from '../../db/types'
+import { rdvAVenirPatient } from '../../rendezvous'
 import { dejaEnFile } from '../../passages'
 import { useUtilisateur } from '../../utilisateur'
 import { calculerAge, formaterTelephone, isoVersFr } from '../../utils/texte'
@@ -14,6 +15,7 @@ export function FichePatient() {
   const { numero } = useParams()
   const patient = useDocument<Patient>(`patient:${numero}`)
   const passages = useListe<Passage>('passage')
+  const rdvs = useListe<RendezVous>('rdv')
   const annuaire = useAnnuaire()
   const { utilisateur } = useUtilisateur()
 
@@ -23,6 +25,7 @@ export function FichePatient() {
   const sesPassages = passages.filter((p) => p.patientId === patient._id).sort((a, b) => b._id.localeCompare(a._id))
   const enFile = dejaEnFile(passages, patient._id, dateISO(new Date()))
   const medical = utilisateur?.role !== 'accueil'
+  const aVenir = rdvAVenirPatient(rdvs ?? [], patient._id, dateISO(new Date()))
 
   return (
     <div className="pile">
@@ -36,10 +39,25 @@ export function FichePatient() {
               <CalendarPlus size={20} /> Enregistrer l'arrivée (sans RDV)
             </Link>
           ))}
+        <Link className="bouton bouton-orange" to={`/rendez-vous/nouveau?patient=${patient.numeroDossier}`}>
+          <CalendarDays size={20} /> Programmer un RDV
+        </Link>
         <Link className="bouton bouton-secondaire" to={`/patients/${patient.numeroDossier}/modifier`}>
           <Pencil size={18} /> Modifier
         </Link>
       </div>
+
+      {aVenir.length > 0 && (
+        <Carte titre="Prochains rendez-vous" icone={CalendarDays}>
+          <ul className="liste-simple">
+            {aVenir.map((r) => (
+              <li key={r._id}>
+                <strong>{isoVersFr(r.date)} à {r.heure}</strong> — {r.motif} — {nomMedecin(annuaire.medecin.get(r.medecinId))}
+              </li>
+            ))}
+          </ul>
+        </Carte>
+      )}
 
       {medical ? (
         <DossierOnglets patient={patient} passages={sesPassages} />

@@ -1,12 +1,11 @@
 // Pages de liste du jour : Consultations, Examens, Ordonnances, Rendez-vous.
-import { CalendarDays, FileText, FlaskConical, Stethoscope } from 'lucide-react'
+import { FileText, FlaskConical, Stethoscope } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { BadgeStatut, Carte, Chargement } from '../components/ui'
 import { dateISO } from '../db/donneesTest'
 import { nomMedecin, useAnnuaire, useListe } from '../db/hooks'
 import type { Passage } from '../db/types'
 import { useUtilisateur } from '../utilisateur'
-import { RendezVousDuJour } from './TableauDeBord'
 
 /** Les passages du jour du médecin connecté (ou de tous pour le propriétaire). */
 function usePassagesDuJour() {
@@ -105,17 +104,5 @@ export function ListeOrdonnances() {
         </table>
       )}
     </Carte>
-  )
-}
-
-export function PageRendezVous() {
-  const { utilisateur } = useUtilisateur()
-  return (
-    <div className="pile">
-      <RendezVousDuJour medecinId={utilisateur?.role === 'medecin' ? utilisateur.medecinId : undefined} titre="Rendez-vous du jour" />
-      <Carte titre="Bientôt" icone={CalendarDays}>
-        <p className="a-venir">Prise de rendez-vous et confirmation d'arrivée en un clic : étape 2. En attendant, un patient avec rendez-vous s'enregistre comme un patient sans rendez-vous (Patients → rechercher → Enregistrer l'arrivée).</p>
-      </Carte>
-    </div>
   )
 }

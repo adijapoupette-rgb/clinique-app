@@ -1,5 +1,6 @@
-import { Bell, CalendarDays, CircleUserRound, Menu as IconeMenu } from 'lucide-react'
+import { CalendarDays, CircleUserRound, Menu as IconeMenu } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { Cloche } from '../pages/NotificationsPage'
 import { libelleRole } from '../roles'
 import { useUtilisateur } from '../utilisateur'
 import { dateLongue, heure } from '../utils/dates'
@@ -16,8 +17,6 @@ export function BarreDuHaut({ ouvrirMenu }: Props) {
     return () => clearInterval(minuterie)
   }, [])
 
-  const notificationsNonLues = 0 // les vraies notifications arrivent à la tâche 2.6
-
   return (
     <header className="barre-haut">
       <button className="bouton-menu" onClick={ouvrirMenu} aria-label="Ouvrir le menu">
@@ -30,10 +29,7 @@ export function BarreDuHaut({ ouvrirMenu }: Props) {
         <span>{heure(maintenant)}</span>
       </div>
       <div className="barre-droite">
-        <button className="cloche" aria-label="Notifications">
-          <Bell size={26} />
-          {notificationsNonLues > 0 && <span className="pastille">{notificationsNonLues}</span>}
-        </button>
+        <Cloche />
         <div className="utilisateur">
           <CircleUserRound size={38} className="icone-bleue" />
           <span className="utilisateur-nom">

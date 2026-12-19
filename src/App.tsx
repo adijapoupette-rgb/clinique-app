@@ -10,7 +10,9 @@ import { ConstantesPassage } from './pages/ConstantesPassage'
 import { EspaceMedecin } from './pages/EspaceMedecin'
 import { FileAttente } from './pages/FileAttente'
 import { FormulairePatientPage } from './pages/FichePatientFormulaire'
-import { ListeConsultations, ListeExamens, ListeOrdonnances, PageRendezVous } from './pages/Listes'
+import { ListeConsultations, ListeExamens, ListeOrdonnances } from './pages/Listes'
+import { NotificationsPage } from './pages/NotificationsPage'
+import { NouveauRendezVous, PageRendezVous } from './pages/RendezVousPages'
 import { OrdonnancePage } from './pages/OrdonnancePage'
 import { PageVide } from './pages/PageVide'
 import { Parametres } from './pages/Parametres'
@@ -43,6 +45,8 @@ const PAGES: Record<string, ReactNode> = {
   '/patients/:numero/modifier': <FormulairePatientPage />,
   '/patients/:numero/passage': <NouveauPassage />,
   '/rendez-vous': <PageRendezVous />,
+  '/rendez-vous/nouveau': <NouveauRendezVous />,
+  '/notifications': <NotificationsPage />,
   '/file-attente': <FileAttente />,
   '/file-attente/:id/constantes': <ConstantesPassage />,
   '/consultations': <ListeConsultations />,

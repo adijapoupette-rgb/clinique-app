@@ -36,9 +36,10 @@ describe('données d\'essai', () => {
     }
   })
 
-  it('les rendez-vous sont du jour et pointent vers des patients, médecins et services existants', () => {
+  it('les rendez-vous (aujourd\'hui et les 2 jours suivants) pointent vers des patients, médecins et services existants', () => {
+    expect(rdv.filter((r) => r.date === '2026-12-19')).toHaveLength(8)
     for (const r of rdv) {
-      expect(r.date).toBe('2026-12-19')
+      expect(['2026-12-19', '2026-12-20', '2026-12-21']).toContain(r.date)
       expect(ids.has(r.patientId)).toBe(true)
       expect(ids.has(r.medecinId)).toBe(true)
       expect(ids.has(r.serviceId)).toBe(true)
@@ -55,7 +56,7 @@ describe('base locale', () => {
     const db = nouvelleBase()
     expect(await chargerDonneesTestSiVide(db, jour)).toBe(true)
     expect(await chargerDonneesTestSiVide(db, jour)).toBe(false)
-    expect(await compter(db)).toEqual({ patients: 20, medecins: 5, services: 4, rendezVous: 8 })
+    expect(await compter(db)).toEqual({ patients: 20, medecins: 5, services: 4, rendezVous: 12 })
   })
 
   it('donne le numéro de dossier suivant, sans jamais le répéter', async () => {

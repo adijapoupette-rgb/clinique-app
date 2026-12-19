@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { AffichageConstantes } from '../components/ConstantesVitales'
 import { DossierOnglets } from '../components/DossierOnglets'
+import { ProchainRdv } from '../components/ProchainRdv'
 import { BadgeStatut, Carte, Chargement, Champ, Pastilles } from '../components/ui'
 import { cloturer, CONSULTATION_VIDE, DIAGNOSTICS_FREQUENTS, EXAMENS, nettoyerConsultation } from '../consultation'
 import { enregistrer, preparerBase } from '../db/base'
@@ -104,6 +105,8 @@ function Ecran({ passage, patient, historique }: { passage: Passage; patient: Pa
           <textarea rows={2} value={c.recommandations} onChange={(e) => maj('recommandations', e.target.value)} placeholder="Repos, boire beaucoup d'eau…" />
         </Champ>
       </Carte>
+      <div />
+      <ProchainRdv passage={passage} />
     </div>
   )
 

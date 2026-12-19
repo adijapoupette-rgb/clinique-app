@@ -11,9 +11,9 @@ export const ROLES: { role: Role; libelle: string; description: string }[] = [
 
 const DROITS: Record<Role, string[] | 'tout'> = {
   // L'accueil ne voit pas les consultations (diagnostic), ni les rapports, ni les paramètres.
-  accueil: ['/', '/patients', '/rendez-vous', '/file-attente', '/dossiers', '/facturation'],
+  accueil: ['/', '/patients', '/rendez-vous', '/file-attente', '/dossiers', '/facturation', '/notifications'],
   // Le médecin ne voit pas la caisse, les rapports ni les paramètres.
-  medecin: ['/', '/patients', '/rendez-vous', '/file-attente', '/consultations', '/examens', '/ordonnances', '/hospitalisations', '/dossiers'],
+  medecin: ['/', '/patients', '/rendez-vous', '/file-attente', '/consultations', '/examens', '/ordonnances', '/hospitalisations', '/dossiers', '/notifications'],
   proprietaire: 'tout',
 }
 

@@ -34,12 +34,12 @@ L'apparence suit les maquettes de `docs/maquettes/`.
 
 ## Étape 2 — Rendez-vous et notifications
 
-- [ ] **2.1** Horaires de travail de chaque médecin (jours, heures, durée d'un RDV).
-- [ ] **2.2** **Programmer un rendez-vous** : choisir service, médecin, puis un créneau libre.
-- [ ] **2.3** **Agenda du jour** du médecin et liste « Rendez-vous à venir » à l'accueil (confirmé / à venir / annulé).
-- [ ] **2.4** **Patient avec rendez-vous** : confirmer son arrivée en un clic → il entre dans la file d'attente.
-- [ ] **2.5** Le médecin fixe le **prochain rendez-vous** depuis la consultation (« Planifier un RDV »).
-- [ ] **2.6** **Notifications** internes : cloche avec compteur, liste « Notifications récentes » (RDV annulé, résultat d'examen disponible, agenda modifié, message d'un médecin).
+- [x] **2.1** Horaires de travail de chaque médecin (jours, heures, durée d'un RDV).
+- [x] **2.2** **Programmer un rendez-vous** : choisir service, médecin, puis un créneau libre.
+- [x] **2.3** **Agenda du jour** du médecin et liste « Rendez-vous à venir » à l'accueil (confirmé / à venir / annulé).
+- [x] **2.4** **Patient avec rendez-vous** : confirmer son arrivée en un clic → il entre dans la file d'attente.
+- [x] **2.5** Le médecin fixe le **prochain rendez-vous** depuis la consultation (« Planifier un RDV »).
+- [x] **2.6** **Notifications** internes : cloche avec compteur, liste « Notifications récentes » (RDV annulé, résultat d'examen disponible, agenda modifié, message d'un médecin).
 
 ## Étape 3 — Caisse et facturation
 

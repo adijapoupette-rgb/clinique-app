@@ -1,6 +1,6 @@
 // Données FICTIVES pour tester l'app. Aucun vrai patient ici.
 import { numeroDossier } from './numeroDossier'
-import type { Compteur, Document, ListeAssureurs, Medecin, Passage, Patient, RendezVous, Service } from './types'
+import type { Compteur, Document, Horaires, ListeAssureurs, Notification, Medecin, Passage, Patient, RendezVous, Service } from './types'
 
 export const ASSUREURS = ['Allianz', 'NSIA Assurances', 'MUGEFCI', 'Sanlam', 'AXA', 'SUNU Assurances']
 
@@ -11,13 +11,14 @@ const SERVICES: [string, string][] = [
   ['pneumologie', 'Pneumologie'],
 ]
 
-// [titre, nom, prénoms, service, téléphone]
-const MEDECINS: [string, string, string, string, string][] = [
-  ['Dr', 'KONÉ', 'Awa', 'medecine-generale', '0707000101'],
-  ['Dr', 'YAO', 'Kouassi Jean', 'medecine-generale', '0505000102'],
-  ['Dr', 'TOURÉ', 'Mariam', 'gynecologie', '0101000103'],
-  ['Dr', 'N\'GUESSAN', 'Serge', 'cardiologie', '0707000104'],
-  ['Dr', 'BAMBA', 'Ibrahim', 'pneumologie', '0505000105'],
+const LUN_SAM = [1, 2, 3, 4, 5, 6]
+// [titre, nom, prénoms, service, téléphone, horaires]
+const MEDECINS: [string, string, string, string, string, Horaires][] = [
+  ['Dr', 'KONÉ', 'Awa', 'medecine-generale', '0707000101', { jours: LUN_SAM, debut: '08:00', fin: '17:00', pauseDebut: '12:30', pauseFin: '13:30', dureeRdv: 30 }],
+  ['Dr', 'YAO', 'Kouassi Jean', 'medecine-generale', '0505000102', { jours: [1, 2, 3, 4, 5], debut: '08:00', fin: '14:00', dureeRdv: 20 }],
+  ['Dr', 'TOURÉ', 'Mariam', 'gynecologie', '0101000103', { jours: LUN_SAM, debut: '09:00', fin: '15:00', dureeRdv: 30 }],
+  ['Dr', 'N\'GUESSAN', 'Serge', 'cardiologie', '0707000104', { jours: [2, 4, 6], debut: '08:00', fin: '16:00', pauseDebut: '12:00', pauseFin: '13:00', dureeRdv: 30 }],
+  ['Dr', 'BAMBA', 'Ibrahim', 'pneumologie', '0505000105', { jours: LUN_SAM, debut: '13:00', fin: '18:00', dureeRdv: 30 }],
 ]
 
 // [nom, prénoms, sexe, naissance, téléphone, profession, commune, quartier, assurance [assureur, taux] ou null]
@@ -76,7 +77,7 @@ export function dateISO(d: Date): string {
 export function genererDonneesTest(aujourdhui: Date): Document[] {
   const services: Service[] = SERVICES.map(([id, nom]) => ({ _id: `service:${id}`, type: 'service', nom }))
 
-  const medecins: Medecin[] = MEDECINS.map(([titre, nom, prenoms, service, telephone]) => ({
+  const medecins: Medecin[] = MEDECINS.map(([titre, nom, prenoms, service, telephone, horaires]) => ({
     _id: `medecin:${slug(`${nom} ${prenoms}`)}`,
     type: 'medecin',
     titre,
@@ -84,6 +85,7 @@ export function genererDonneesTest(aujourdhui: Date): Document[] {
     prenoms,
     serviceId: `service:${service}`,
     telephone,
+    horaires,
   }))
 
   const patients: Patient[] = PATIENTS.map(
@@ -167,9 +169,41 @@ export function genererDonneesTest(aujourdhui: Date): Document[] {
     }
   })
 
+  // Quelques rendez-vous les jours suivants (pour l'agenda)
+  const demain = new Date(aujourdhui.getFullYear(), aujourdhui.getMonth(), aujourdhui.getDate() + 1)
+  const apresDemain = new Date(aujourdhui.getFullYear(), aujourdhui.getMonth(), aujourdhui.getDate() + 2)
+  const RDV_A_VENIR: [Date, number, number, string, string][] = [
+    [demain, 10, 0, '09:00', 'Contrôle'],
+    [demain, 12, 2, '10:00', 'Consultation prénatale'],
+    [apresDemain, 13, 1, '08:20', 'Bilan de santé'],
+    [apresDemain, 16, 4, '14:30', 'Suivi asthme'],
+  ]
+  for (const [d, numPatient, indexMedecin, h, motif] of RDV_A_VENIR) {
+    const medecin = medecins[indexMedecin]
+    rendezVous.push({
+      _id: `rdv:${dateISO(d)}T${h}:${medecin._id}`,
+      type: 'rendez-vous',
+      patientId: `patient:${numeroDossier(numPatient)}`,
+      medecinId: medecin._id,
+      serviceId: medecin.serviceId,
+      date: dateISO(d),
+      heure: h,
+      motif,
+      statut: 'a-venir',
+    })
+  }
+
+  // Notifications d'exemple pour l'accueil (comme la maquette)
+  const heureIso = (h: number, m: number) => new Date(aujourdhui.getFullYear(), aujourdhui.getMonth(), aujourdhui.getDate(), h, m).toISOString()
+  const notifications: Notification[] = [
+    { _id: `notif:${heureIso(9, 40)}:1`, type: 'notification', pour: 'accueil', de: 'Dr N\'GUESSAN Serge', genre: 'rdv-annule', message: 'Rendez-vous annulé : COULIBALY Seydou (MED-000014) à 15:00', lien: '/rendez-vous', creeLe: heureIso(9, 40), lue: false },
+    { _id: `notif:${heureIso(9, 58)}:2`, type: 'notification', pour: 'accueil', de: 'Dr KONÉ Awa', genre: 'resultat', message: 'Résultat d\'examen disponible : KOFFI Aïssatou (MED-000001)', lien: '/patients/MED-000001', creeLe: heureIso(9, 58), lue: false },
+    { _id: `notif:${heureIso(8, 5)}:3`, type: 'notification', pour: 'accueil', de: 'MEDIGEST', genre: 'agenda-modifie', message: 'Nouvel agenda médecin disponible : Dr BAMBA Ibrahim', lien: '/rendez-vous', creeLe: heureIso(8, 5), lue: true },
+  ]
+
   const assureurs: ListeAssureurs = { _id: 'parametre:assureurs', type: 'parametre', liste: ASSUREURS }
 
   const compteur: Compteur = { _id: 'compteur:dossier', type: 'compteur', dernier: patients.length }
 
-  return [...services, ...medecins, ...patients, ...rendezVous, ...passages, assureurs, compteur]
+  return [...services, ...medecins, ...patients, ...rendezVous, ...passages, ...notifications, assureurs, compteur]
 }
