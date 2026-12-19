@@ -6,6 +6,8 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   base: './',
   plugins: [react()],
+  // PouchDB attend « global » (Node) : dans le navigateur, c'est « globalThis ».
+  define: { global: 'globalThis' },
   test: {
     environment: 'jsdom',
   },
