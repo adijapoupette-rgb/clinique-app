@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "predev": "node scripts/copier-ocr.mjs",
     "build": "tsc -b && vite build",
+    "prebuild": "node scripts/copier-ocr.mjs",
     "preview": "vite preview",
     "test": "vitest run"
   },
@@ -15,9 +17,11 @@
     "pouchdb-browser": "^9.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.8"
+    "react-router-dom": "^7.18.8",
+    "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
+    "@tesseract.js-data/fra": "^1.0.0",
     "@testing-library/react": "^16.3.3",
     "@types/pouchdb-browser": "^6.1.5",
     "@types/pouchdb-core": "^7.0.15",
