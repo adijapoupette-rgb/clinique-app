@@ -1,10 +1,13 @@
-import { Bell, CalendarDays, ChevronDown, CircleUserRound, Menu as IconeMenu } from 'lucide-react'
+import { Bell, CalendarDays, CircleUserRound, Menu as IconeMenu } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { libelleRole } from '../roles'
+import { useUtilisateur } from '../utilisateur'
 import { dateLongue, heure } from '../utils/dates'
 
 type Props = { ouvrirMenu: () => void }
 
 export function BarreDuHaut({ ouvrirMenu }: Props) {
+  const { utilisateur } = useUtilisateur()
   const [maintenant, setMaintenant] = useState(() => new Date())
 
   // L'heure se met à jour toutes les 15 secondes.
@@ -33,8 +36,10 @@ export function BarreDuHaut({ ouvrirMenu }: Props) {
         </button>
         <div className="utilisateur">
           <CircleUserRound size={38} className="icone-bleue" />
-          <span className="utilisateur-nom">Agent d'accueil</span>
-          <ChevronDown size={18} />
+          <span className="utilisateur-nom">
+            {utilisateur?.nom}
+            {utilisateur?.role === 'medecin' && <small>{libelleRole(utilisateur.role)}</small>}
+          </span>
         </div>
       </div>
     </header>

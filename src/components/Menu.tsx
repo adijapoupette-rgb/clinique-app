@@ -1,11 +1,16 @@
 import { HeartPulse } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { MENU, PAGE_DECONNEXION } from '../menu'
+import { peutVoir } from '../roles'
+import { useUtilisateur } from '../utilisateur'
 
 type Props = { ouvert: boolean; fermer: () => void }
 
 export function Menu({ ouvert, fermer }: Props) {
+  const { utilisateur, deconnecter } = useUtilisateur()
   const Deconnexion = PAGE_DECONNEXION.icone
+  const entrees = MENU.filter((e) => utilisateur && peutVoir(utilisateur.role, e.chemin))
+
   return (
     <>
       {ouvert && <div className="voile" onClick={fermer} />}
@@ -16,7 +21,7 @@ export function Menu({ ouvert, fermer }: Props) {
           <div className="logo-sous-titre">Gestion médicale intelligente</div>
         </div>
         <ul>
-          {MENU.map(({ chemin, libelle, icone: Icone }) => (
+          {entrees.map(({ chemin, libelle, icone: Icone }) => (
             <li key={chemin}>
               <NavLink to={chemin} end onClick={fermer}>
                 <Icone size={22} />
@@ -25,10 +30,10 @@ export function Menu({ ouvert, fermer }: Props) {
             </li>
           ))}
           <li>
-            <NavLink to={PAGE_DECONNEXION.chemin} onClick={fermer}>
+            <button className="lien-menu" onClick={() => { fermer(); deconnecter() }}>
               <Deconnexion size={22} />
               <span>{PAGE_DECONNEXION.libelle}</span>
-            </NavLink>
+            </button>
           </li>
         </ul>
         <div className="menu-devise">Votre santé, notre priorité</div>
