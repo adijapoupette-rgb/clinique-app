@@ -1,4 +1,4 @@
-import { AlertTriangle, Play, Thermometer, Users } from 'lucide-react'
+import { AlertTriangle, Banknote, Play, Thermometer, Users } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { BadgeStatut, Carte, Chargement } from '../components/ui'
@@ -6,7 +6,8 @@ import { alertesConstantes, constantesVides } from '../constantes'
 import { enregistrer, preparerBase } from '../db/base'
 import { dateISO } from '../db/donneesTest'
 import { useAnnuaire, useListe } from '../db/hooks'
-import type { Passage, StatutPassage } from '../db/types'
+import type { Acte, Passage, StatutPassage } from '../db/types'
+import { consultationPayee } from '../caisse'
 import { fileDuJour } from '../passages'
 import { useUtilisateur } from '../utilisateur'
 import { calculerAge } from '../utils/texte'
@@ -21,13 +22,14 @@ export async function appelerPatient(passage: Passage) {
 /** Tâche 1.9 (et page File d'attente) : la file du jour, filtrée par service et par statut. */
 export function TableauFile({ compact = false, medecinId }: { compact?: boolean; medecinId?: string }) {
   const passages = useListe<Passage>('passage')
+  const actes = useListe<Acte>('acte')
   const annuaire = useAnnuaire()
   const { utilisateur } = useUtilisateur()
   const naviguer = useNavigate()
   const [serviceId, setServiceId] = useState('')
   const [statut, setStatut] = useState<StatutPassage | ''>(compact ? '' : '')
 
-  if (passages === null || !annuaire.pret) return <Chargement />
+  if (passages === null || actes === null || !annuaire.pret) return <Chargement />
   const liste = fileDuJour(passages, { date: dateISO(new Date()), serviceId: serviceId || undefined, statut: statut || undefined, medecinId })
   const estMedecin = utilisateur?.role === 'medecin'
 
@@ -76,6 +78,7 @@ export function TableauFile({ compact = false, medecinId }: { compact?: boolean;
                 const alertes = patient ? alertesConstantes(p.constantes, calculerAge(patient.dateNaissance)) : {}
                 const aAlerte = Object.keys(alertes).length > 0
                 const sonPatient = estMedecin && p.medecinId === utilisateur?.medecinId
+                const paye = consultationPayee(actes, p._id)
                 return (
                   <tr key={p._id}>
                     <td>{i + 1}</td>
@@ -91,10 +94,17 @@ export function TableauFile({ compact = false, medecinId }: { compact?: boolean;
                     <td>{p.heureArrivee}</td>
                     <td><BadgeStatut statut={p.statut} /></td>
                     <td className="actions">
-                      {sonPatient && p.statut === 'en-attente' && (
+                      {sonPatient && p.statut === 'en-attente' && (paye ? (
                         <button className="bouton bouton-primaire petit" onClick={() => appeler(p)}>
                           <Play size={16} /> Appeler
                         </button>
+                      ) : (
+                        <span className="badge badge-a-payer">Consultation non payée</span>
+                      ))}
+                      {!estMedecin && !paye && p.statut !== 'termine' && (
+                        <Link className="bouton bouton-vert petit" to={`/facturation/encaisser/${patient?.numeroDossier}`}>
+                          <Banknote size={16} /> Encaisser
+                        </Link>
                       )}
                       {sonPatient && p.statut !== 'en-attente' && (
                         <Link className="bouton bouton-secondaire petit" to={`/consultations/${encodeURIComponent(p._id)}`}>Ouvrir</Link>

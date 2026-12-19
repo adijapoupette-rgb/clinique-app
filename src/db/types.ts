@@ -109,6 +109,7 @@ export type Consultation = {
   observations: string
   diagnostic: string
   examens: string[] // examens demandés
+  soins?: string[] // soins demandés (pansement, injection…)
   traitement: LigneOrdonnance[]
   recommandations: string
   clotureeLe?: string // date ISO
@@ -137,7 +138,7 @@ export type Passage = {
 
 /** Garde le dernier numéro de dossier utilisé. */
 export type Compteur = {
-  _id: 'compteur:dossier'
+  _id: 'compteur:dossier' | 'compteur:recu'
   _rev?: string
   type: 'compteur'
   dernier: number
@@ -168,4 +169,94 @@ export type Notification = {
   lue: boolean
 }
 
-export type Document = Service | Notification | Medecin | Patient | RendezVous | Passage | Compteur | ListeAssureurs
+export type Document = Service | Notification | Prestation | Acte | Paiement | DroitsCaisse | Cloture | Medecin | Patient | RendezVous | Passage | Compteur | ListeAssureurs
+
+// ---------- Étape 3 : caisse ----------
+
+export type CategoriePrestation = 'consultation' | 'analyse' | 'imagerie' | 'soin' | 'autre'
+
+/** Tâche 3.1 : une prestation et son prix (FCFA, entier). */
+export type Prestation = {
+  _id: string // "prestation:nfs"
+  _rev?: string
+  type: 'prestation'
+  nom: string
+  categorie: CategoriePrestation
+  prix: number
+  /** false si les assureurs ne la prennent pas en charge */
+  couverte: boolean
+  actif: boolean
+}
+
+/** Un acte = une prestation demandée pour un patient (consultation, examen, soin). Payé AVANT d'être fait. */
+export type Acte = {
+  _id: string // "acte:2026-12-19T10:05:00.000Z:MED-000002:nfs"
+  _rev?: string
+  type: 'acte'
+  passageId: string
+  patientId: string
+  prestationId: string
+  nom: string
+  categorie: CategoriePrestation
+  prix: number
+  assureur?: string
+  taux: number // % pris en charge (0 sans assurance)
+  partAssureur: number
+  partPatient: number
+  statut: 'a-payer' | 'paye' | 'annule'
+  paiementId?: string
+  realise?: boolean // examen / soin fait
+  date: string // "aaaa-mm-jj"
+  demandePar: string
+}
+
+export type ModePaiement = 'especes' | 'orange-money' | 'mtn-momo' | 'wave' | 'moov-money' | 'carte'
+
+/** Tâches 3.2 / 3.3 : un encaissement (un reçu). */
+export type Paiement = {
+  _id: string // "paiement:2026-12-19T10:06:00.000Z:REC-000001"
+  _rev?: string
+  type: 'paiement'
+  numeroRecu: string // "REC-000001"
+  patientId: string
+  acteIds: string[]
+  lignes: { nom: string; prix: number; partAssureur: number; partPatient: number }[]
+  totalPrix: number
+  totalAssureur: number
+  remise: number
+  montantPaye: number // ce que le patient a payé (part patient − remise)
+  assureur?: string
+  mode: ModePaiement
+  reference?: string // n° de transaction mobile money / carte
+  recu?: number // espèces données par le patient
+  caissier: string
+  date: string // "aaaa-mm-jj"
+  heure: string
+  creeLe: string
+  annulation?: { par: string; motif: string; le: string }
+}
+
+/** Tâche 3.5 : ce que l'accueil a le droit de faire à la caisse. */
+export type DroitsCaisse = {
+  _id: 'parametre:droits-caisse'
+  _rev?: string
+  type: 'parametre'
+  encaisser: boolean
+  annuler: boolean
+  remise: boolean
+}
+
+/** Tâche 3.6 : clôture de caisse d'un caissier pour une journée. */
+export type Cloture = {
+  _id: string // "cloture:2026-12-19:Aminata:2026-12-19T18:00:00.000Z"
+  _rev?: string
+  type: 'cloture'
+  date: string
+  caissier: string
+  parMode: Record<ModePaiement, number>
+  attenduEspeces: number
+  compteEspeces: number
+  ecart: number // compté − attendu
+  commentaire: string
+  creeLe: string
+}

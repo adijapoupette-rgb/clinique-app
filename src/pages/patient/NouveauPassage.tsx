@@ -10,6 +10,9 @@ import type { Constantes, Patient, RendezVous } from '../../db/types'
 import { dateISO } from '../../db/donneesTest'
 import { useListe } from '../../db/hooks'
 import { MOTIFS_FREQUENTS, nouveauPassage, SYMPTOMES } from '../../passages'
+import { enregistrerPassage, peutCaisse } from '../../actionsCaisse'
+import { useUtilisateur } from '../../utilisateur'
+import type { DroitsCaisse } from '../../db/types'
 import { calculerAge } from '../../utils/texte'
 import { EnteteDossier } from './FichePatient'
 
@@ -19,6 +22,8 @@ export function NouveauPassage() {
   const patient = useDocument<Patient>(`patient:${numero}`)
   const annuaire = useAnnuaire()
   const naviguer = useNavigate()
+  const { utilisateur } = useUtilisateur()
+  const droits = useDocument<DroitsCaisse>('parametre:droits-caisse')
 
   const [motif, setMotif] = useState('')
   const [symptomes, setSymptomes] = useState<string[]>([])
@@ -55,17 +60,18 @@ export function NouveauPassage() {
     const db = await preparerBase()
     const tous = [...symptomes, ...autreSymptome.split(',').map((s) => s.trim()).filter(Boolean)]
     const aConstantes = Object.values(constantes).some((v) => v !== undefined)
-    await enregistrer(
-      db,
+    await enregistrerPassage(
       nouveauPassage({
         patientId: patient!._id, motif, symptomes: tous, serviceId, medecinId,
         constantes: aConstantes ? { ...constantes, prisesLe: new Date().toISOString() } : {},
         avecRendezVous: !!(rdv && utiliseRdv), rendezVousId: rdv && utiliseRdv ? rdv._id : undefined,
       }),
+      utilisateur?.nom ?? 'Accueil',
     )
     // Le rendez-vous est confirmé (le patient est arrivé)
     if (rdv && utiliseRdv && rdv.statut !== 'confirme') await enregistrer(db, { ...rdv, statut: 'confirme' })
-    naviguer('/file-attente')
+    // La consultation se paie juste après l'admission (tâche 3.2)
+    naviguer(peutCaisse(utilisateur, droits, 'encaisser') ? `/facturation/encaisser/${patient!.numeroDossier}` : '/file-attente')
   }
 
   return (

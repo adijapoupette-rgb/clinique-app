@@ -86,19 +86,29 @@ export async function enregistrer<T extends Document>(db: Base, doc: T): Promise
   return { ...doc, _rev: res.rev }
 }
 
-/** Donne le prochain numéro de dossier libre (MED-000021, …) et le réserve. */
-export async function prochainNumeroDossier(db: Base): Promise<string> {
+/** Réserve le numéro suivant d'un compteur (dossiers, reçus). */
+async function incrementer(db: Base, id: Compteur['_id']): Promise<number> {
   for (let essai = 0; essai < 5; essai++) {
-    const compteur = (await obtenir<Compteur>(db, 'compteur:dossier')) ?? { _id: 'compteur:dossier', type: 'compteur', dernier: 0 }
+    const compteur = (await obtenir<Compteur>(db, id)) ?? { _id: id, type: 'compteur', dernier: 0 }
     const suivant = compteur.dernier + 1
     try {
       await db.put({ ...compteur, dernier: suivant })
-      return numeroDossier(suivant)
+      return suivant
     } catch {
       // quelqu'un d'autre a pris le numéro en même temps : on réessaie
     }
   }
-  throw new Error('Impossible de réserver un numéro de dossier')
+  throw new Error('Impossible de réserver un numéro')
+}
+
+/** Donne le prochain numéro de dossier libre (MED-000021, …) et le réserve. */
+export async function prochainNumeroDossier(db: Base): Promise<string> {
+  return numeroDossier(await incrementer(db, 'compteur:dossier'))
+}
+
+/** Prochain numéro de reçu (REC-000001, …). */
+export async function prochainNumeroRecu(db: Base): Promise<string> {
+  return `REC-${String(await incrementer(db, 'compteur:recu')).padStart(6, '0')}`
 }
 
 export type Comptes = { patients: number; medecins: number; services: number; rendezVous: number }

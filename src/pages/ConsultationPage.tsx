@@ -8,7 +8,9 @@ import { BadgeStatut, Carte, Chargement, Champ, Pastilles } from '../components/
 import { cloturer, CONSULTATION_VIDE, DIAGNOSTICS_FREQUENTS, EXAMENS, nettoyerConsultation } from '../consultation'
 import { enregistrer, preparerBase } from '../db/base'
 import { nomMedecin, useAnnuaire, useDocument, useListe } from '../db/hooks'
-import type { Consultation, Passage, Patient } from '../db/types'
+import type { Consultation, Passage, Patient, Prestation } from '../db/types'
+import { synchroniserActes } from '../actionsCaisse'
+import { useUtilisateur } from '../utilisateur'
 import { calculerAge } from '../utils/texte'
 import { EnteteDossier } from './patient/FichePatient'
 
@@ -27,6 +29,9 @@ export function ConsultationPage() {
 function Ecran({ passage, patient, historique }: { passage: Passage; patient: Patient; historique: Passage[] }) {
   const annuaire = useAnnuaire()
   const naviguer = useNavigate()
+  const { utilisateur } = useUtilisateur()
+  const prestations = useListe<Prestation>('prestation')
+  const soinsPossibles = (prestations ?? []).filter((p) => p.categorie === 'soin' && p.actif).map((p) => p.nom)
   const [c, setC] = useState<Consultation>(passage.consultation ?? CONSULTATION_VIDE)
   const [autreExamen, setAutreExamen] = useState('')
   const [message, setMessage] = useState<{ ok: boolean; texte: string } | null>(null)
@@ -42,10 +47,12 @@ function Ecran({ passage, patient, historique }: { passage: Passage; patient: Pa
     try {
       const nouveau = clore ? cloturer(actuel, saisie) : { ...actuel, consultation: nettoyerConsultation(saisie) }
       await enregistrer(db, nouveau)
+      // Tâche 3.4 : examens et soins demandés → à payer à la caisse
+      const sansPrix = await synchroniserActes(nouveau, [...(nouveau.consultation?.examens ?? []), ...(nouveau.consultation?.soins ?? [])], utilisateur?.nom ?? 'Médecin')
       setAutreExamen('')
       setC(nouveau.consultation!)
       if (clore) naviguer('/')
-      else setMessage({ ok: true, texte: 'Consultation enregistrée.' })
+      else setMessage({ ok: true, texte: `Consultation enregistrée.${sansPrix.length ? ` Sans prix dans la liste des prestations : ${sansPrix.join(', ')}.` : ''}` })
     } catch (e) {
       setMessage({ ok: false, texte: (e as Error).message })
     }
@@ -85,6 +92,10 @@ function Ecran({ passage, patient, historique }: { passage: Passage; patient: Pa
         <Champ libelle="Autre examen">
           <input value={autreExamen} onChange={(e) => setAutreExamen(e.target.value)} placeholder="Séparés par des virgules" />
         </Champ>
+
+        <h3 className="sous-titre">Soins à faire à la clinique</h3>
+        <Pastilles options={soinsPossibles} choisies={c.soins ?? []} changer={(l) => maj('soins', l)} />
+        <p className="a-venir petit-texte">Examens et soins sont à payer à la caisse avant d'être faits.</p>
 
         <h3 className="sous-titre">Traitement prescrit</h3>
         <div className="lignes-ordonnance">

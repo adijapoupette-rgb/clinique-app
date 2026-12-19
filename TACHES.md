@@ -43,13 +43,13 @@ L'apparence suit les maquettes de `docs/maquettes/`.
 
 ## Étape 3 — Caisse et facturation
 
-- [ ] **3.1** Liste des prestations et des prix (consultation, analyses, soins…), modifiable par le propriétaire.
-- [ ] **3.2** Paiement de la consultation juste après l'admission : calcul part patient / part assureur avec le taux.
-- [ ] **3.3** Modes de paiement : espèces, Orange Money, MTN MoMo, Wave, Moov, carte. Reçu imprimable / partage WhatsApp.
-- [ ] **3.4** Règle « payer avant » : une prestation ne peut pas être lancée sans paiement.
-- [ ] **3.5** Droits de facturation par agent (qui peut encaisser, annuler, faire une remise).
-- [ ] **3.6** Clôture de caisse de fin de journée : montant attendu, montant compté, écart.
-- [ ] **3.7** **Rapports du propriétaire** : recettes du jour par mode de paiement, par prestation, par caissier, parts assureurs en attente.
+- [x] **3.1** Liste des prestations et des prix (consultation, analyses, soins…), modifiable par le propriétaire.
+- [x] **3.2** Paiement de la consultation juste après l'admission : calcul part patient / part assureur avec le taux.
+- [x] **3.3** Modes de paiement : espèces, Orange Money, MTN MoMo, Wave, Moov, carte. Reçu imprimable / partage WhatsApp.
+- [x] **3.4** Règle « payer avant » : une prestation ne peut pas être lancée sans paiement.
+- [x] **3.5** Droits de facturation par agent (qui peut encaisser, annuler, faire une remise).
+- [x] **3.6** Clôture de caisse de fin de journée : montant attendu, montant compté, écart.
+- [x] **3.7** **Rapports du propriétaire** : recettes du jour par mode de paiement, par prestation, par caissier, parts assureurs en attente.
 
 ## Étape 4 — Plusieurs appareils
 

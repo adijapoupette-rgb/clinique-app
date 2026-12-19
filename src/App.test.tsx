@@ -31,6 +31,8 @@ describe('choix de l\'utilisateur et droits', () => {
   it('l\'accueil ne voit pas Consultations, Rapports ni Paramètres', async () => {
     ouvrirApp()
     fireEvent.click(screen.getByRole('button', { name: /Accueil/ }))
+    // L'accueil donne son prénom (vide → « Agent d'accueil »)
+    fireEvent.click(await screen.findByRole('button', { name: 'Continuer' }))
     await screen.findByText('Bienvenue sur MEDIGEST', { exact: false })
     expect(lien('Facturation')).toBeTruthy()
     expect(lien('Consultations')).toBeNull()
@@ -59,7 +61,7 @@ describe('choix de l\'utilisateur et droits', () => {
     fireEvent.click(screen.getByRole('button', { name: /Propriétaire/ }))
     await screen.findByText('Bienvenue sur MEDIGEST', { exact: false })
     fireEvent.click(lien('Rapports')!)
-    expect(screen.getByRole('heading', { name: 'Rapports' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'Par mode de paiement' })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Déconnexion' }))
     expect(screen.getByText('Je suis :')).toBeTruthy()
   })
@@ -101,6 +103,15 @@ describe('parcours complet (accueil puis médecin)', () => {
     fireEvent.change(screen.getByLabelText('Température'), { target: { value: '39,6' } })
     expect(screen.getByText(/Forte fièvre/)).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: /Envoyer en file d'attente/ }))
+
+    // 3.2 / 3.3 : on encaisse tout de suite la consultation (15 000 F, spécialiste, sans assurance)
+    await screen.findByRole('heading', { name: 'Encaisser' })
+    expect(screen.getByText(/À payer par le patient/).textContent).toContain('15')
+    fireEvent.change(screen.getByLabelText('Montant reçu'), { target: { value: '20000' } })
+    expect(screen.getByText(/Monnaie à rendre/).textContent).toMatch(/5\s?000/)
+    fireEvent.click(screen.getByRole('button', { name: /^Encaisser/ }))
+    expect(await screen.findByText(/Reçu REC-/)).toBeTruthy()
+    fireEvent.click(lien('File d\'attente')!)
 
     // File d'attente : le patient y est, avec l'alerte rouge
     await screen.findByRole('heading', { name: /File d'attente des patients/ })
