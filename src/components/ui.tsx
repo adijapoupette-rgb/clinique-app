@@ -19,12 +19,14 @@ export function Carte({ titre, icone: Icone, actions, children, className = '' }
   )
 }
 
-export function Champ({ libelle, children, erreur, aide }: { libelle: string; children: ReactNode; erreur?: string; aide?: string }) {
+/** marque : champ rempli par la lecture de la carte ('sur' = jaune, 'incertain' = orange). */
+export function Champ({ libelle, children, erreur, aide, marque }: { libelle: string; children: ReactNode; erreur?: string; aide?: string; marque?: 'sur' | 'incertain' }) {
   return (
-    <label className={`champ ${erreur ? 'champ-erreur' : ''}`}>
+    <label className={`champ ${erreur ? 'champ-erreur' : ''} ${marque ? `champ-lu champ-lu-${marque}` : ''}`}>
       <span className="champ-libelle">{libelle}</span>
       {children}
-      {aide && !erreur && <span className="champ-aide">{aide}</span>}
+      {marque && !erreur && <span className="champ-lu-message">{marque === 'sur' ? 'Lu sur la carte : vérifie' : 'Pas sûr : vérifie bien'}</span>}
+      {aide && !erreur && !marque && <span className="champ-aide">{aide}</span>}
       {erreur && <span className="champ-message-erreur">{erreur}</span>}
     </label>
   )

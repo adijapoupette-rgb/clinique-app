@@ -64,8 +64,13 @@ L'apparence suit les maquettes de `docs/maquettes/`.
 - [x] **R.3** Espace Infirmier : constantes à prendre et soins payés à faire.
 - [x] **R.4** L'accueil voit l'étape de chaque patient dans la file (examens à payer, au labo, résultats prêts, soins à faire).
 
+## Lecture des cartes (demande d'Abdel du 19/12/2026)
+
+- [x] **L.1** Lire une carte d'assurance ou une pièce d'identité (texte imprimé, sans puce) en la prenant en photo, sans internet. L'app pré-remplit le formulaire (nom, prénoms, sexe, naissance, assureur, n° de carte, taux) ; les champs lus sont surlignés et l'accueil vérifie avant d'enregistrer.
+- [ ] **L.2** Améliorer la lecture avec des photos des vraies cartes les plus fréquentes (données masquées).
+
 ## Plus tard (à détailler)
 
 - Rappel de RDV par SMS (service payant, à choisir).
 - Laboratoire et radiologie (résultats dans le dossier), hospitalisation, bordereaux mensuels pour les assureurs.
-- IA : lecture automatique de la carte (photo), dictée pour le médecin.
+- IA : dictée pour le médecin.

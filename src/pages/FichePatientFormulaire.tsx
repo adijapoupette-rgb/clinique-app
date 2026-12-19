@@ -1,11 +1,13 @@
 import { AlertTriangle, CreditCard, IdCard, Save, UserX } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { LecteurCarte } from '../components/LecteurCarte'
 import { PrisePhoto } from '../components/PrisePhoto'
 import { Carte, Chargement, Champ, ChoixBoutons } from '../components/ui'
 import { enregistrer, preparerBase, prochainNumeroDossier } from '../db/base'
 import { useDocument, useListe } from '../db/hooks'
 import type { ListeAssureurs, ModeAdmission, Patient } from '../db/types'
+import { appliquerLecture, type MarquesLecture } from '../lectureFormulaire'
 import {
   doublonsPossibles, FORMULAIRE_VIDE, formulaireDepuisPatient, nomComplet, patientDepuisFormulaire, TYPES_PIECE, verifierFormulaire, type FormulairePatient,
 } from '../patients'
@@ -39,7 +41,13 @@ function Formulaire({ existant }: { existant: Patient | null }) {
   const [enCours, setEnCours] = useState(false)
   const [autreAssureur, setAutreAssureur] = useState(false)
 
-  const maj = <K extends keyof FormulairePatient>(cle: K, valeur: FormulairePatient[K]) => setF((x) => ({ ...x, [cle]: valeur }))
+  const [marques, setMarques] = useState<MarquesLecture>({})
+
+  const maj = <K extends keyof FormulairePatient>(cle: K, valeur: FormulairePatient[K]) => {
+    setF((x) => ({ ...x, [cle]: valeur }))
+    // Dès qu'on corrige un champ lu sur la carte, il n'est plus surligné
+    if (marques[cle]) setMarques((m) => ({ ...m, [cle]: undefined }))
+  }
 
   // Anti-doublon : on cherche pendant la saisie (sauf le patient lui-même en modification)
   const doublons = (patients ?? []).filter((p) => p._id !== existant?._id)
@@ -104,18 +112,18 @@ function Formulaire({ existant }: { existant: Patient | null }) {
 
         <h3 className="sous-titre">Identité</h3>
         <div className="grille-2">
-          <Champ libelle="Nom *" erreur={erreurs.nom}>
+          <Champ libelle="Nom *" erreur={erreurs.nom} marque={marques.nom}>
             <input value={f.nom} onChange={(e) => maj('nom', e.target.value)} autoComplete="off" />
           </Champ>
-          <Champ libelle="Prénoms *" erreur={erreurs.prenoms}>
+          <Champ libelle="Prénoms *" erreur={erreurs.prenoms} marque={marques.prenoms}>
             <input value={f.prenoms} onChange={(e) => maj('prenoms', e.target.value)} autoComplete="off" />
           </Champ>
         </div>
-        <Champ libelle="Sexe *" erreur={erreurs.sexe}>
+        <Champ libelle="Sexe *" erreur={erreurs.sexe} marque={marques.sexe}>
           <ChoixBoutons libelle="Sexe" valeur={f.sexe} changer={(v) => maj('sexe', v)} options={[{ valeur: 'F', libelle: 'Femme' }, { valeur: 'M', libelle: 'Homme' }]} />
         </Champ>
         <div className="grille-2">
-          <Champ libelle="Naissance *" erreur={erreurs.dateNaissance ?? erreurs.age}>
+          <Champ libelle="Naissance *" erreur={erreurs.dateNaissance ?? erreurs.age} marque={marques.dateNaissance}>
             <ChoixBoutons
               libelle="Date ou âge"
               valeur={f.connaitDate ? 'date' : 'age'}
@@ -128,7 +136,7 @@ function Formulaire({ existant }: { existant: Patient | null }) {
               <input type="number" inputMode="numeric" min={0} max={120} placeholder="Âge en années" value={f.age} onChange={(e) => maj('age', e.target.value)} aria-label="Âge" />
             )}
           </Champ>
-          <Champ libelle="Téléphone *" erreur={erreurs.telephone} aide="Pour un enfant : le téléphone d'un parent">
+          <Champ libelle="Téléphone *" erreur={erreurs.telephone} marque={marques.telephone} aide="Pour un enfant : le téléphone d'un parent">
             <input type="tel" inputMode="tel" placeholder="07 07 12 34 56" value={f.telephone} onChange={(e) => maj('telephone', e.target.value)} />
           </Champ>
           <Champ libelle="Profession">
@@ -162,9 +170,23 @@ function Formulaire({ existant }: { existant: Patient | null }) {
           <ChoixBoutons libelle="Document présenté" valeur={f.modeAdmission} changer={(v) => maj('modeAdmission', v)} options={modes} />
         </Champ>
 
+        {(f.modeAdmission === 'assurance' || f.modeAdmission === 'piece') && (
+          <LecteurCarte
+            key={f.modeAdmission}
+            quoi={f.modeAdmission}
+            assureurs={assureurs}
+            lu={(lecture, photo) => {
+              const r = appliquerLecture(f, lecture)
+              setF({ ...r.formulaire, photoDocument: f.photoDocument ?? photo })
+              setMarques((m) => ({ ...m, ...r.marques }))
+              return r.remplis
+            }}
+          />
+        )}
+
         {f.modeAdmission === 'assurance' && (
           <div className="grille-3">
-            <Champ libelle="Assureur *" erreur={erreurs.assureur}>
+            <Champ libelle="Assureur *" erreur={erreurs.assureur} marque={marques.assureur}>
               {autreAssureur ? (
                 <input value={f.assureur} onChange={(e) => maj('assureur', e.target.value)} placeholder="Nom de l'assureur" autoFocus />
               ) : (
@@ -183,10 +205,10 @@ function Formulaire({ existant }: { existant: Patient | null }) {
                 </select>
               )}
             </Champ>
-            <Champ libelle="N° de carte *" erreur={erreurs.numeroCarte}>
+            <Champ libelle="N° de carte *" erreur={erreurs.numeroCarte} marque={marques.numeroCarte}>
               <input value={f.numeroCarte} onChange={(e) => maj('numeroCarte', e.target.value)} />
             </Champ>
-            <Champ libelle="Taux de prise en charge (%) *" erreur={erreurs.taux} aide="Sur la carte, sinon sur le site de l'assureur">
+            <Champ libelle="Taux de prise en charge (%) *" erreur={erreurs.taux} marque={marques.taux} aide="Sur la carte, sinon sur le site de l'assureur">
               <input type="number" inputMode="numeric" min={0} max={100} placeholder="80" value={f.taux} onChange={(e) => maj('taux', e.target.value)} />
             </Champ>
           </div>
@@ -200,7 +222,7 @@ function Formulaire({ existant }: { existant: Patient | null }) {
                 ))}
               </select>
             </Champ>
-            <Champ libelle="N° de la pièce *" erreur={erreurs.numeroPiece}>
+            <Champ libelle="N° de la pièce *" erreur={erreurs.numeroPiece} marque={marques.numeroPiece}>
               <input value={f.numeroPiece} onChange={(e) => maj('numeroPiece', e.target.value)} />
             </Champ>
           </div>

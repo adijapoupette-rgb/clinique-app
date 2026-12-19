@@ -33,6 +33,16 @@ export default defineConfig({
         // Tous les fichiers de l'app sont gardés sur l'appareil après la première ouverture.
         globPatterns: ['**/*.{js,css,html,svg,png}'],
         navigateFallback: 'index.html',
+        // Lecture des cartes : gros fichiers (~4 Mo), gardés sur l'appareil à la première utilisation
+        // (ou quand l'accueil ouvre « Nouveau patient » avec internet), pas au premier chargement.
+        globIgnores: ['ocr/**'],
+        runtimeCaching: [
+          {
+            urlPattern: /\/ocr\//,
+            handler: 'CacheFirst',
+            options: { cacheName: 'lecture-cartes', expiration: { maxEntries: 10 } },
+          },
+        ],
       },
     }),
   ],
