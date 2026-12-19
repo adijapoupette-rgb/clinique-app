@@ -17,3 +17,11 @@ npm test         # lance les tests
 **https://adijapoupette-rgb.github.io/clinique-app/**
 
 Réglage à faire une seule fois : *Settings → Pages → Source : GitHub Actions*.
+
+## Installer l'app sur un téléphone ou une tablette (Android)
+
+1. Ouvrir le lien dans **Chrome**.
+2. Menu ⋮ → **Ajouter à l'écran d'accueil** (ou **Installer l'application**).
+3. L'icône MEDIGEST apparaît. Après la première ouverture, l'app marche **sans internet**.
+
+Les données restent dans l'appareil (pas encore de partage entre appareils : étape 4).
