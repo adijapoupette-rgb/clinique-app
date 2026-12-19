@@ -1,3 +1,4 @@
+import type { Role } from '../roles'
 // Les documents rangés dans la base locale (PouchDB).
 // Chaque document a un _id qui commence par son type : "patient:", "medecin:", …
 
@@ -153,7 +154,7 @@ export type ListeAssureurs = {
 }
 
 /** Destinataire d'une notification : l'accueil ou un médecin précis. */
-export type Destinataire = 'accueil' | `medecin:${string}`
+export type Destinataire = 'accueil' | 'laboratoire' | 'infirmier' | `medecin:${string}`
 
 /** Notification interne (tâche 2.6). */
 export type Notification = {
@@ -206,6 +207,8 @@ export type Acte = {
   statut: 'a-payer' | 'paye' | 'annule'
   paiementId?: string
   realise?: boolean // examen / soin fait
+  /** Tâche « rôles » : résultat saisi par le laboratoire (ou note de l'infirmier) */
+  resultat?: { texte: string; anormal: boolean; le: string; par: string }
   date: string // "aaaa-mm-jj"
   demandePar: string
 }
@@ -269,7 +272,8 @@ export type Compte = {
   _rev?: string
   type: 'compte'
   nom: string // « Aminata », « Dr KONÉ Awa », « Propriétaire »
-  role: 'accueil' | 'medecin' | 'proprietaire'
+  role: Role // rôle principal
+  roles?: Role[] // tous ses rôles (au moins le principal)
   medecinId?: string
   pin: string // empreinte SHA-256 du code
   actif: boolean

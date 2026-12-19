@@ -5,7 +5,7 @@ import { dateISO } from '../db/donneesTest'
 import { useAnnuaire, useListe } from '../db/hooks'
 import type { Passage, RendezVous } from '../db/types'
 import { compteursDuJour } from '../passages'
-import { peutVoir } from '../roles'
+import { libelleRole, peutVoir } from '../roles'
 import { useUtilisateur } from '../utilisateur'
 import { TableauFile } from './FileAttente'
 import { ListeNotifications } from './NotificationsPage'
@@ -32,14 +32,14 @@ export function TableauDeBordAccueil() {
     { libelle: 'Facturation', vers: '/facturation', icone: FileText },
     { libelle: 'Rapports', vers: '/rapports', icone: BarChart3 },
     { libelle: 'Paramètres', vers: '/parametres', icone: Settings },
-  ].filter((r) => utilisateur && peutVoir(utilisateur.role, r.vers))
+  ].filter((r) => utilisateur && peutVoir(utilisateur, r.vers))
 
   return (
     <div className="tableau-de-bord">
       <section className="bandeau-bienvenue">
         <div>
           <h1>Bonjour,<br />Bienvenue sur MEDIGEST</h1>
-          <p>{utilisateur?.role === 'proprietaire' ? 'Propriétaire' : 'Accueil'} – Gestion des patients et rendez-vous</p>
+          <p>{utilisateur ? libelleRole(utilisateur.role) : 'Accueil'} – Coordination des patients et rendez-vous</p>
         </div>
         <p className="devise">Ensemble pour une meilleure santé</p>
       </section>

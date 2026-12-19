@@ -4,7 +4,10 @@ import { createContext, useContext, useState, type ReactNode } from 'react'
 import type { Role } from './roles'
 
 export type Utilisateur = {
+  /** Le rôle principal (il décide de la page d'accueil) */
   role: Role
+  /** Tous ses rôles, si le compte en a plusieurs */
+  roles?: Role[]
   nom: string // "Agent d'accueil", "Dr KONÉ Awa", "Propriétaire"
   medecinId?: string
   compteId?: string

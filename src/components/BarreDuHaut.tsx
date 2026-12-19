@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Cloche } from '../pages/NotificationsPage'
 import { useEtatsSynchro, VoyantCible } from './ParametresAppareils'
-import { libelleRole } from '../roles'
+import { aRole, libelleRoles, rolesDe } from '../roles'
 import { useUtilisateur } from '../utilisateur'
 import { dateLongue, heure } from '../utils/dates'
 
@@ -32,13 +32,13 @@ export function BarreDuHaut({ ouvrirMenu }: Props) {
         <span>{heure(maintenant)}</span>
       </div>
       <div className="barre-droite">
-        {relais.etat !== 'arrete' && (utilisateur?.role === 'proprietaire' ? <Link to="/parametres" className="lien-voyant"><VoyantCible etat={relais.etat} /></Link> : <VoyantCible etat={relais.etat} />)}
+        {relais.etat !== 'arrete' && (aRole(utilisateur, 'proprietaire') ? <Link to="/parametres" className="lien-voyant"><VoyantCible etat={relais.etat} /></Link> : <VoyantCible etat={relais.etat} />)}
         <Cloche />
         <div className="utilisateur">
           <CircleUserRound size={38} className="icone-bleue" />
           <span className="utilisateur-nom">
             {utilisateur?.nom}
-            {utilisateur?.role === 'medecin' && <small>{libelleRole(utilisateur.role)}</small>}
+            {utilisateur && <small>{libelleRoles(rolesDe(utilisateur))}</small>}
           </span>
         </div>
       </div>

@@ -57,6 +57,13 @@ L'apparence suit les maquettes de `docs/maquettes/`.
 - [x] **4.2** Sauvegarde et synchronisation dans le cloud quand internet est disponible. Fait : sauvegarde par fichier + réglage « Copie en ligne » prêt. Reste : choisir le service en ligne (décision d'Abdel).
 - [x] **4.3** Comptes utilisateurs avec code PIN, remplaçant le simple choix de rôle.
 
+## Rôles « need to know » (décision d'Abdel du 19/12/2026)
+
+- [x] **R.1** Cinq rôles : Accueil (coordination, sans médical), Médecin, Laboratoire, Infirmier, Propriétaire (gestion, sans médical). Un compte peut avoir plusieurs rôles.
+- [x] **R.2** Espace Laboratoire : examens payés à faire, saisie des résultats, notification au médecin (et « résultat prêt » à l'accueil, sans le contenu).
+- [x] **R.3** Espace Infirmier : constantes à prendre et soins payés à faire.
+- [x] **R.4** L'accueil voit l'étape de chaque patient dans la file (examens à payer, au labo, résultats prêts, soins à faire).
+
 ## Plus tard (à détailler)
 
 - Rappel de RDV par SMS (service payant, à choisir).

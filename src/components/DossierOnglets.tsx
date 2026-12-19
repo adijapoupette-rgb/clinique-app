@@ -2,8 +2,9 @@ import { ClipboardList, FileText, FlaskConical, History, Save, Stethoscope } fro
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { enregistrer, preparerBase } from '../db/base'
-import { nomMedecin, useAnnuaire } from '../db/hooks'
-import type { Passage, Patient } from '../db/types'
+import { nomMedecin, useAnnuaire, useListe } from '../db/hooks'
+import type { Acte, Passage, Patient } from '../db/types'
+import { estExamen } from '../parcours'
 import { isoVersFr } from '../utils/texte'
 import { BadgeStatut } from './ui'
 
@@ -63,20 +64,26 @@ function Antecedents({ patient }: { patient: Patient }) {
 }
 
 function Examens({ passages }: { passages: Passage[] }) {
-  const avec = passages.filter((p) => p.consultation?.examens.length)
+  const actes = useListe<Acte>('acte')
+  const ids = new Set(passages.map((p) => p._id))
+  const liste = (actes ?? []).filter((a) => ids.has(a.passageId) && estExamen(a) && a.statut !== 'annule').sort((a, b) => b._id.localeCompare(a._id))
   return (
     <section className="carte">
-      {avec.length === 0 ? (
+      {liste.length === 0 ? (
         <p className="a-venir">Aucun examen demandé.</p>
       ) : (
         <table className="tableau">
-          <thead><tr><th>Date</th><th>Examens demandés</th><th>Résultat</th></tr></thead>
+          <thead><tr><th>Date</th><th>Examen</th><th>Résultat</th></tr></thead>
           <tbody>
-            {avec.map((p) => (
-              <tr key={p._id}>
-                <td>{isoVersFr(p.date)}</td>
-                <td>{p.consultation!.examens.join(', ')}</td>
-                <td className="a-venir">En attente (laboratoire plus tard)</td>
+            {liste.map((a) => (
+              <tr key={a._id}>
+                <td>{isoVersFr(a.date)}</td>
+                <td>{a.nom}</td>
+                <td>
+                  {a.resultat ? (
+                    <span className={a.resultat.anormal ? 'resultat-anormal' : ''}>{a.resultat.anormal && 'ANORMAL — '}{a.resultat.texte} <small className="a-venir">({a.resultat.par})</small></span>
+                  ) : a.statut === 'a-payer' ? <span className="a-venir">Pas encore payé</span> : <span className="a-venir">En cours au laboratoire</span>}
+                </td>
               </tr>
             ))}
           </tbody>

@@ -1,8 +1,7 @@
 // Pages de liste du jour : Consultations, Examens, Ordonnances, Rendez-vous.
 import { FileText, FlaskConical, Stethoscope } from 'lucide-react'
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { marquerRealise } from '../actionsCaisse'
+import { estSoin } from '../parcours'
 import { BadgeStatut, Carte, Chargement } from '../components/ui'
 import { dateISO } from '../db/donneesTest'
 import { nomMedecin, useAnnuaire, useListe } from '../db/hooks'
@@ -52,33 +51,21 @@ export function ListeConsultations() {
   )
 }
 
+/** Page Examens du médecin : ce qu'il a demandé aujourd'hui et les résultats du laboratoire. */
 export function ListeExamens() {
   const passages = usePassagesDuJour()
   const actes = useListe<Acte>('acte')
   const annuaire = useAnnuaire()
-  const [erreur, setErreur] = useState('')
   if (!passages || !actes || !annuaire.pret) return <Chargement />
   const ids = new Set(passages.map((p) => p._id))
-  const liste = actes
-    .filter((a) => ids.has(a.passageId) && a.categorie !== 'consultation' && a.statut !== 'annule')
-    .sort((a, b) => a._id.localeCompare(b._id))
-
-  async function fait(a: Acte) {
-    setErreur('')
-    try {
-      await marquerRealise(a)
-    } catch (e) {
-      setErreur((e as Error).message)
-    }
-  }
+  const liste = actes.filter((a) => ids.has(a.passageId) && a.categorie !== 'consultation' && a.statut !== 'annule').sort((a, b) => a._id.localeCompare(b._id))
 
   return (
     <Carte titre="Examens et soins du jour" icone={FlaskConical}>
-      <p className="petit-texte">Règle de la clinique : un examen ou un soin se fait seulement <strong>après paiement</strong>.</p>
-      {erreur && <p className="champ-message-erreur">{erreur}</p>}
+      <p className="petit-texte">Un examen ou un soin se fait seulement <strong>après paiement</strong>. Le laboratoire saisit les résultats ; tu reçois une notification.</p>
       {liste.length === 0 ? <p className="a-venir">Aucun examen ni soin demandé aujourd'hui.</p> : (
         <table className="tableau">
-          <thead><tr><th>Patient</th><th>Examen / soin</th><th>Paiement</th><th>État</th></tr></thead>
+          <thead><tr><th>Patient</th><th>Examen / soin</th><th>Paiement</th><th>Résultat</th></tr></thead>
           <tbody>
             {liste.map((a) => {
               const pat = annuaire.patient.get(a.patientId)
@@ -92,8 +79,10 @@ export function ListeExamens() {
                       : <span className="badge badge-a-payer">À payer à la caisse</span>}
                   </td>
                   <td>
-                    {a.realise ? <span className="texte-ok">Fait ✓</span>
-                      : a.statut === 'paye' ? <button className="bouton bouton-vert petit" onClick={() => fait(a)}>Marquer comme fait</button>
+                    {a.resultat ? (
+                      <span className={a.resultat.anormal ? 'resultat-anormal' : ''}>{a.resultat.anormal && 'ANORMAL — '}{a.resultat.texte}</span>
+                    ) : a.realise ? <span className="texte-ok">Fait ✓</span>
+                      : a.statut === 'paye' ? <span className="petit-texte">{estSoin(a) ? 'Soin à faire' : 'En cours au laboratoire'}</span>
                       : <span className="petit-texte">En attente du paiement</span>}
                   </td>
                 </tr>

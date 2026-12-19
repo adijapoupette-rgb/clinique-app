@@ -25,7 +25,7 @@ describe('4.3 : codes PIN', () => {
   })
 
   it('ne garde pas le code en clair et le vérifie', async () => {
-    const c = await creerCompte({ nom: 'Fatou', role: 'accueil', code: '2580' })
+    const c = await creerCompte({ nom: 'Fatou', roles: ['accueil'], code: '2580' })
     expect(c.pin).not.toContain('2580')
     expect(c.pin).toHaveLength(64)
     expect(await codeCorrect(c, '2580')).toBe(true)

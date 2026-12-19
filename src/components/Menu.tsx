@@ -9,7 +9,7 @@ type Props = { ouvert: boolean; fermer: () => void }
 export function Menu({ ouvert, fermer }: Props) {
   const { utilisateur, deconnecter } = useUtilisateur()
   const Deconnexion = PAGE_DECONNEXION.icone
-  const entrees = MENU.filter((e) => utilisateur && peutVoir(utilisateur.role, e.chemin))
+  const entrees = MENU.filter((e) => utilisateur && peutVoir(utilisateur, e.chemin))
 
   return (
     <>

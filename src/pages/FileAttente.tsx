@@ -9,6 +9,8 @@ import { useAnnuaire, useListe } from '../db/hooks'
 import type { Acte, Passage, StatutPassage } from '../db/types'
 import { consultationPayee } from '../caisse'
 import { fileDuJour } from '../passages'
+import { etapesPassage } from '../parcours'
+import { aRole, peutVoir } from '../roles'
 import { useUtilisateur } from '../utilisateur'
 import { calculerAge } from '../utils/texte'
 
@@ -31,7 +33,9 @@ export function TableauFile({ compact = false, medecinId }: { compact?: boolean;
 
   if (passages === null || actes === null || !annuaire.pret) return <Chargement />
   const liste = fileDuJour(passages, { date: dateISO(new Date()), serviceId: serviceId || undefined, statut: statut || undefined, medecinId })
-  const estMedecin = utilisateur?.role === 'medecin'
+  const estMedecin = aRole(utilisateur, 'medecin')
+  const voitDossiers = peutVoir(utilisateur, '/patients')
+  const voitCaisse = peutVoir(utilisateur, '/facturation')
 
   async function appeler(p: Passage) {
     await appelerPatient(p)
@@ -83,16 +87,23 @@ export function TableauFile({ compact = false, medecinId }: { compact?: boolean;
                   <tr key={p._id}>
                     <td>{i + 1}</td>
                     <td>
-                      <Link to={`/patients/${patient?.numeroDossier}`} className="lien-patient">
-                        {patient?.nom} {patient?.prenoms}
-                        <small>{patient?.numeroDossier}</small>
-                      </Link>
+                      {voitDossiers ? (
+                        <Link to={`/patients/${patient?.numeroDossier}`} className="lien-patient">
+                          {patient?.nom} {patient?.prenoms}
+                          <small>{patient?.numeroDossier}</small>
+                        </Link>
+                      ) : (
+                        <span className="lien-patient">{patient?.nom} {patient?.prenoms}<small>{patient?.numeroDossier}</small></span>
+                      )}
                     </td>
                     <td>{p.avecRendezVous ? 'RDV' : 'Sans RDV'}</td>
                     <td>{p.motif}</td>
                     {!medecinId && <td>{annuaire.service.get(p.serviceId)?.nom}</td>}
                     <td>{p.heureArrivee}</td>
-                    <td><BadgeStatut statut={p.statut} /></td>
+                    <td>
+                      <BadgeStatut statut={p.statut} />
+                      {etapesPassage(actes, p._id).map((e) => <span key={e.texte} className={`badge badge-etape-${e.genre}`}>{e.texte}</span>)}
+                    </td>
                     <td className="actions">
                       {sonPatient && p.statut === 'en-attente' && (paye ? (
                         <button className="bouton bouton-primaire petit" onClick={() => appeler(p)}>
@@ -101,7 +112,7 @@ export function TableauFile({ compact = false, medecinId }: { compact?: boolean;
                       ) : (
                         <span className="badge badge-a-payer">Consultation non payée</span>
                       ))}
-                      {!estMedecin && !paye && p.statut !== 'termine' && (
+                      {voitCaisse && !paye && p.statut !== 'termine' && (
                         <Link className="bouton bouton-vert petit" to={`/facturation/encaisser/${patient?.numeroDossier}`}>
                           <Banknote size={16} /> Encaisser
                         </Link>
@@ -130,7 +141,7 @@ export function TableauFile({ compact = false, medecinId }: { compact?: boolean;
 export function FileAttente() {
   const { utilisateur } = useUtilisateur()
   const [miens, setMiens] = useState(true)
-  if (utilisateur?.role === 'medecin') {
+  if (utilisateur?.role === 'medecin' && utilisateur.medecinId) {
     return (
       <div className="pile">
         <label className="case">
