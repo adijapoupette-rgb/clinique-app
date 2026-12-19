@@ -5,44 +5,60 @@ Abdel, pour lancer une tâche, écris simplement à Claude Code :
 
 Une tâche à la fois. Quand elle est finie, Claude Code ouvre une pull request ; tu la fusionnes, puis tu passes à la suivante.
 
+L'apparence suit les maquettes de `docs/maquettes/`.
+
 ## Étape 0 — Préparer le projet
 
 - [x] **0.1** Écrire `CLAUDE.md` et cette liste de tâches.
-- [ ] **0.2** Créer le squelette de l'app (Vite + React + TypeScript), une page d'accueil « Clinique — Accueil » en français, et les commandes `npm run dev`, `npm run build`, `npm test`.
+- [x] **0.1b** Ajouter les maquettes (accueil + médecin) et mettre à jour les règles.
+- [ ] **0.2** Créer le squelette de l'app (Vite + React + TypeScript) avec le cadre des maquettes : menu bleu à gauche, barre du haut (date, heure, cloche, utilisateur), pages vides pour chaque entrée du menu. Commandes `npm run dev`, `npm run build`, `npm test`.
 - [ ] **0.3** Mettre l'app en ligne gratuitement sur GitHub Pages (déploiement automatique à chaque fusion). Donner à Abdel le lien à envoyer à sa partenaire.
 - [ ] **0.4** Rendre l'app installable et utilisable hors ligne (PWA : icône, écran plein, fonctionne sans internet après la première ouverture).
 
-## Étape 1 — Accueil des patients et file d'attente (MVP 1)
+## Étape 1 — Accueil, file d'attente et espace médecin (MVP 1)
 
-- [ ] **1.1** Base de données locale (PouchDB) avec des données fictives de test. Bouton caché « Réinitialiser les données de test ».
-- [ ] **1.2** Choix de l'utilisateur au démarrage (« Je suis : Accueil / Médecin / Propriétaire »), sans mot de passe pour l'instant.
-- [ ] **1.3** Rechercher un patient par **téléphone** ou par nom. Si trouvé : ouvrir son dossier. Sinon : bouton « Nouveau patient ».
-- [ ] **1.4** Fiche nouveau patient : nom, prénoms, sexe, date de naissance (ou âge), téléphone, commune/quartier, personne à prévenir. Création du **numéro de dossier** clinique (ex. `CL-2026-000123`).
+- [ ] **1.1** Base de données locale (PouchDB) avec des données fictives : patients, médecins, services, rendez-vous. Bouton caché « Réinitialiser les données de test ».
+- [ ] **1.2** Choix de l'utilisateur au démarrage (« Je suis : Accueil / Médecin / Propriétaire ») et **droits par rôle** : chaque rôle ne voit que son menu et ses écrans.
+- [ ] **1.3** **Rechercher un patient** par téléphone, nom ou n° de dossier. Avertir si un patient semblable existe déjà (anti-doublon).
+- [ ] **1.4** **Nouveau patient** : nom, prénoms, sexe, date de naissance (ou âge), téléphone, profession, commune/quartier, personne à prévenir. Numéro de dossier `MED-000001`.
 - [ ] **1.5** Les 3 cas d'admission : **carte d'assurance** (assureur, n° de carte, taux), **pièce d'identité** (type et n°), **sans document**. Liste d'assureurs modifiable.
-- [ ] **1.6** Photo de la carte ou de la pièce avec l'appareil photo du téléphone, rangée dans le dossier.
-- [ ] **1.7** Motif de la visite : symptômes (boutons rapides + texte libre), depuis quand.
-- [ ] **1.8** Constantes : température, tension, pouls, poids, taille, saturation. Alerte couleur si une valeur est anormale.
-- [ ] **1.9** Envoyer le patient dans la **file d'attente** d'un médecin, avec priorité (normale / urgente).
-- [ ] **1.10** Écran **Médecin** : la file d'attente en direct, avec motif et constantes. Boutons « Appeler » et « Terminé ».
-- [ ] **1.11** Test complet avec la partenaire : elle fait 5 admissions fictives sur son téléphone et note ce qui gêne. Claude Code corrige.
+- [ ] **1.6** Photo du patient et de la carte ou de la pièce avec l'appareil photo, rangées dans le dossier.
+- [ ] **1.7** **Patient sans rendez-vous** : enregistrer l'arrivée, le motif, les symptômes, le service et le médecin → le patient entre dans la file d'attente.
+- [ ] **1.8** Constantes : température, tension, fréquence cardiaque, poids, taille, IMC calculé. Alerte rouge si une valeur est anormale.
+- [ ] **1.9** **Tableau de bord de l'accueil** (maquette `accueil.png`) : les 4 grandes cartes d'action, compteurs du jour (arrivées, avec RDV, sans RDV), file d'attente avec filtre par service et statut (en attente / en consultation / terminé), raccourcis.
+- [ ] **1.10** **Espace médecin** (maquette `medecin.png`) : sa file d'attente, bouton « Appeler », fiche du patient avec motif, constantes et symptômes.
+- [ ] **1.11** **Consultation** : observations, diagnostic, examens demandés (cases à cocher), traitement et recommandations, bouton « Clôturer la consultation ».
+- [ ] **1.12** **Ordonnance** : imprimer ou partager par WhatsApp.
+- [ ] **1.13** Onglets du dossier : Antécédents, Examens, Ordonnances, Suivi (historique des visites).
+- [ ] **1.14** Test complet avec la partenaire : 5 patients fictifs, de l'accueil à la fin de la consultation. Elle note ce qui gêne ; Claude Code corrige.
 
-## Étape 2 — Caisse
+## Étape 2 — Rendez-vous et notifications
 
-- [ ] **2.1** Liste des prestations et des prix (consultation, analyses, soins…), modifiable par le propriétaire.
-- [ ] **2.2** Paiement de la consultation juste après l'admission : calcul part patient / part assureur avec le taux.
-- [ ] **2.3** Modes de paiement : espèces, Orange Money, MTN MoMo, Wave, Moov, carte. Reçu imprimable / partage WhatsApp.
-- [ ] **2.4** Règle « payer avant » : une prestation ne peut pas être lancée sans paiement.
-- [ ] **2.5** Clôture de caisse de fin de journée : montant attendu, montant compté, écart.
-- [ ] **2.6** Tableau du **propriétaire** : recettes du jour par mode de paiement, par prestation, par caissier, parts assureurs en attente.
+- [ ] **2.1** Horaires de travail de chaque médecin (jours, heures, durée d'un RDV).
+- [ ] **2.2** **Programmer un rendez-vous** : choisir service, médecin, puis un créneau libre.
+- [ ] **2.3** **Agenda du jour** du médecin et liste « Rendez-vous à venir » à l'accueil (confirmé / à venir / annulé).
+- [ ] **2.4** **Patient avec rendez-vous** : confirmer son arrivée en un clic → il entre dans la file d'attente.
+- [ ] **2.5** Le médecin fixe le **prochain rendez-vous** depuis la consultation (« Planifier un RDV »).
+- [ ] **2.6** **Notifications** internes : cloche avec compteur, liste « Notifications récentes » (RDV annulé, résultat d'examen disponible, agenda modifié, message d'un médecin).
 
-## Étape 3 — Plusieurs appareils
+## Étape 3 — Caisse et facturation
 
-- [ ] **3.1** Synchronisation entre appareils sur le Wi-Fi de la clinique.
-- [ ] **3.2** Sauvegarde et synchronisation dans le cloud quand internet est disponible.
-- [ ] **3.3** Comptes utilisateurs avec code PIN et rôles.
+- [ ] **3.1** Liste des prestations et des prix (consultation, analyses, soins…), modifiable par le propriétaire.
+- [ ] **3.2** Paiement de la consultation juste après l'admission : calcul part patient / part assureur avec le taux.
+- [ ] **3.3** Modes de paiement : espèces, Orange Money, MTN MoMo, Wave, Moov, carte. Reçu imprimable / partage WhatsApp.
+- [ ] **3.4** Règle « payer avant » : une prestation ne peut pas être lancée sans paiement.
+- [ ] **3.5** Droits de facturation par agent (qui peut encaisser, annuler, faire une remise).
+- [ ] **3.6** Clôture de caisse de fin de journée : montant attendu, montant compté, écart.
+- [ ] **3.7** **Rapports du propriétaire** : recettes du jour par mode de paiement, par prestation, par caissier, parts assureurs en attente.
+
+## Étape 4 — Plusieurs appareils
+
+- [ ] **4.1** Synchronisation entre appareils sur le Wi-Fi de la clinique (indispensable pour que la file d'attente de l'accueil arrive chez le médecin).
+- [ ] **4.2** Sauvegarde et synchronisation dans le cloud quand internet est disponible.
+- [ ] **4.3** Comptes utilisateurs avec code PIN, remplaçant le simple choix de rôle.
 
 ## Plus tard (à détailler)
 
-- Consultation médicale et ordonnance (impression / WhatsApp).
-- Laboratoire, hospitalisation, bordereaux mensuels pour les assureurs.
+- Rappel de RDV par SMS (service payant, à choisir).
+- Laboratoire et radiologie (résultats dans le dossier), hospitalisation, bordereaux mensuels pour les assureurs.
 - IA : lecture automatique de la carte (photo), dictée pour le médecin.
