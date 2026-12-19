@@ -1,6 +1,6 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Cadre } from './App'
 import { FournisseurUtilisateur } from './utilisateur'
 
@@ -59,7 +59,7 @@ describe('choix de l\'utilisateur et droits', () => {
   })
 
   it('une page interdite affiche « Accès non autorisé »', () => {
-    localStorage.setItem('medigest-utilisateur', JSON.stringify({ role: 'accueil', nom: 'Agent d\'accueil' }))
+    sessionStorage.setItem('medigest-utilisateur', JSON.stringify({ role: 'accueil', nom: 'Agent d\'accueil' }))
     ouvrirApp('/rapports')
     expect(screen.getByRole('heading', { name: 'Accès non autorisé' })).toBeTruthy()
   })
@@ -77,16 +77,35 @@ describe('choix de l\'utilisateur et droits', () => {
     expect(screen.getByText('Je suis :')).toBeTruthy()
   })
 
-  it('le choix reste après fermeture de l\'app', () => {
-    localStorage.setItem('medigest-utilisateur', JSON.stringify({ role: 'proprietaire', nom: 'Propriétaire' }))
+  it('la connexion reste pendant la session, mais pas l\'ancienne connexion gardée sur l\'appareil', () => {
+    sessionStorage.setItem('medigest-utilisateur', JSON.stringify({ role: 'proprietaire', nom: 'Propriétaire' }))
     ouvrirApp()
     expect(lien('Rapports')).toBeTruthy()
+    cleanup()
+    sessionStorage.clear()
+    localStorage.setItem('medigest-utilisateur', JSON.stringify({ role: 'proprietaire', nom: 'Propriétaire' }))
+    ouvrirApp()
+    expect(screen.getByText('Je suis :')).toBeTruthy()
+  })
+
+  it('déconnexion automatique après 15 minutes sans utilisation', async () => {
+    vi.useFakeTimers()
+    sessionStorage.setItem('medigest-utilisateur', JSON.stringify({ role: 'proprietaire', nom: 'Propriétaire' }))
+    ouvrirApp()
+    expect(lien('Rapports')).toBeTruthy()
+    await act(async () => { vi.advanceTimersByTime(14 * 60 * 1000) })
+    fireEvent.pointerDown(window)
+    await act(async () => { vi.advanceTimersByTime(14 * 60 * 1000) })
+    expect(lien('Rapports')).toBeTruthy()
+    await act(async () => { vi.advanceTimersByTime(2 * 60 * 1000) })
+    expect(screen.getByText('Je suis :')).toBeTruthy()
+    vi.useRealTimers()
   })
 })
 
 describe('parcours complet (accueil puis médecin)', () => {
   it('rechercher, créer un patient, l\'envoyer en file, l\'appeler et clôturer', async () => {
-    localStorage.setItem('medigest-utilisateur', JSON.stringify({ role: 'accueil', nom: 'Agent d\'accueil' }))
+    sessionStorage.setItem('medigest-utilisateur', JSON.stringify({ role: 'accueil', nom: 'Agent d\'accueil' }))
     ouvrirApp('/patients')
 
     // 1.3 : recherche sans résultat
@@ -134,7 +153,7 @@ describe('parcours complet (accueil puis médecin)', () => {
 
 describe('espace médecin et consultation', () => {
   it('appeler le patient suivant, écrire la consultation, l\'ordonnance et clôturer', async () => {
-    localStorage.setItem('medigest-utilisateur', JSON.stringify({ role: 'medecin', nom: 'Dr KONÉ Awa', medecinId: 'medecin:kone-awa' }))
+    sessionStorage.setItem('medigest-utilisateur', JSON.stringify({ role: 'medecin', nom: 'Dr KONÉ Awa', medecinId: 'medecin:kone-awa' }))
     ouvrirApp('/')
 
     // 1.10 : patient suivant = BAH Mohamed (arrivé le premier)
@@ -168,7 +187,7 @@ describe('espace médecin et consultation', () => {
 
 describe('étape 2 : rendez-vous et notifications', () => {
   it('l\'accueil programme un RDV dans un créneau libre ; le médecin est prévenu', async () => {
-    localStorage.setItem('medigest-utilisateur', JSON.stringify({ role: 'accueil', nom: 'Agent d\'accueil' }))
+    sessionStorage.setItem('medigest-utilisateur', JSON.stringify({ role: 'accueil', nom: 'Agent d\'accueil' }))
     ouvrirApp('/rendez-vous/nouveau')
     fireEvent.click(await screen.findByRole('button', { name: 'Pneumologie' }))
     // un seul médecin dans ce service : il est choisi tout seul ; on prend le dernier jour proposé
@@ -186,14 +205,14 @@ describe('étape 2 : rendez-vous et notifications', () => {
 
     // Le Dr BAMBA voit une notification
     cleanup()
-    localStorage.setItem('medigest-utilisateur', JSON.stringify({ role: 'medecin', nom: 'Dr BAMBA Ibrahim', medecinId: 'medecin:bamba-ibrahim' }))
+    sessionStorage.setItem('medigest-utilisateur', JSON.stringify({ role: 'medecin', nom: 'Dr BAMBA Ibrahim', medecinId: 'medecin:bamba-ibrahim' }))
     ouvrirApp('/notifications')
     expect(await screen.findByText(/Nouveau RDV : DIARRA Fatou/)).toBeTruthy()
     expect(screen.getByRole('link', { name: /Notifications : 1 non lue/ })).toBeTruthy()
   })
 
   it('confirmer l\'arrivée d\'un patient avec RDV en un clic → constantes → file d\'attente', async () => {
-    localStorage.setItem('medigest-utilisateur', JSON.stringify({ role: 'accueil', nom: 'Agent d\'accueil' }))
+    sessionStorage.setItem('medigest-utilisateur', JSON.stringify({ role: 'accueil', nom: 'Agent d\'accueil' }))
     ouvrirApp('/rendez-vous')
     const ligne = (await screen.findByText('SORO Mariam')).closest('li')!
     fireEvent.click(within(ligne).getByRole('button', { name: /Arrivé/ }))
@@ -210,7 +229,7 @@ describe('étape 2 : rendez-vous et notifications', () => {
   })
 
   it('le médecin annule un RDV : l\'accueil reçoit une notification', async () => {
-    localStorage.setItem('medigest-utilisateur', JSON.stringify({ role: 'medecin', nom: 'Dr KONÉ Awa', medecinId: 'medecin:kone-awa' }))
+    sessionStorage.setItem('medigest-utilisateur', JSON.stringify({ role: 'medecin', nom: 'Dr KONÉ Awa', medecinId: 'medecin:kone-awa' }))
     window.confirm = () => true
     ouvrirApp('/rendez-vous')
     const ligne = (await screen.findByText('KOUAMÉ Pascal')).closest('li')!
@@ -218,7 +237,7 @@ describe('étape 2 : rendez-vous et notifications', () => {
     expect(await within(ligne).findByText('Annulé')).toBeTruthy()
 
     cleanup()
-    localStorage.setItem('medigest-utilisateur', JSON.stringify({ role: 'accueil', nom: 'Agent d\'accueil' }))
+    sessionStorage.setItem('medigest-utilisateur', JSON.stringify({ role: 'accueil', nom: 'Agent d\'accueil' }))
     ouvrirApp('/notifications')
     expect(await screen.findByText(/Rendez-vous annulé : KOUAMÉ Pascal/)).toBeTruthy()
   })
