@@ -1,12 +1,15 @@
 import { CheckCircle2, FileText, ListChecks, Pencil, Plus, Save, Stethoscope, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { AffichageConstantes } from '../components/ConstantesVitales'
+import { ControleOrdonnance } from '../components/ControleOrdonnance'
 import { DossierOnglets } from '../components/DossierOnglets'
 import { ProchainRdv } from '../components/ProchainRdv'
 import { BadgeStatut, Carte, Chargement, Champ, Pastilles } from '../components/ui'
 import { cloturer, CONSULTATION_VIDE, DIAGNOSTICS_FREQUENTS, EXAMENS, nettoyerConsultation } from '../consultation'
+import { controlerOrdonnance, estEnceinte } from '../controleOrdonnance'
 import { enregistrer, preparerBase } from '../db/base'
+import { MEDICAMENTS } from '../medicaments'
 import { nomMedecin, useAnnuaire, useDocument, useListe } from '../db/hooks'
 import type { Consultation, Passage, Patient, Prestation } from '../db/types'
 import { synchroniserActes } from '../actionsCaisse'
@@ -58,6 +61,18 @@ function Ecran({ passage, patient, historique }: { passage: Passage; patient: Pa
     }
   }
 
+  // Aide n° 2 : contrôle de l'ordonnance pendant la saisie
+  const alertesOrdonnance = useMemo(
+    () => controlerOrdonnance(c.traitement, {
+      age,
+      poids: passage.constantes.poids,
+      enceinte: estEnceinte(patient.sexe, [passage.motif, c.diagnostic, c.observations]),
+      antecedents: patient.antecedents ?? '',
+    }),
+    [c.traitement, c.diagnostic, c.observations, age, passage, patient],
+  )
+  const lignesEnDanger = new Set(alertesOrdonnance.filter((a) => a.gravite === 'danger').flatMap((a) => a.lignes))
+
   const majLigne = (i: number, champ: 'medicament' | 'posologie', v: string) => maj('traitement', c.traitement.map((l, j) => (j === i ? { ...l, [champ]: v } : l)))
 
   const ongletConsultation = (
@@ -100,8 +115,8 @@ function Ecran({ passage, patient, historique }: { passage: Passage; patient: Pa
         <h3 className="sous-titre">Traitement prescrit</h3>
         <div className="lignes-ordonnance">
           {c.traitement.map((l, i) => (
-            <div key={i} className="ligne-ordonnance">
-              <input value={l.medicament} onChange={(e) => majLigne(i, 'medicament', e.target.value)} placeholder="Médicament et dosage" aria-label={`Médicament ${i + 1}`} />
+            <div key={i} className={`ligne-ordonnance ${lignesEnDanger.has(i + 1) ? 'ligne-ordonnance-danger' : ''}`}>
+              <input list="medicaments" value={l.medicament} onChange={(e) => majLigne(i, 'medicament', e.target.value)} placeholder="Médicament et dosage" aria-label={`Médicament ${i + 1}`} />
               <input value={l.posologie} onChange={(e) => majLigne(i, 'posologie', e.target.value)} placeholder="Posologie (ex. 1 cp 3 fois/jour pendant 3 jours)" aria-label={`Posologie ${i + 1}`} />
               <button type="button" className="bouton bouton-secondaire petit" onClick={() => maj('traitement', c.traitement.filter((_, j) => j !== i))} aria-label={`Retirer la ligne ${i + 1}`}>
                 <Trash2 size={16} />
@@ -111,6 +126,8 @@ function Ecran({ passage, patient, historique }: { passage: Passage; patient: Pa
           <button type="button" className="bouton bouton-secondaire petit" onClick={() => maj('traitement', [...c.traitement, { medicament: '', posologie: '' }])}>
             <Plus size={16} /> Ajouter un médicament
           </button>
+          <datalist id="medicaments">{MEDICAMENTS.map((m) => <option key={m.id} value={m.nom} />)}</datalist>
+          <ControleOrdonnance alertes={alertesOrdonnance} vide={!c.traitement.some((l) => l.medicament.trim())} />
         </div>
         <Champ libelle="Recommandations">
           <textarea rows={2} value={c.recommandations} onChange={(e) => maj('recommandations', e.target.value)} placeholder="Repos, boire beaucoup d'eau…" />

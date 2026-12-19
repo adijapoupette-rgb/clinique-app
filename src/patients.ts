@@ -1,5 +1,6 @@
 // Recherche de patients et détection des doublons.
 import type { ModeAdmission, Patient } from './db/types'
+import { identitesProches } from './ressemblance'
 import { calculerAge, chiffres, dateDepuisAge, normaliser, nettoyerTelephone, telephoneValide } from './utils/texte'
 
 export const nomComplet = (p: Pick<Patient, 'nom' | 'prenoms'>) => `${p.nom} ${p.prenoms}`
@@ -35,7 +36,8 @@ export function rechercherPatients(patients: Patient[], requete: string): Patien
 /**
  * Patients qui ressemblent à celui qu'on va créer (anti-doublon) :
  * même téléphone, ou mêmes nom et prénoms (sans tenir compte des accents ni de l'ordre),
- * ou même nom et même date de naissance.
+ * ou même nom et même date de naissance,
+ * ou nom et prénom qui se prononcent pareil (« Kwasi Aïa » = « KOUASSI Aya »).
  */
 export function doublonsPossibles(
   patients: Patient[],
@@ -50,6 +52,7 @@ export function doublonsPossibles(
     if (tel.length === 10 && p.telephone === tel) return true
     if (identite && mots(`${p.nom} ${p.prenoms}`) === identite) return true
     if (nom && nouveau.dateNaissance && normaliser(p.nom) === nom && p.dateNaissance === nouveau.dateNaissance) return true
+    if (nouveau.prenoms.trim() && identitesProches(`${nouveau.nom} ${nouveau.prenoms}`, `${p.nom} ${p.prenoms}`)) return true
     return false
   })
 }

@@ -87,3 +87,9 @@ describe('formulaire patient', () => {
     expect(p.pieceIdentite).toBeNull()
   })
 })
+
+describe('anti-doublon : orthographe proche', () => {
+  it('trouve KOFFI Aïssatou écrit « Kofi Aisatu »', () => {
+    expect(noms(doublonsPossibles(patients, { nom: 'Kofi', prenoms: 'Aisatu', telephone: '' }))).toEqual(['KOFFI'])
+  })
+})

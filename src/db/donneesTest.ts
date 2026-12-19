@@ -128,6 +128,8 @@ export function genererDonneesTest(aujourdhui: Date): Document[] {
         assurance: assurance ? { assureur: assurance[0], numeroCarte: `CARTE-${1000 + i + 1}`, taux: assurance[1] } : null,
         pieceIdentite: !assurance && i % 2 === 0 ? { type: 'CNI', numero: `CI00${1000 + i + 1}` } : null,
         creeLe: '2026-01-01T08:00:00.000Z',
+        // Pour tester le contrôle de l'ordonnance (aide n° 2) : LOUA Flora est allergique à la pénicilline
+        ...(nom === 'LOUA' ? { antecedents: 'Allergie à la pénicilline (urticaire).' } : {}),
       }
     },
   )
