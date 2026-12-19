@@ -1,6 +1,7 @@
 // Données FICTIVES pour tester l'app. Aucun vrai patient ici.
+import { creerActe, creerPaiement, prestationConsultation } from '../caisse'
 import { numeroDossier } from './numeroDossier'
-import type { Compteur, Document, Horaires, ListeAssureurs, Notification, Medecin, Passage, Patient, RendezVous, Service } from './types'
+import type { Acte, Compteur, DroitsCaisse, Paiement, Prestation, Document, Horaires, ListeAssureurs, Notification, Medecin, Passage, Patient, RendezVous, Service } from './types'
 
 export const ASSUREURS = ['Allianz', 'NSIA Assurances', 'MUGEFCI', 'Sanlam', 'AXA', 'SUNU Assurances']
 
@@ -56,6 +57,30 @@ const RDV_DU_JOUR: [number, number, string, string, RendezVous['statut']][] = [
   [15, 1, '11:30', 'Consultation générale', 'a-venir'],
   [6, 4, '14:00', 'Toux persistante', 'a-venir'],
   [14, 3, '15:00', 'Contrôle tension', 'annule'],
+]
+
+// Tâche 3.1 : prestations et prix de départ (FCFA). Modifiables dans Paramètres.
+// [id, nom, catégorie, prix, couverte par l'assurance]
+const PRESTATIONS: [string, string, Prestation['categorie'], number, boolean][] = [
+  ['consultation-generale', 'Consultation générale', 'consultation', 10000, true],
+  ['consultation-specialiste', 'Consultation spécialiste', 'consultation', 15000, true],
+  ['nfs', 'NFS', 'analyse', 5000, true],
+  ['crp', 'CRP', 'analyse', 6000, true],
+  ['goutte-epaisse', 'Goutte épaisse / TDR paludisme', 'analyse', 3000, true],
+  ['glycemie', 'Glycémie', 'analyse', 2000, true],
+  ['widal', 'Sérologie de Widal', 'analyse', 5000, true],
+  ['ecbu', 'Analyse d\'urine (ECBU)', 'analyse', 6000, true],
+  ['creatinine', 'Créatinine', 'analyse', 4000, true],
+  ['transaminases', 'Transaminases', 'analyse', 6000, true],
+  ['test-covid', 'Test COVID-19', 'analyse', 10000, true],
+  ['radio-thorax', 'Radiographie thoracique', 'imagerie', 15000, true],
+  ['echographie', 'Échographie', 'imagerie', 20000, true],
+  ['ecg', 'ECG', 'imagerie', 10000, true],
+  ['pansement', 'Pansement', 'soin', 3000, true],
+  ['injection', 'Injection', 'soin', 2000, true],
+  ['perfusion', 'Perfusion', 'soin', 10000, true],
+  ['nebulisation', 'Nébulisation', 'soin', 5000, true],
+  ['certificat', 'Certificat médical', 'autre', 5000, false],
 ]
 
 function slug(texte: string): string {
@@ -201,9 +226,38 @@ export function genererDonneesTest(aujourdhui: Date): Document[] {
     { _id: `notif:${heureIso(8, 5)}:3`, type: 'notification', pour: 'accueil', de: 'MEDIGEST', genre: 'agenda-modifie', message: 'Nouvel agenda médecin disponible : Dr BAMBA Ibrahim', lien: '/rendez-vous', creeLe: heureIso(8, 5), lue: true },
   ]
 
+  const prestations: Prestation[] = PRESTATIONS.map(([id, nom, categorie, prix, couverte]) => ({ _id: `prestation:${id}`, type: 'prestation', nom, categorie, prix, couverte, actif: true }))
+  const prParId = new Map(prestations.map((p) => [p._id, p]))
+
+  // Consultations du matin déjà payées (sauf le dernier patient, qui doit encore payer)
+  const actes: Acte[] = []
+  const paiements: Paiement[] = []
+  const modes: Paiement['mode'][] = ['especes', 'orange-money', 'especes', 'wave', 'especes']
+  passages.forEach((pa, i) => {
+    const patient = patients.find((p) => p._id === pa.patientId)!
+    const [h, m] = pa.heureArrivee.split(':').map(Number)
+    const quand = new Date(aujourdhui.getFullYear(), aujourdhui.getMonth(), aujourdhui.getDate(), h, m + 2)
+    const liste = [creerActe(prParId.get(prestationConsultation(pa.serviceId))!, pa, patient, 'Accueil', quand)]
+    if (pa.consultation?.examens.includes('NFS')) liste.push(creerActe(prParId.get('prestation:nfs')!, pa, patient, 'Dr KONÉ Awa', new Date(quand.getTime() + 60000)))
+    if (i === passages.length - 1) {
+      actes.push(...liste)
+      return
+    }
+    const mode = modes[i % modes.length]
+    const total = liste.reduce((s, a) => s + a.partPatient, 0)
+    const paiement = creerPaiement(liste, patient, {
+      mode, recu: mode === 'especes' ? Math.ceil(total / 5000) * 5000 : undefined, reference: mode === 'especes' ? undefined : `TX${1000 + i}`,
+      remise: 0, caissier: 'Aminata', numeroRecu: `REC-${String(i + 1).padStart(6, '0')}`,
+    }, quand)
+    paiements.push(paiement)
+    actes.push(...liste.map((a) => ({ ...a, statut: 'paye' as const, paiementId: paiement._id, realise: a.categorie !== 'consultation' ? true : undefined })))
+  })
+  const droits: DroitsCaisse = { _id: 'parametre:droits-caisse', type: 'parametre', encaisser: true, annuler: false, remise: false }
+  const compteurRecu: Compteur = { _id: 'compteur:recu', type: 'compteur', dernier: paiements.length }
+
   const assureurs: ListeAssureurs = { _id: 'parametre:assureurs', type: 'parametre', liste: ASSUREURS }
 
   const compteur: Compteur = { _id: 'compteur:dossier', type: 'compteur', dernier: patients.length }
 
-  return [...services, ...medecins, ...patients, ...rendezVous, ...passages, ...notifications, assureurs, compteur]
+  return [...services, ...medecins, ...patients, ...rendezVous, ...passages, ...notifications, ...prestations, ...actes, ...paiements, droits, compteurRecu, assureurs, compteur]
 }

@@ -1,4 +1,5 @@
 // Actions sur les rendez-vous qui préviennent aussi les autres (notifications).
+import { enregistrerPassage } from './actionsCaisse'
 import { enregistrer, obtenir, preparerBase } from './db/base'
 import type { Horaires, Medecin, Passage, Patient, RendezVous } from './db/types'
 import { envoyerNotification } from './notifications'
@@ -49,7 +50,7 @@ export async function confirmerArrivee(rdv: RendezVous, maintenant = new Date())
     { patientId: rdv.patientId, motif: rdv.motif, symptomes: [], serviceId: rdv.serviceId, medecinId: rdv.medecinId, constantes: {}, avecRendezVous: true, rendezVousId: rdv._id },
     maintenant,
   )
-  await enregistrer(db, passage)
+  await enregistrerPassage(passage, 'Accueil')
   await enregistrer(db, { ...actuel, statut: 'confirme', passageId: passage._id })
   return passage
 }

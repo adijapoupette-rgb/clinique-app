@@ -19,6 +19,11 @@ import { Parametres } from './pages/Parametres'
 import { FichePatient } from './pages/patient/FichePatient'
 import { NouveauPassage } from './pages/patient/NouveauPassage'
 import { RecherchePatients } from './pages/RecherchePatients'
+import { Cloture } from './pages/caisse/Cloture'
+import { Encaisser } from './pages/caisse/Encaisser'
+import { Facturation } from './pages/caisse/Facturation'
+import { Rapports } from './pages/caisse/Rapports'
+import { Recu } from './pages/caisse/Recu'
 import { TableauDeBordAccueil } from './pages/TableauDeBord'
 import { peutVoir } from './roles'
 import { FournisseurUtilisateur, useUtilisateur } from './utilisateur'
@@ -56,6 +61,11 @@ const PAGES: Record<string, ReactNode> = {
   '/ordonnances/:id': <OrdonnancePage />,
   '/dossiers': <RecherchePatients titre="Dossiers" />,
   '/parametres': <Parametres />,
+  '/facturation': <Facturation />,
+  '/facturation/encaisser/:numero': <Encaisser />,
+  '/facturation/recu/:id': <Recu />,
+  '/facturation/cloture': <Cloture />,
+  '/rapports': <Rapports />,
 }
 
 export function Cadre() {

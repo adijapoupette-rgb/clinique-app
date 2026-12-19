@@ -1,10 +1,12 @@
 // Pages de liste du jour : Consultations, Examens, Ordonnances, Rendez-vous.
 import { FileText, FlaskConical, Stethoscope } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { marquerRealise } from '../actionsCaisse'
 import { BadgeStatut, Carte, Chargement } from '../components/ui'
 import { dateISO } from '../db/donneesTest'
 import { nomMedecin, useAnnuaire, useListe } from '../db/hooks'
-import type { Passage } from '../db/types'
+import type { Acte, Passage } from '../db/types'
 import { useUtilisateur } from '../utilisateur'
 
 /** Les passages du jour du médecin connecté (ou de tous pour le propriétaire). */
@@ -52,29 +54,54 @@ export function ListeConsultations() {
 
 export function ListeExamens() {
   const passages = usePassagesDuJour()
+  const actes = useListe<Acte>('acte')
   const annuaire = useAnnuaire()
-  if (!passages || !annuaire.pret) return <Chargement />
-  const liste = passages.filter((p) => p.consultation?.examens.length)
+  const [erreur, setErreur] = useState('')
+  if (!passages || !actes || !annuaire.pret) return <Chargement />
+  const ids = new Set(passages.map((p) => p._id))
+  const liste = actes
+    .filter((a) => ids.has(a.passageId) && a.categorie !== 'consultation' && a.statut !== 'annule')
+    .sort((a, b) => a._id.localeCompare(b._id))
+
+  async function fait(a: Acte) {
+    setErreur('')
+    try {
+      await marquerRealise(a)
+    } catch (e) {
+      setErreur((e as Error).message)
+    }
+  }
+
   return (
-    <Carte titre="Examens demandés aujourd'hui" icone={FlaskConical}>
-      {liste.length === 0 ? <p className="a-venir">Aucun examen demandé aujourd'hui.</p> : (
+    <Carte titre="Examens et soins du jour" icone={FlaskConical}>
+      <p className="petit-texte">Règle de la clinique : un examen ou un soin se fait seulement <strong>après paiement</strong>.</p>
+      {erreur && <p className="champ-message-erreur">{erreur}</p>}
+      {liste.length === 0 ? <p className="a-venir">Aucun examen ni soin demandé aujourd'hui.</p> : (
         <table className="tableau">
-          <thead><tr><th>Patient</th><th>Examens</th><th>Médecin</th></tr></thead>
+          <thead><tr><th>Patient</th><th>Examen / soin</th><th>Paiement</th><th>État</th></tr></thead>
           <tbody>
-            {liste.map((p) => {
-              const pat = annuaire.patient.get(p.patientId)
+            {liste.map((a) => {
+              const pat = annuaire.patient.get(a.patientId)
               return (
-                <tr key={p._id}>
+                <tr key={a._id}>
                   <td><Link to={`/patients/${pat?.numeroDossier}`}>{pat?.nom} {pat?.prenoms}</Link></td>
-                  <td>{p.consultation!.examens.join(', ')}</td>
-                  <td>{nomMedecin(annuaire.medecin.get(p.medecinId))}</td>
+                  <td>{a.nom}</td>
+                  <td>
+                    {a.statut === 'paye'
+                      ? <span className="badge badge-paye">Payé</span>
+                      : <span className="badge badge-a-payer">À payer à la caisse</span>}
+                  </td>
+                  <td>
+                    {a.realise ? <span className="texte-ok">Fait ✓</span>
+                      : a.statut === 'paye' ? <button className="bouton bouton-vert petit" onClick={() => fait(a)}>Marquer comme fait</button>
+                      : <span className="petit-texte">En attente du paiement</span>}
+                  </td>
                 </tr>
               )
             })}
           </tbody>
         </table>
       )}
-      <p className="a-venir">Les résultats et le paiement avant examen viendront avec la caisse et le laboratoire.</p>
     </Carte>
   )
 }

@@ -1,6 +1,7 @@
 import { Plus, Settings, ShieldCheck, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { HorairesMedecins } from '../components/HorairesMedecins'
+import { DroitsCaisseCarte, Prestations } from '../components/ParametresCaisse'
 import { Carte } from '../components/ui'
 import { compter, enregistrer, preparerBase, reinitialiserDonneesTest, type Comptes } from '../db/base'
 import { useDocument } from '../db/hooks'
@@ -27,10 +28,12 @@ export function Parametres() {
 
   return (
     <div className="pile">
+      <Prestations />
+      <DroitsCaisseCarte />
       <HorairesMedecins />
       <Assureurs />
       <Carte titre="Paramètres" icone={Settings}>
-        <p className="a-venir">Plus tard ici : services, liste des médecins, prestations et prix.</p>
+        <p className="a-venir">Plus tard ici : services et liste des médecins.</p>
 
         <h3 className="sous-titre">Données enregistrées sur cet appareil</h3>
         {comptes ? (

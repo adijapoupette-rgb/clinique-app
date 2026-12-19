@@ -471,3 +471,39 @@ a.cloche { display: inline-flex; }
   .rdv-actions { grid-column: 1 / -1; justify-content: flex-start; }
 }
 .horaires-heures select { font: inherit; padding: 6px 8px; border: 1px solid var(--bordure); border-radius: 8px; background: white; }
+
+/* ===== Étape 3 : caisse ===== */
+.badge-a-payer { background: #fde3e4; color: var(--rouge); }
+.badge-paye { background: #d9f5e9; color: #0b7a55; }
+.ligne-annulee td { color: var(--gris); text-decoration: line-through; }
+.info.encadre { background: #fff1d6; color: #9a5b00; padding: 12px 14px; border-radius: 10px; }
+.petit-texte { font-size: 13px; color: var(--gris); }
+.texte-ok { color: var(--vert); font-weight: 600; }
+.montant { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.petit-champ { width: 110px; padding: 8px; border: 1px solid var(--bordure); border-radius: 8px; font-size: 15px; }
+.ajout-ligne.large { max-width: none; flex-wrap: wrap; margin-top: 12px; }
+.ajout-ligne.large input, .ajout-ligne.large select { flex: 1; min-width: 120px; }
+.tableau-caisse td, .tableau-caisse th { vertical-align: middle; }
+.tableau-caisse tfoot td { font-weight: 700; border-top: 2px solid var(--bordure); }
+.a-payer-gros { font-size: 28px; font-weight: 800; color: var(--bleu); margin: 10px 0; }
+.monnaie { font-size: 20px; font-weight: 700; color: var(--vert); margin: 8px 0; }
+.ecart { font-size: 20px; font-weight: 700; padding: 10px 14px; border-radius: 10px; margin: 10px 0; }
+.ecart-ok { background: #d9f5e9; color: #0b7a55; }
+.ecart-ko { background: #fde3e4; color: var(--rouge); }
+.cloture-saisie { max-width: 520px; }
+.recu { position: relative; max-width: 420px; margin: 0 auto; background: white; border: 1px dashed var(--bordure); border-radius: 10px; padding: 18px; font-size: 15px; }
+.recu h2 { text-align: center; margin: 0 0 6px; }
+.recu table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+.recu td { padding: 4px 0; }
+.recu-totaux { border-top: 1px solid var(--bordure); padding-top: 8px; }
+.recu-totaux div { display: flex; justify-content: space-between; }
+.recu-paye { font-size: 18px; font-weight: 800; }
+.tampon-annule { position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%) rotate(-18deg); border: 4px solid var(--rouge); color: var(--rouge); font-size: 36px; font-weight: 900; padding: 6px 18px; border-radius: 10px; opacity: 0.75; pointer-events: none; }
+.chiffres-cles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.chiffres-cles > div { background: var(--bleu-clair); border-radius: 12px; padding: 14px; }
+.chiffres-cles strong { display: block; font-size: 22px; color: var(--bleu); }
+.grille-rapports { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+@media print { .recu { border: none; } }
+.champ-prenom { padding: 14px; font-size: 18px; border: 1px solid var(--bordure); border-radius: 10px; }
+.grille-rapports > * { min-width: 0; overflow-x: auto; }
+.monnaie strong, .ecart strong { display: block; font-size: 26px; }

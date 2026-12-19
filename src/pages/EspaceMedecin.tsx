@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import { BadgeStatut, Carte, Chargement } from '../components/ui'
 import { dateISO } from '../db/donneesTest'
 import { useAnnuaire, useListe } from '../db/hooks'
-import type { Passage } from '../db/types'
+import type { Acte, Passage } from '../db/types'
+import { consultationPayee } from '../caisse'
 import { fileDuJour } from '../passages'
 import { useUtilisateur } from '../utilisateur'
 import { calculerAge } from '../utils/texte'
@@ -15,14 +16,17 @@ import { RendezVousDuJour } from './TableauDeBord'
 export function EspaceMedecin() {
   const { utilisateur } = useUtilisateur()
   const passages = useListe<Passage>('passage')
+  const actes = useListe<Acte>('acte')
   const annuaire = useAnnuaire()
   const naviguer = useNavigate()
-  if (passages === null || !annuaire.pret) return <Chargement />
+  if (passages === null || actes === null || !annuaire.pret) return <Chargement />
 
   const miens = fileDuJour(passages, { date: dateISO(new Date()), medecinId: utilisateur?.medecinId })
   const enCours = miens.find((p) => p.statut === 'en-consultation')
   const attente = miens.filter((p) => p.statut === 'en-attente')
-  const suivant = attente[0]
+  // Le patient suivant est le premier qui a payé sa consultation
+  const suivant = attente.find((p) => consultationPayee(actes, p._id))
+  const nonPayes = attente.filter((p) => !consultationPayee(actes, p._id)).length
   const termines = miens.filter((p) => p.statut === 'termine').length
 
   async function appeler(p: Passage) {
@@ -72,6 +76,7 @@ export function EspaceMedecin() {
               ) : (
                 <p className="a-venir">Personne en attente pour vous.</p>
               )}
+              {nonPayes > 0 && <p className="a-venir">{nonPayes} patient(s) attendent encore de payer la consultation à la caisse.</p>}
             </Carte>
           )}
           <TableauFile medecinId={utilisateur?.medecinId} />

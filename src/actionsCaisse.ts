@@ -1,0 +1,90 @@
+// Actions de caisse qui écrivent dans la base (étape 3).
+import { creerActe, creerPaiement, prestationConsultation, prestationPourExamen, type SaisiePaiement } from './caisse'
+import { enregistrer, lister, obtenir, preparerBase, prochainNumeroRecu } from './db/base'
+import type { Acte, Cloture, DroitsCaisse, Paiement, Passage, Patient, Prestation } from './db/types'
+import type { Utilisateur } from './utilisateur'
+
+export type ActionCaisse = 'encaisser' | 'annuler' | 'remise'
+
+/** Tâche 3.5 : le propriétaire peut tout ; l'accueil selon ses droits ; le médecin rien. */
+export function peutCaisse(u: Utilisateur | null, droits: DroitsCaisse | null | undefined, action: ActionCaisse): boolean {
+  if (!u) return false
+  if (u.role === 'proprietaire') return true
+  if (u.role === 'accueil') return !!droits?.[action]
+  return false
+}
+
+/** Enregistre un passage et crée l'acte « consultation » à payer (tâche 3.2). */
+export async function enregistrerPassage(passage: Passage, demandePar: string): Promise<void> {
+  const db = await preparerBase()
+  await enregistrer(db, passage)
+  const patient = await obtenir<Patient>(db, passage.patientId)
+  const pr = await obtenir<Prestation>(db, prestationConsultation(passage.serviceId))
+  if (patient && pr) await enregistrer(db, creerActe(pr, passage, patient, demandePar))
+}
+
+/**
+ * Tâche 3.4 : les examens et soins demandés par le médecin deviennent des actes à payer.
+ * Ce qui est retiré et pas encore payé est annulé. Renvoie les noms sans prix connu.
+ */
+export async function synchroniserActes(passage: Passage, demandes: string[], medecin: string): Promise<string[]> {
+  const db = await preparerBase()
+  const [prestations, actes, patient] = await Promise.all([lister<Prestation>(db, 'prestation'), lister<Acte>(db, 'acte'), obtenir<Patient>(db, passage.patientId)])
+  if (!patient) return []
+  const existants = actes.filter((a) => a.passageId === passage._id && a.categorie !== 'consultation' && a.statut !== 'annule')
+  const sansPrix: string[] = []
+  const voulues = new Set<string>()
+  let i = 0
+  for (const d of demandes) {
+    const pr = prestationPourExamen(d, prestations)
+    if (!pr) { sansPrix.push(d); continue }
+    voulues.add(pr._id)
+    if (!existants.some((a) => a.prestationId === pr._id)) {
+      await enregistrer(db, creerActe(pr, passage, patient, medecin, new Date(Date.now() + i++)))
+    }
+  }
+  for (const a of existants) {
+    if (!voulues.has(a.prestationId) && a.statut === 'a-payer') await enregistrer(db, { ...a, statut: 'annule' })
+  }
+  return sansPrix
+}
+
+/** Tâches 3.2 / 3.3 : encaisse des actes et renvoie le reçu. */
+export async function encaisser(acteIds: string[], saisie: Omit<SaisiePaiement, 'numeroRecu'>): Promise<Paiement> {
+  const db = await preparerBase()
+  const actes = (await Promise.all(acteIds.map((id) => obtenir<Acte>(db, id)))).filter((a): a is Acte => !!a)
+  const patient = await obtenir<Patient>(db, actes[0]?.patientId ?? '')
+  if (!patient) throw new Error('Patient introuvable')
+  const numeroRecu = await prochainNumeroRecu(db)
+  const paiement = creerPaiement(actes, patient, { ...saisie, numeroRecu })
+  await enregistrer(db, paiement)
+  for (const a of actes) await enregistrer(db, { ...a, statut: 'paye', paiementId: paiement._id })
+  return paiement
+}
+
+/** Annule un paiement : les prestations redeviennent « à payer ». */
+export async function annulerPaiement(p: Paiement, motif: string, u: Utilisateur) {
+  if (!motif.trim()) throw new Error('Le motif est obligatoire')
+  const db = await preparerBase()
+  const actuel = (await obtenir<Paiement>(db, p._id)) ?? p
+  if (actuel.annulation) return
+  await enregistrer(db, { ...actuel, annulation: { par: u.nom, motif: motif.trim(), le: new Date().toISOString() } })
+  for (const id of actuel.acteIds) {
+    const a = await obtenir<Acte>(db, id)
+    if (a && a.paiementId === actuel._id) await enregistrer(db, { ...a, statut: 'a-payer', paiementId: undefined })
+  }
+}
+
+/** Tâche 3.4 : un examen ou soin ne peut être marqué « fait » que s'il est payé. */
+export async function marquerRealise(a: Acte) {
+  const db = await preparerBase()
+  const actuel = (await obtenir<Acte>(db, a._id)) ?? a
+  if (actuel.statut !== 'paye') throw new Error('Pas encore payé : envoyer le patient à la caisse.')
+  await enregistrer(db, { ...actuel, realise: true })
+}
+
+export async function enregistrerCloture(c: Omit<Cloture, '_id' | 'type' | 'creeLe'>) {
+  const db = await preparerBase()
+  const creeLe = new Date().toISOString()
+  await enregistrer(db, { ...c, _id: `cloture:${c.date}:${c.caissier}:${creeLe}`, type: 'cloture', creeLe })
+}
