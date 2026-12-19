@@ -6,6 +6,7 @@ import { Carte, Chargement, Champ } from '../../components/ui'
 import { dateISO } from '../../db/donneesTest'
 import { useListe } from '../../db/hooks'
 import type { Cloture as TypeCloture, Paiement } from '../../db/types'
+import { aRole } from '../../roles'
 import { useUtilisateur } from '../../utilisateur'
 import { heure } from '../../utils/dates'
 
@@ -22,7 +23,7 @@ export function Cloture() {
 
   if (paiements === null || clotures === null) return <Chargement />
   const caissiers = [...new Set(paiements.filter((p) => p.date === jour).map((p) => p.caissier))]
-  const proprietaire = utilisateur?.role === 'proprietaire'
+  const proprietaire = aRole(utilisateur, 'proprietaire')
   const caissier = proprietaire ? caissierChoisi || caissiers[0] || utilisateur!.nom : utilisateur!.nom
   const attendu = attenduCaisse(paiements, jour, caissier)
   const compte = compteTexte.trim() === '' ? undefined : Math.round(Number(compteTexte.replace(/\s/g, '')))

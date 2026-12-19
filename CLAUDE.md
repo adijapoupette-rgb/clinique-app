@@ -24,7 +24,13 @@ Clinique pilote : environ **100 patients par jour**. Une seule personne à l'acc
 - Deux types d'arrivée : **avec rendez-vous** (on confirme l'arrivée) ou **sans rendez-vous** (on enregistre un nouveau passage). Toujours chercher le patient avant d'en créer un, pour **éviter les doublons**.
 - **Rendez-vous** : prise de RDV selon les disponibilités de chaque médecin ; chaque médecin a son agenda du jour.
 - **Services** (ex. Médecine générale, Gynécologie, Cardiologie, Pneumologie) : la file d'attente se filtre par service.
-- **Rôles et droits** : Accueil, Médecin, Propriétaire (puis Laboratoire, Infirmier…). Chaque rôle ne voit que ce qui lui est autorisé (ex. l'accueil ne voit pas le diagnostic ; la facturation dépend des droits de l'agent).
+- **Rôles et droits (principe « need to know »)**, décidé par Abdel le 19/12/2026 — 5 rôles, définis dans `src/roles.ts` :
+  - **Accueil** = coordinatrice : tous les patients, la file, les RDV, la caisse et l'état de chaque passage (à payer, au labo, résultats prêts, soins à faire). **Pas** de contenu médical (diagnostic, résultats, ordonnances), pas de rapports, prix, comptes ni réglages.
+  - **Médecin** : ses patients et tout le médical. Pas de caisse ni de rapports.
+  - **Laboratoire** : seulement les examens **payés** à faire et la saisie des résultats (le médecin est prévenu).
+  - **Infirmier / aide-soignant** : constantes de la file du jour et soins **payés** à faire.
+  - **Propriétaire / admin** : recettes, rapports, prix, comptes, réglages. Pas de contenu médical.
+  - Un compte peut cumuler plusieurs rôles si le propriétaire le décide (petite clinique). Les droits de caisse de l'accueil (encaisser, annuler, remise) se règlent dans Paramètres.
 - **Notifications internes** : les médecins et services envoient des messages à l'accueil (résultat d'examen disponible, RDV annulé, agenda modifié…).
 - **Paiement** : la consultation est payée juste après l'admission. Chaque autre prestation (analyse, soin…) est payée **avant** d'être faite. Part patient / part assureur calculées avec le taux.
 - Le **propriétaire** voit les recettes du jour **dans l'app** : par mode de paiement, par prestation, par caissier, clôture de caisse avec écart, parts assureurs en attente.

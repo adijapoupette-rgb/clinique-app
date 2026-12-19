@@ -1,13 +1,13 @@
-import { ArrowLeft, BriefcaseMedical, HeartPulse, LockKeyhole, Stethoscope, UserRound, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, BriefcaseMedical, HeartPulse, LockKeyhole, Microscope, Stethoscope, Syringe, UserRound, type LucideIcon } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
-import { codeCorrect, CODE_ESSAI, utilisateurDuCompte } from '../comptes'
+import { codeCorrect, CODE_ESSAI, rolesDuCompte, utilisateurDuCompte } from '../comptes'
 import { lister, preparerBase } from '../db/base'
 import type { Compte, Medecin } from '../db/types'
 import { ROLES, type Role } from '../roles'
 import { useUtilisateur } from '../utilisateur'
 
-const ICONES: Record<Role, LucideIcon> = { accueil: UserRound, medecin: Stethoscope, proprietaire: BriefcaseMedical }
-const COULEURS: Record<Role, string> = { accueil: 'carte-bleue', medecin: 'carte-verte', proprietaire: 'carte-orange' }
+const ICONES: Record<Role, LucideIcon> = { accueil: UserRound, medecin: Stethoscope, laboratoire: Microscope, infirmier: Syringe, proprietaire: BriefcaseMedical }
+const COULEURS: Record<Role, string> = { accueil: 'carte-bleue', medecin: 'carte-verte', laboratoire: 'carte-violette', infirmier: 'carte-rose', proprietaire: 'carte-orange' }
 
 /** Écran de démarrage : « Je suis : Accueil / Médecin / Propriétaire », puis le nom, puis le code PIN. */
 export function ChoixUtilisateur() {
@@ -54,20 +54,20 @@ export function ChoixUtilisateur() {
       ) : comptes.length === 0 ? (
         <SansComptes role={role} medecins={medecins} retour={retour} />
       ) : compte ? (
-        <SaisieCode compte={compte} retour={retour} />
+        <SaisieCode compte={compte} role={role} retour={retour} />
       ) : (
         <>
           <h1>Qui es-tu ?</h1>
           <div className="liste-medecins">
-            {comptes.filter((c) => c.role === role).map((c) => {
-              const Icone = ICONES[c.role]
+            {comptes.filter((c) => rolesDuCompte(c).includes(role)).map((c) => {
+              const Icone = ICONES[role]
               return (
                 <button key={c._id} className="bouton-medecin" onClick={() => setCompte(c)}>
                   <Icone size={24} /> {c.nom}
                 </button>
               )
             })}
-            {!comptes.some((c) => c.role === role) && <p className="texte-blanc">Aucun compte pour ce rôle. Le propriétaire peut en créer dans Paramètres.</p>}
+            {!comptes.some((c) => rolesDuCompte(c).includes(role)) && <p className="texte-blanc">Aucun compte pour ce rôle. Le propriétaire peut en créer dans Paramètres.</p>}
             <button className="bouton-retour" onClick={retour}><ArrowLeft size={20} /> Retour</button>
           </div>
         </>
@@ -76,14 +76,14 @@ export function ChoixUtilisateur() {
   )
 }
 
-function SaisieCode({ compte, retour }: { compte: Compte; retour: () => void }) {
+function SaisieCode({ compte, role, retour }: { compte: Compte; role: Role; retour: () => void }) {
   const { connecter } = useUtilisateur()
   const [code, setCode] = useState('')
   const [erreur, setErreur] = useState('')
 
   async function valider(e: FormEvent) {
     e.preventDefault()
-    if (await codeCorrect(compte, code)) connecter(utilisateurDuCompte(compte))
+    if (await codeCorrect(compte, code)) connecter(utilisateurDuCompte(compte, role))
     else {
       setErreur('Code incorrect. Réessaie.')
       setCode('')
@@ -111,7 +111,7 @@ function SansComptes({ role, medecins, retour }: { role: Role; medecins: Medecin
   const { connecter } = useUtilisateur()
   const choix = role === 'medecin'
     ? medecins.map((m) => ({ nom: `${m.titre} ${m.nom} ${m.prenoms}`, medecinId: m._id }))
-    : [{ nom: role === 'accueil' ? 'Agent d\'accueil' : 'Propriétaire', medecinId: undefined }]
+    : [{ nom: ROLES.find((r) => r.role === role)?.libelle ?? 'Agent', medecinId: undefined }]
   return (
     <>
       <h1>Qui es-tu ?</h1>

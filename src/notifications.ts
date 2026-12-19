@@ -1,6 +1,7 @@
 // Tâche 2.6 : notifications internes (médecins → accueil, accueil → médecin).
 import { enregistrer, preparerBase } from './db/base'
 import type { Destinataire, Notification } from './db/types'
+import { aRole } from './roles'
 import type { Utilisateur } from './utilisateur'
 
 export function creerNotification(d: Omit<Notification, '_id' | 'type' | 'creeLe' | 'lue'>, maintenant = new Date()): Notification {
@@ -13,11 +14,14 @@ export async function envoyerNotification(d: Omit<Notification, '_id' | 'type' |
 }
 
 /** Les notifications que cet utilisateur doit voir, les plus récentes d'abord.
- *  Le propriétaire voit aussi celles de l'accueil. */
+ *  Le propriétaire voit aussi celles de l'accueil ; le labo et l'infirmier, les leurs. */
 export function notificationsPour(notifs: Notification[], u: Utilisateur | null): Notification[] {
   if (!u) return []
   const pourMoi = (pour: Destinataire) =>
-    (u.role === 'accueil' || u.role === 'proprietaire' ? pour === 'accueil' : false) || (u.role === 'medecin' && pour === u.medecinId)
+    ((aRole(u, 'accueil') || aRole(u, 'proprietaire')) && pour === 'accueil') ||
+    (aRole(u, 'medecin') && pour === u.medecinId) ||
+    (aRole(u, 'laboratoire') && pour === 'laboratoire') ||
+    (aRole(u, 'infirmier') && pour === 'infirmier')
   return notifs.filter((n) => pourMoi(n.pour)).sort((a, b) => b.creeLe.localeCompare(a.creeLe))
 }
 

@@ -2,6 +2,9 @@
 import { creerActe, creerPaiement, prestationConsultation, prestationPourExamen, type SaisiePaiement } from './caisse'
 import { enregistrer, lister, obtenir, preparerBase, prochainNumeroRecu } from './db/base'
 import type { Acte, Cloture, DroitsCaisse, Paiement, Passage, Patient, Prestation } from './db/types'
+import { creerNotification } from './notifications'
+import { estExamen, estSoin } from './parcours'
+import { aRole } from './roles'
 import type { Utilisateur } from './utilisateur'
 
 export type ActionCaisse = 'encaisser' | 'annuler' | 'remise'
@@ -9,8 +12,8 @@ export type ActionCaisse = 'encaisser' | 'annuler' | 'remise'
 /** Tâche 3.5 : le propriétaire peut tout ; l'accueil selon ses droits ; le médecin rien. */
 export function peutCaisse(u: Utilisateur | null, droits: DroitsCaisse | null | undefined, action: ActionCaisse): boolean {
   if (!u) return false
-  if (u.role === 'proprietaire') return true
-  if (u.role === 'accueil') return !!droits?.[action]
+  if (aRole(u, 'proprietaire')) return true
+  if (aRole(u, 'accueil')) return !!droits?.[action]
   return false
 }
 
@@ -59,6 +62,12 @@ export async function encaisser(acteIds: string[], saisie: Omit<SaisiePaiement, 
   const paiement = creerPaiement(actes, patient, { ...saisie, numeroRecu })
   await enregistrer(db, paiement)
   for (const a of actes) await enregistrer(db, { ...a, statut: 'paye', paiementId: paiement._id })
+  // Le laboratoire et l'infirmier sont prévenus qu'il y a un examen ou un soin payé à faire.
+  const qui = `${patient.nom} ${patient.prenoms} (${patient.numeroDossier})`
+  const examens = actes.filter(estExamen).map((a) => a.nom)
+  const soins = actes.filter(estSoin).map((a) => a.nom)
+  if (examens.length) await enregistrer(db, creerNotification({ pour: 'laboratoire', de: 'Accueil', genre: 'message', message: `Examen payé à faire : ${examens.join(', ')} — ${qui}`, lien: '/laboratoire' }))
+  if (soins.length) await enregistrer(db, creerNotification({ pour: 'infirmier', de: 'Accueil', genre: 'message', message: `Soin payé à faire : ${soins.join(', ')} — ${qui}`, lien: '/soins' }))
   return paiement
 }
 
@@ -76,11 +85,29 @@ export async function annulerPaiement(p: Paiement, motif: string, u: Utilisateur
 }
 
 /** Tâche 3.4 : un examen ou soin ne peut être marqué « fait » que s'il est payé. */
-export async function marquerRealise(a: Acte) {
+export async function marquerRealise(a: Acte, note?: { texte: string; par: string }) {
   const db = await preparerBase()
   const actuel = (await obtenir<Acte>(db, a._id)) ?? a
   if (actuel.statut !== 'paye') throw new Error('Pas encore payé : envoyer le patient à la caisse.')
-  await enregistrer(db, { ...actuel, realise: true })
+  const resultat = note?.texte.trim() ? { texte: note.texte.trim(), anormal: false, le: new Date().toISOString(), par: note.par } : actuel.resultat
+  await enregistrer(db, { ...actuel, realise: true, resultat })
+}
+
+/** Le laboratoire saisit le résultat d'un examen payé. Le médecin qui l'a demandé est prévenu,
+ *  l'accueil aussi (sans le contenu du résultat : need to know). */
+export async function enregistrerResultat(a: Acte, saisie: { texte: string; anormal: boolean; par: string }) {
+  if (!saisie.texte.trim()) throw new Error('Écris le résultat.')
+  const db = await preparerBase()
+  const actuel = (await obtenir<Acte>(db, a._id)) ?? a
+  if (actuel.statut !== 'paye') throw new Error('Pas encore payé : le patient doit passer à la caisse.')
+  await enregistrer(db, { ...actuel, realise: true, resultat: { texte: saisie.texte.trim(), anormal: saisie.anormal, le: new Date().toISOString(), par: saisie.par } })
+  const passage = await obtenir<Passage>(db, actuel.passageId)
+  const patient = await obtenir<Patient>(db, actuel.patientId)
+  const qui = patient ? `${patient.nom} ${patient.prenoms} (${patient.numeroDossier})` : actuel.patientId
+  if (passage) {
+    await enregistrer(db, creerNotification({ pour: passage.medecinId as `medecin:${string}`, de: 'Laboratoire', genre: 'resultat', message: `Résultat disponible${saisie.anormal ? ' (ANORMAL)' : ''} : ${actuel.nom} — ${qui}`, lien: patient ? `/patients/${patient.numeroDossier}` : undefined }))
+  }
+  await enregistrer(db, creerNotification({ pour: 'accueil', de: 'Laboratoire', genre: 'resultat', message: `Résultat prêt : ${actuel.nom} — ${qui}`, lien: '/file-attente' }))
 }
 
 export async function enregistrerCloture(c: Omit<Cloture, '_id' | 'type' | 'creeLe'>) {

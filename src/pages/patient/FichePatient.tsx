@@ -7,10 +7,11 @@ import { nomMedecin, useAnnuaire, useDocument, useListe } from '../../db/hooks'
 import type { Passage, Patient, RendezVous } from '../../db/types'
 import { rdvAVenirPatient } from '../../rendezvous'
 import { dejaEnFile } from '../../passages'
+import { aRole, voitMedical } from '../../roles'
 import { useUtilisateur } from '../../utilisateur'
 import { calculerAge, formaterTelephone, isoVersFr } from '../../utils/texte'
 
-/** Le dossier d'un patient. L'accueil voit l'administratif ; le médecin voit aussi le médical. */
+/** Le dossier d'un patient. L'accueil et le propriétaire voient l'administratif ; seul le médecin voit le médical. */
 export function FichePatient() {
   const { numero } = useParams()
   const patient = useDocument<Patient>(`patient:${numero}`)
@@ -24,14 +25,14 @@ export function FichePatient() {
 
   const sesPassages = passages.filter((p) => p.patientId === patient._id).sort((a, b) => b._id.localeCompare(a._id))
   const enFile = dejaEnFile(passages, patient._id, dateISO(new Date()))
-  const medical = utilisateur?.role !== 'accueil'
+  const medical = voitMedical(utilisateur)
   const aVenir = rdvAVenirPatient(rdvs ?? [], patient._id, dateISO(new Date()))
 
   return (
     <div className="pile">
       <EnteteDossier patient={patient} />
       <div className="barre-boutons gauche">
-        {utilisateur?.role !== 'medecin' &&
+        {(aRole(utilisateur, 'accueil') || aRole(utilisateur, 'proprietaire')) &&
           (enFile ? (
             <span className="info">Déjà dans la file d'attente aujourd'hui (<BadgeStatut statut={enFile.statut} />)</span>
           ) : (

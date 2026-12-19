@@ -233,6 +233,13 @@ export function genererDonneesTest(aujourdhui: Date): Document[] {
     const quand = new Date(aujourdhui.getFullYear(), aujourdhui.getMonth(), aujourdhui.getDate(), h, m + 2)
     const liste = [creerActe(prParId.get(prestationConsultation(pa.serviceId))!, pa, patient, 'Accueil', quand)]
     if (pa.consultation?.examens.includes('NFS')) liste.push(creerActe(prParId.get('prestation:nfs')!, pa, patient, 'Dr KONÉ Awa', new Date(quand.getTime() + 60000)))
+    // Le patient en consultation a déjà payé une goutte épaisse (à faire au labo) et une injection (à faire par l'infirmier).
+    if (pa.statut === 'en-consultation') {
+      const med = medecins.find((m) => m._id === pa.medecinId)!
+      const demandeur = `${med.titre} ${med.nom} ${med.prenoms}`
+      liste.push(creerActe(prParId.get('prestation:goutte-epaisse')!, pa, patient, demandeur, new Date(quand.getTime() + 120000)))
+      liste.push(creerActe(prParId.get('prestation:injection')!, pa, patient, demandeur, new Date(quand.getTime() + 180000)))
+    }
     if (i === passages.length - 1) {
       actes.push(...liste)
       return
@@ -244,7 +251,13 @@ export function genererDonneesTest(aujourdhui: Date): Document[] {
       remise: 0, caissier: 'Aminata', numeroRecu: `REC-${String(i + 1).padStart(6, '0')}`,
     }, quand)
     paiements.push(paiement)
-    actes.push(...liste.map((a) => ({ ...a, statut: 'paye' as const, paiementId: paiement._id, realise: a.categorie !== 'consultation' ? true : undefined })))
+    actes.push(...liste.map((a) => {
+      const fait = pa.statut === 'termine' && a.categorie !== 'consultation'
+      const resultat = fait && a.prestationId === 'prestation:nfs'
+        ? { texte: 'Globules blancs 12 400/mm³ (élevés), hémoglobine 12,1 g/dl, plaquettes 245 000/mm³', anormal: true, le: new Date(quand.getTime() + 3600000).toISOString(), par: 'Adjoua' }
+        : undefined
+      return { ...a, statut: 'paye' as const, paiementId: paiement._id, realise: fait ? true : undefined, resultat }
+    }))
   })
   const droits: DroitsCaisse = { _id: 'parametre:droits-caisse', type: 'parametre', encaisser: true, annuler: false, remise: false }
   const compteurRecu: Compteur = { _id: 'compteur:recu', type: 'compteur', dernier: paiements.length }

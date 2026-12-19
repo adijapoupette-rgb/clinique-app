@@ -523,3 +523,16 @@ a.cloche { display: inline-flex; }
 .info.encadre { flex-wrap: wrap; }
 .lien-voyant { text-decoration: none; }
 @media (max-width: 600px) { .barre-droite .voyant { font-size: 0; padding: 6px; } .barre-droite .voyant::before { content: "●"; font-size: 14px; } }
+.badge-etape-a-payer { background: #fde3e4; color: var(--rouge); margin: 2px 0 0 4px; }
+.badge-etape-en-cours { background: #fff1d6; color: #9a5b00; margin: 2px 0 0 4px; }
+.badge-etape-pret { background: #d9f5e9; color: #0b7a55; margin: 2px 0 0 4px; }
+.carte-violette { background: #7a4fd6; }
+.carte-rose { background: #d6457a; }
+.choix-roles { max-width: 1000px; }
+.choix-roles .carte-role { width: 220px; padding: 22px 16px; }
+.pile-serree { display: flex; flex-direction: column; gap: 12px; }
+.ligne-a-faire { border: 1px solid var(--bordure); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.ligne-a-faire-tete { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; }
+.ligne-a-faire-tete strong { font-size: 17px; color: var(--bleu); }
+.ligne-a-faire textarea { padding: 10px; border: 1px solid var(--bordure); border-radius: 8px; font-size: 15px; font-family: inherit; }
+.resultat-anormal { color: var(--rouge); font-weight: 700; }

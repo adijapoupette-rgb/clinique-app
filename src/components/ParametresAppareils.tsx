@@ -1,64 +1,71 @@
 // Étape 4 : comptes et codes PIN (4.3), synchronisation (4.1), sauvegarde (4.2).
 import { CloudUpload, Download, KeyRound, Plus, RefreshCw, Upload, Users, Wifi } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { creerCompte, empreinteCode, peutDesactiver, verifierCode } from '../comptes'
+import { creerCompte, empreinteCode, peutDesactiver, rolesDuCompte, verifierCode } from '../comptes'
 import { enregistrer, preparerBase } from '../db/base'
 import { useListe } from '../db/hooks'
 import type { Compte, Medecin } from '../db/types'
-import { libelleRole, type Role } from '../roles'
+import { libelleRole, libelleRoles, ROLES, type Role } from '../roles'
 import { creerSauvegarde, lireSauvegarde, restaurer, telecharger, type FichierSauvegarde } from '../sauvegarde'
 import {
   demarrerSynchro, ecouterEtats, ecrireReglages, estAdresseLocale, lireEtats, lireReglages, NOMS_CIBLES, rejoindre, testerConnexion, verifierAdresse,
   type CibleSynchro, type ReglageCible,
 } from '../synchro'
 import { isoVersFr } from '../utils/texte'
-import { Carte, ChoixBoutons } from './ui'
+import { Carte, Pastilles } from './ui'
 
 // ---------- 4.3 Comptes ----------
+
+const TOUS_ROLES: Role[] = ROLES.map((r) => r.role)
+const versLibelles = (roles: Role[]) => roles.map(libelleRole)
+const depuisLibelles = (l: string[]) => TOUS_ROLES.filter((r) => l.includes(libelleRole(r)))
 
 export function ComptesCarte() {
   const comptes = useListe<Compte>('compte')
   const medecins = useListe<Medecin>('medecin')
-  const [role, setRole] = useState<Role>('accueil')
+  const [roles, setRoles] = useState<Role[]>(['accueil'])
   const [nom, setNom] = useState('')
   const [medecinId, setMedecinId] = useState('')
   const [code, setCode] = useState('')
   const [message, setMessage] = useState('')
+  const estMedecin = roles.includes('medecin')
 
   async function ajouter() {
+    if (!roles.length) return setMessage('Choisis au moins un rôle.')
     const medecin = medecins?.find((m) => m._id === medecinId)
-    const nomFinal = role === 'medecin' ? (medecin ? `${medecin.titre} ${medecin.nom} ${medecin.prenoms}` : '') : nom.trim()
-    if (!nomFinal) return setMessage(role === 'medecin' ? 'Choisis le médecin.' : 'Écris le prénom ou le nom.')
+    if (estMedecin && !medecin) return setMessage('Choisis le médecin.')
+    const nomFinal = nom.trim() || (medecin ? `${medecin.titre} ${medecin.nom} ${medecin.prenoms}` : '')
+    if (!nomFinal) return setMessage('Écris le prénom ou le nom.')
     const e = verifierCode(code)
     if (e) return setMessage(e)
-    await enregistrer(await preparerBase(), await creerCompte({ nom: nomFinal, role, medecinId: medecin?._id, code }))
+    await enregistrer(await preparerBase(), await creerCompte({ nom: nomFinal, roles, medecinId: estMedecin ? medecin?._id : undefined, code }))
     setNom('')
     setCode('')
     setMessage(`Compte créé pour ${nomFinal}.`)
   }
 
-  const tries = (comptes ?? []).sort((a, b) => a.role.localeCompare(b.role) || a.nom.localeCompare(b.nom, 'fr'))
+  const ordre = (c: Compte) => TOUS_ROLES.indexOf(rolesDuCompte(c)[0])
+  const tries = (comptes ?? []).sort((a, b) => ordre(a) - ordre(b) || a.nom.localeCompare(b.nom, 'fr'))
   return (
     <Carte titre="Comptes et codes PIN" icone={Users}>
-      <p className="a-venir">Chaque personne a son compte et son code (4 à 6 chiffres). Son nom apparaît sur les reçus et la clôture de caisse.</p>
+      <p className="a-venir">Chaque personne a son compte et son code (4 à 6 chiffres). Chacun ne voit que ce dont il a besoin pour son travail. Dans une petite clinique, une même personne peut avoir plusieurs rôles (ex. accueil + infirmière).</p>
       <div className="tableau-defilant">
         <table className="tableau">
-          <thead><tr><th>Nom</th><th>Rôle</th><th>État</th><th></th></tr></thead>
+          <thead><tr><th>Nom</th><th>Rôles</th><th>État</th><th></th></tr></thead>
           <tbody>{tries.map((c) => <LigneCompte key={c._id + c._rev} c={c} tous={tries} />)}</tbody>
         </table>
       </div>
       <h3 className="sous-titre">Nouveau compte</h3>
-      <ChoixBoutons libelle="Rôle du nouveau compte" valeur={role} changer={(r) => { setRole(r); setMessage('') }}
-        options={(['accueil', 'medecin', 'proprietaire'] as Role[]).map((r) => ({ valeur: r, libelle: libelleRole(r) }))} />
+      <p className="petit-texte">Rôles (un ou plusieurs) :</p>
+      <Pastilles options={versLibelles(TOUS_ROLES)} choisies={versLibelles(roles)} changer={(l) => { setRoles(depuisLibelles(l)); setMessage('') }} />
       <form className="ajout-ligne large" onSubmit={(e) => { e.preventDefault(); ajouter() }}>
-        {role === 'medecin' ? (
+        {estMedecin && (
           <select value={medecinId} onChange={(e) => setMedecinId(e.target.value)} aria-label="Médecin">
             <option value="">Choisir le médecin…</option>
             {medecins?.map((m) => <option key={m._id} value={m._id}>{m.titre} {m.nom} {m.prenoms}</option>)}
           </select>
-        ) : (
-          <input value={nom} onChange={(e) => setNom(e.target.value)} placeholder="Prénom ou nom" aria-label="Nom du nouveau compte" />
         )}
+        <input value={nom} onChange={(e) => setNom(e.target.value)} placeholder={estMedecin ? 'Nom (facultatif)' : 'Prénom ou nom'} aria-label="Nom du nouveau compte" />
         <input type="password" inputMode="numeric" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} placeholder="Code PIN" aria-label="Code PIN du nouveau compte" />
         <button className="bouton bouton-primaire" type="submit"><Plus size={18} /> Créer le compte</button>
       </form>
@@ -68,14 +75,22 @@ export function ComptesCarte() {
 }
 
 function LigneCompte({ c, tous }: { c: Compte; tous: Compte[] }) {
-  const [ouvert, setOuvert] = useState(false)
+  const [ouvert, setOuvert] = useState<'' | 'code' | 'roles'>('')
   const [code, setCode] = useState('')
+  const [roles, setRoles] = useState<Role[]>(rolesDuCompte(c))
   const [message, setMessage] = useState('')
 
   async function changerCode() {
     const e = verifierCode(code)
     if (e) return setMessage(e)
     await enregistrer(await preparerBase(), { ...c, pin: await empreinteCode(c._id, code), essai: false })
+  }
+  async function changerRoles() {
+    if (!roles.length) return setMessage('Il faut au moins un rôle.')
+    if (roles.includes('medecin') && !c.medecinId) return setMessage('Pour un médecin, crée un nouveau compte en choisissant le médecin.')
+    const sansProprio = rolesDuCompte(c).includes('proprietaire') && !roles.includes('proprietaire')
+    if (sansProprio && !peutDesactiver(c, tous)) return setMessage('Il faut garder au moins un propriétaire actif.')
+    await enregistrer(await preparerBase(), { ...c, role: roles[0], roles })
   }
   async function basculer() {
     if (c.actif && !peutDesactiver(c, tous)) return setMessage('Il faut garder au moins un propriétaire actif.')
@@ -85,17 +100,23 @@ function LigneCompte({ c, tous }: { c: Compte; tous: Compte[] }) {
   return (
     <tr className={c.actif ? '' : 'ligne-annulee'}>
       <td>{c.nom}{c.essai && <small className="a-venir"> (code d'essai 1234)</small>}</td>
-      <td>{libelleRole(c.role)}</td>
+      <td>{libelleRoles(rolesDuCompte(c))}</td>
       <td>{c.actif ? 'Actif' : 'Désactivé'}</td>
       <td>
-        {ouvert ? (
+        {ouvert === 'code' ? (
           <form className="ajout-ligne" onSubmit={(e) => { e.preventDefault(); changerCode() }}>
             <input type="password" inputMode="numeric" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} placeholder="Nouveau code" aria-label={`Nouveau code pour ${c.nom}`} autoFocus />
             <button className="bouton bouton-vert petit" type="submit">Enregistrer</button>
           </form>
+        ) : ouvert === 'roles' ? (
+          <div>
+            <Pastilles options={versLibelles(TOUS_ROLES)} choisies={versLibelles(roles)} changer={(l) => { setRoles(depuisLibelles(l)); setMessage('') }} />
+            <button className="bouton bouton-vert petit" onClick={changerRoles}>Enregistrer les rôles</button>
+          </div>
         ) : (
           <div className="barre-boutons gauche">
-            <button className="bouton bouton-secondaire petit" onClick={() => setOuvert(true)}><KeyRound size={16} /> Changer le code</button>
+            <button className="bouton bouton-secondaire petit" onClick={() => setOuvert('code')}><KeyRound size={16} /> Changer le code</button>
+            <button className="bouton bouton-secondaire petit" onClick={() => setOuvert('roles')}>Rôles</button>
             <button className="bouton bouton-secondaire petit" onClick={basculer}>{c.actif ? 'Désactiver' : 'Réactiver'}</button>
           </div>
         )}

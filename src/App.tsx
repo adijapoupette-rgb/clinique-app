@@ -11,6 +11,7 @@ import { EspaceMedecin } from './pages/EspaceMedecin'
 import { FileAttente } from './pages/FileAttente'
 import { FormulairePatientPage } from './pages/FichePatientFormulaire'
 import { ListeConsultations, ListeExamens, ListeOrdonnances } from './pages/Listes'
+import { EspaceInfirmier, EspaceLaboratoire, EspaceSoins } from './pages/Laboratoire'
 import { NotificationsPage } from './pages/NotificationsPage'
 import { NouveauRendezVous, PageRendezVous } from './pages/RendezVousPages'
 import { OrdonnancePage } from './pages/OrdonnancePage'
@@ -32,13 +33,19 @@ import { FournisseurUtilisateur, useUtilisateur } from './utilisateur'
 function Protegee({ children }: { children: ReactNode }) {
   const { utilisateur } = useUtilisateur()
   const { pathname } = useLocation()
-  if (utilisateur && peutVoir(utilisateur.role, pathname)) return <>{children}</>
+  if (utilisateur && peutVoir(utilisateur, pathname)) return <>{children}</>
   return <PageVide titre="Accès non autorisé" icone={Lock} description="Ton rôle ne permet pas d'ouvrir cette page. Utilise le menu à gauche." />
 }
 
+/** La page d'accueil dépend du rôle choisi à la connexion. */
 function Accueil() {
   const { utilisateur } = useUtilisateur()
-  return utilisateur?.role === 'medecin' ? <EspaceMedecin /> : <TableauDeBordAccueil />
+  switch (utilisateur?.role) {
+    case 'medecin': return <EspaceMedecin />
+    case 'laboratoire': return <EspaceLaboratoire />
+    case 'infirmier': return <EspaceInfirmier />
+    default: return <TableauDeBordAccueil />
+  }
 }
 
 // Pages qui ont déjà un vrai contenu. Les autres entrées du menu affichent une page « à venir ».
@@ -66,6 +73,8 @@ const PAGES: Record<string, ReactNode> = {
   '/facturation/recu/:id': <Recu />,
   '/facturation/cloture': <Cloture />,
   '/rapports': <Rapports />,
+  '/laboratoire': <EspaceLaboratoire />,
+  '/soins': <EspaceSoins />,
 }
 
 export function Cadre() {

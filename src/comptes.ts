@@ -1,6 +1,7 @@
 // Tâche 4.3 : comptes utilisateurs avec code PIN.
 // Le code n'est jamais enregistré tel quel : on garde seulement son « empreinte » (SHA-256).
 import type { Compte, Medecin } from './db/types'
+import type { Role } from './roles'
 import type { Utilisateur } from './utilisateur'
 import { slug } from './utils/texte'
 
@@ -32,29 +33,40 @@ export function nouvelIdCompte(nom: string): string {
   return `compte:${slug(nom) || 'agent'}-${Math.random().toString(36).slice(2, 6)}`
 }
 
-export async function creerCompte(d: { nom: string; role: Compte['role']; medecinId?: string; code: string }): Promise<Compte> {
+/** Tous les rôles d'un compte (anciens comptes : seulement le rôle principal). */
+export const rolesDuCompte = (c: Pick<Compte, 'role' | 'roles'>): Role[] => (c.roles?.length ? c.roles : [c.role])
+
+export async function creerCompte(d: { nom: string; roles: Role[]; medecinId?: string; code: string }): Promise<Compte> {
+  if (!d.roles.length) throw new Error('Choisis au moins un rôle.')
   const _id = nouvelIdCompte(d.nom)
-  return { _id, type: 'compte', nom: d.nom.trim(), role: d.role, medecinId: d.medecinId, pin: await empreinteCode(_id, d.code), actif: true }
+  return { _id, type: 'compte', nom: d.nom.trim(), role: d.roles[0], roles: d.roles, medecinId: d.medecinId, pin: await empreinteCode(_id, d.code), actif: true }
 }
 
-/** Comptes des données d'essai (code 1234) : propriétaire, deux agents d'accueil, chaque médecin. */
+/** Comptes des données d'essai (code 1234) : propriétaire, accueil, laboratoire, infirmière, chaque médecin.
+ *  Fatou montre un compte à deux rôles (accueil + infirmière), courant dans une petite clinique. */
 export function comptesEssai(medecins: Medecin[]): Compte[] {
-  const essai = (id: string, nom: string, role: Compte['role'], medecinId?: string): Compte =>
-    ({ _id: `compte:${id}`, type: 'compte', nom, role, medecinId, pin: MARQUE_ESSAI, actif: true, essai: true })
+  const essai = (id: string, nom: string, roles: Role[], medecinId?: string): Compte =>
+    ({ _id: `compte:${id}`, type: 'compte', nom, role: roles[0], roles, medecinId, pin: MARQUE_ESSAI, actif: true, essai: true })
   return [
-    essai('proprietaire', 'Propriétaire', 'proprietaire'),
-    essai('aminata', 'Aminata', 'accueil'),
-    essai('fatou', 'Fatou', 'accueil'),
-    ...medecins.map((m) => essai(m._id.replace('medecin:', 'medecin-'), `${m.titre} ${m.nom} ${m.prenoms}`, 'medecin', m._id)),
+    essai('proprietaire', 'Propriétaire', ['proprietaire']),
+    essai('aminata', 'Aminata', ['accueil']),
+    essai('fatou', 'Fatou', ['accueil', 'infirmier']),
+    essai('adjoua', 'Adjoua', ['laboratoire']),
+    essai('rose', 'Rose', ['infirmier']),
+    ...medecins.map((m) => essai(m._id.replace('medecin:', 'medecin-'), `${m.titre} ${m.nom} ${m.prenoms}`, ['medecin'], m._id)),
   ]
 }
 
-export function utilisateurDuCompte(c: Compte): Utilisateur {
-  return { role: c.role, nom: c.nom, medecinId: c.medecinId, compteId: c._id }
+/** Connexion : le rôle choisi sur l'écran « Je suis » devient le rôle principal (sa page d'accueil). */
+export function utilisateurDuCompte(c: Compte, roleChoisi?: Role): Utilisateur {
+  const roles = rolesDuCompte(c)
+  const role = roleChoisi && roles.includes(roleChoisi) ? roleChoisi : roles[0]
+  return { role, roles, nom: c.nom, medecinId: c.medecinId, compteId: c._id }
 }
 
 /** On ne peut pas désactiver le dernier propriétaire (sinon plus personne ne gère les comptes). */
 export function peutDesactiver(c: Compte, tous: Compte[]): boolean {
-  if (c.role !== 'proprietaire') return true
-  return tous.filter((x) => x.role === 'proprietaire' && x.actif).length > 1
+  const proprio = (x: Compte) => rolesDuCompte(x).includes('proprietaire')
+  if (!proprio(c)) return true
+  return tous.filter((x) => proprio(x) && x.actif).length > 1
 }
