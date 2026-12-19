@@ -1,7 +1,7 @@
 // La base de données locale, rangée dans le navigateur (IndexedDB).
-// Elle marche sans internet. La synchronisation entre appareils viendra plus tard (tâche 4.1).
+// Elle marche sans internet. La synchronisation entre appareils est dans src/synchro.ts (tâche 4.1).
 import PouchDB from 'pouchdb-browser'
-import { numeroDossier } from './numeroDossier'
+import { lireNumeroDossier, numeroDossier } from './numeroDossier'
 import { genererDonneesTest } from './donneesTest'
 import type { Compteur, Document } from './types'
 
@@ -37,17 +37,39 @@ export function preparerBase(): Promise<Base> {
   return preparation
 }
 
-/** Être prévenu à chaque modification de la base (pour rafraîchir l'écran). */
-export function abonner(rappel: () => void): () => void {
-  abonnes.add(rappel)
+function ecouter() {
   if (!ecoute) {
     ecoute = ouvrirBase()
       .changes({ since: 'now', live: true })
       .on('change', () => abonnes.forEach((r) => r()))
   }
+}
+
+/** Être prévenu à chaque modification de la base (pour rafraîchir l'écran). */
+export function abonner(rappel: () => void): () => void {
+  abonnes.add(rappel)
+  ecouter()
   return () => {
     abonnes.delete(rappel)
   }
+}
+
+/** Efface la base de cet appareil et la remplace par une nouvelle, remplie par `remplir`
+ *  (ex. : copier les données du relais quand un appareil rejoint la clinique). */
+export async function remplacerBaseLocale(remplir: (db: Base) => Promise<void>): Promise<Base> {
+  ecoute?.cancel()
+  ecoute = null
+  const ancienne = ouvrirBase()
+  const nom = ancienne.name
+  const options = (ancienne as unknown as { __opts?: PouchDB.Configuration.DatabaseConfiguration }).__opts
+  await ancienne.destroy()
+  const nouvelle = new PouchDB<Document>(nom, options?.adapter ? { adapter: options.adapter } : undefined)
+  base = nouvelle
+  preparation = remplir(nouvelle).then(() => nouvelle)
+  await preparation
+  if (abonnes.size) ecouter()
+  abonnes.forEach((r) => r())
+  return nouvelle
 }
 
 /** Remplit la base avec les données d'essai si elle est vide. Renvoie true si elle a été remplie. */
@@ -87,10 +109,10 @@ export async function enregistrer<T extends Document>(db: Base, doc: T): Promise
 }
 
 /** Réserve le numéro suivant d'un compteur (dossiers, reçus). */
-async function incrementer(db: Base, id: Compteur['_id']): Promise<number> {
+async function incrementer(db: Base, id: Compteur['_id'], auMoins = 0): Promise<number> {
   for (let essai = 0; essai < 5; essai++) {
     const compteur = (await obtenir<Compteur>(db, id)) ?? { _id: id, type: 'compteur', dernier: 0 }
-    const suivant = compteur.dernier + 1
+    const suivant = Math.max(compteur.dernier, auMoins) + 1
     try {
       await db.put({ ...compteur, dernier: suivant })
       return suivant
@@ -101,9 +123,22 @@ async function incrementer(db: Base, id: Compteur['_id']): Promise<number> {
   throw new Error('Impossible de réserver un numéro')
 }
 
-/** Donne le prochain numéro de dossier libre (MED-000021, …) et le réserve. */
+/** Le plus grand numéro de dossier déjà utilisé (lit seulement les identifiants, c'est rapide). */
+async function plusGrandDossier(db: Base): Promise<number> {
+  const res = await db.allDocs({ startkey: 'patient:', endkey: 'patient:\uffff' })
+  return res.rows.reduce((max, r) => Math.max(max, lireNumeroDossier(r.id.slice('patient:'.length)) ?? 0), 0)
+}
+
+/** Donne le prochain numéro de dossier libre (MED-000021, …) et le réserve.
+ *  Avec plusieurs appareils, on vérifie aussi les dossiers déjà reçus pour ne jamais réutiliser un numéro. */
 export async function prochainNumeroDossier(db: Base): Promise<string> {
-  return numeroDossier(await incrementer(db, 'compteur:dossier'))
+  for (let essai = 0; essai < 20; essai++) {
+    const max = await plusGrandDossier(db)
+    const n = await incrementer(db, 'compteur:dossier', max)
+    const numero = numeroDossier(n)
+    if (!(await obtenir(db, `patient:${numero}`))) return numero
+  }
+  throw new Error('Impossible de trouver un numéro de dossier libre')
 }
 
 /** Prochain numéro de reçu (REC-000001, …). */

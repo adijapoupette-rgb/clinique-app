@@ -162,14 +162,14 @@ export type Notification = {
   type: 'notification'
   pour: Destinataire
   de: string // « Dr KONÉ Awa », « Accueil », « MEDIGEST »
-  genre: 'rdv-annule' | 'rdv-nouveau' | 'agenda-modifie' | 'resultat' | 'message'
+  genre: 'rdv-annule' | 'rdv-nouveau' | 'agenda-modifie' | 'resultat' | 'message' | 'conflit'
   message: string
   lien?: string // page à ouvrir, ex. "/rendez-vous?date=2026-12-20"
   creeLe: string // date ISO
   lue: boolean
 }
 
-export type Document = Service | Notification | Prestation | Acte | Paiement | DroitsCaisse | Cloture | Medecin | Patient | RendezVous | Passage | Compteur | ListeAssureurs
+export type Document = Compte | Service | Notification | Prestation | Acte | Paiement | DroitsCaisse | Cloture | Medecin | Patient | RendezVous | Passage | Compteur | ListeAssureurs
 
 // ---------- Étape 3 : caisse ----------
 
@@ -259,4 +259,20 @@ export type Cloture = {
   ecart: number // compté − attendu
   commentaire: string
   creeLe: string
+}
+
+// ---------- Étape 4 : comptes ----------
+
+/** Tâche 4.3 : un compte utilisateur avec code PIN (le code n'est jamais gardé en clair). */
+export type Compte = {
+  _id: string // "compte:aminata-x1y2"
+  _rev?: string
+  type: 'compte'
+  nom: string // « Aminata », « Dr KONÉ Awa », « Propriétaire »
+  role: 'accueil' | 'medecin' | 'proprietaire'
+  medecinId?: string
+  pin: string // empreinte SHA-256 du code
+  actif: boolean
+  /** Comptes des données d'essai (code 1234, affiché à l'écran) */
+  essai?: boolean
 }
