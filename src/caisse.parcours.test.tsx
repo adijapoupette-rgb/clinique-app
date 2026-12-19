@@ -7,7 +7,7 @@ import { FournisseurUtilisateur } from './utilisateur'
 afterEach(cleanup)
 
 function ouvrirApp(chemin: string, utilisateur: object) {
-  localStorage.setItem('medigest-utilisateur', JSON.stringify(utilisateur))
+  sessionStorage.setItem('medigest-utilisateur', JSON.stringify(utilisateur))
   render(
     <FournisseurUtilisateur>
       <MemoryRouter initialEntries={[chemin]}>

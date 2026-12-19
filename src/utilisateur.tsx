@@ -1,6 +1,8 @@
-// L'utilisateur choisi au démarrage. Il est gardé sur l'appareil (même après fermeture).
+// L'utilisateur connecté. Sur un appareil partagé, on redemande le code PIN :
+// - à chaque ouverture de l'app (la connexion n'est gardée que tant que l'onglet reste ouvert),
+// - après 15 minutes sans utilisation.
 // Depuis la tâche 4.3, on se connecte avec un compte et un code PIN (voir src/comptes.ts).
-import { createContext, useContext, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { Role } from './roles'
 
 export type Utilisateur = {
@@ -14,10 +16,19 @@ export type Utilisateur = {
 }
 
 const CLE = 'medigest-utilisateur'
+/** Déconnexion automatique après ce temps sans toucher l'écran ni le clavier. */
+export const DELAI_INACTIVITE_MS = 15 * 60 * 1000
+
+// Avant, la connexion restait sur l'appareil après fermeture : on efface cette ancienne connexion.
+try {
+  localStorage.removeItem(CLE)
+} catch {
+  /* stockage indisponible */
+}
 
 function lire(): Utilisateur | null {
   try {
-    const texte = localStorage.getItem(CLE)
+    const texte = sessionStorage.getItem(CLE)
     return texte ? (JSON.parse(texte) as Utilisateur) : null
   } catch {
     return null
@@ -36,13 +47,30 @@ export function FournisseurUtilisateur({ children }: { children: ReactNode }) {
   const [utilisateur, setUtilisateur] = useState<Utilisateur | null>(lire)
 
   const connecter = (u: Utilisateur) => {
-    localStorage.setItem(CLE, JSON.stringify(u))
+    sessionStorage.setItem(CLE, JSON.stringify(u))
     setUtilisateur(u)
   }
   const deconnecter = () => {
-    localStorage.removeItem(CLE)
+    sessionStorage.removeItem(CLE)
     setUtilisateur(null)
   }
+
+  // Déconnexion après 15 minutes d'inactivité (le prochain utilisateur devra taper son code).
+  useEffect(() => {
+    if (!utilisateur) return
+    let minuterie = setTimeout(deconnecter, DELAI_INACTIVITE_MS)
+    const relancer = () => {
+      clearTimeout(minuterie)
+      minuterie = setTimeout(deconnecter, DELAI_INACTIVITE_MS)
+    }
+    const evenements = ['pointerdown', 'keydown', 'scroll'] as const
+    evenements.forEach((e) => window.addEventListener(e, relancer, { passive: true }))
+    return () => {
+      clearTimeout(minuterie)
+      evenements.forEach((e) => window.removeEventListener(e, relancer))
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [utilisateur])
 
   return <ContexteUtilisateur.Provider value={{ utilisateur, connecter, deconnecter }}>{children}</ContexteUtilisateur.Provider>
 }

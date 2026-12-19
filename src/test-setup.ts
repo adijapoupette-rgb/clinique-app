@@ -10,4 +10,5 @@ let n = 0
 beforeEach(() => {
   changerBase(new PouchDB(`test-ecran-${n++}`, { adapter: 'memory' }) as Base)
   localStorage.clear()
+  sessionStorage.clear()
 })
