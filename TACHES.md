@@ -69,8 +69,15 @@ L'apparence suit les maquettes de `docs/maquettes/`.
 - [x] **L.1** Lire une carte d'assurance ou une pièce d'identité (texte imprimé, sans puce) en la prenant en photo, sans internet. L'app pré-remplit le formulaire (nom, prénoms, sexe, naissance, assureur, n° de carte, taux) ; les champs lus sont surlignés et l'accueil vérifie avant d'enregistrer.
 - [ ] **L.2** Améliorer la lecture avec des photos des vraies cartes les plus fréquentes (données masquées).
 
+## Aides intelligentes sans internet (accord d'Abdel du 19/12/2026)
+
+- [x] **IA.1** Doublons : retrouver un patient même si son nom est écrit autrement (« Kwasi Aïa » = « KOUASSI Aya »), dans la recherche et à la création.
+- [x] **IA.2** Contrôle de l'ordonnance : allergie notée dans les antécédents, médicament en double, associations à risque, dose trop forte (enfant : selon le poids), âge, grossesse. Aide seulement, le médecin décide.
+- [x] **IA.3** Tri à l'accueil : badge « URGENT » / « Prioritaire » selon constantes, symptômes et motif ; ces patients passent en tête de la file ; le médecin est prévenu d'un cas urgent.
+- [ ] **IA.4** Faire relire par un médecin de la clinique la liste des médicaments, les doses maximales (`src/medicaments.ts`) et les règles de tri (`src/triage.ts`).
+- [ ] **IA.5** Dictée vocale pour le médecin (en ligne, service payant à choisir).
+
 ## Plus tard (à détailler)
 
 - Rappel de RDV par SMS (service payant, à choisir).
 - Laboratoire et radiologie (résultats dans le dossier), hospitalisation, bordereaux mensuels pour les assureurs.
-- IA : dictée pour le médecin.

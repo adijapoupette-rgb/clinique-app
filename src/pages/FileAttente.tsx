@@ -11,6 +11,7 @@ import { consultationPayee } from '../caisse'
 import { fileDuJour } from '../passages'
 import { etapesPassage } from '../parcours'
 import { aRole, peutVoir } from '../roles'
+import { ordreFile, trier, type Tri } from '../triage'
 import { useUtilisateur } from '../utilisateur'
 import { calculerAge } from '../utils/texte'
 
@@ -32,7 +33,16 @@ export function TableauFile({ compact = false, medecinId }: { compact?: boolean;
   const [statut, setStatut] = useState<StatutPassage | ''>(compact ? '' : '')
 
   if (passages === null || actes === null || !annuaire.pret) return <Chargement />
-  const liste = fileDuJour(passages, { date: dateISO(new Date()), serviceId: serviceId || undefined, statut: statut || undefined, medecinId })
+  // Aide n° 3 : tri. Les cas urgents passent en tête de ceux qui attendent.
+  const tris = new Map<string, Tri>()
+  for (const p of passages) {
+    const patient = annuaire.patient.get(p.patientId)
+    tris.set(p._id, trier(p, patient ? calculerAge(patient.dateNaissance) : null))
+  }
+  const liste = ordreFile(
+    fileDuJour(passages, { date: dateISO(new Date()), serviceId: serviceId || undefined, statut: statut || undefined, medecinId }),
+    (p) => tris.get(p._id)!.niveau,
+  )
   const estMedecin = aRole(utilisateur, 'medecin')
   const voitDossiers = peutVoir(utilisateur, '/patients')
   const voitCaisse = peutVoir(utilisateur, '/facturation')
@@ -83,8 +93,10 @@ export function TableauFile({ compact = false, medecinId }: { compact?: boolean;
                 const aAlerte = Object.keys(alertes).length > 0
                 const sonPatient = estMedecin && p.medecinId === utilisateur?.medecinId
                 const paye = consultationPayee(actes, p._id)
+                const tri = tris.get(p._id)!
+                const montrerTri = p.statut === 'en-attente' && tri.niveau !== 'normal'
                 return (
-                  <tr key={p._id}>
+                  <tr key={p._id} className={montrerTri ? `ligne-${tri.niveau}` : undefined}>
                     <td>{i + 1}</td>
                     <td>
                       {voitDossiers ? (
@@ -94,6 +106,12 @@ export function TableauFile({ compact = false, medecinId }: { compact?: boolean;
                         </Link>
                       ) : (
                         <span className="lien-patient">{patient?.nom} {patient?.prenoms}<small>{patient?.numeroDossier}</small></span>
+                      )}
+                      {montrerTri && (
+                        <span className={`tri tri-${tri.niveau}`} title={tri.raisons.join(', ')}>
+                          <AlertTriangle size={14} /> {tri.niveau === 'urgent' ? 'URGENT' : 'Prioritaire'}
+                          <small>{tri.raisons.join(', ')}</small>
+                        </span>
                       )}
                     </td>
                     <td>{p.avecRendezVous ? 'RDV' : 'Sans RDV'}</td>

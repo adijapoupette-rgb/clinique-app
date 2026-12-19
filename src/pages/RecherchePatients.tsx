@@ -5,6 +5,7 @@ import { Carte, Chargement } from '../components/ui'
 import { useListe } from '../db/hooks'
 import type { Patient } from '../db/types'
 import { rechercherPatients } from '../patients'
+import { rechercheProche } from '../ressemblance'
 import { calculerAge } from '../utils/texte'
 import { formaterTelephone } from '../utils/texte'
 
@@ -15,6 +16,8 @@ export function RecherchePatients({ titre = 'Patients' }: { titre?: string }) {
   const naviguer = useNavigate()
   const resultats = patients ? rechercherPatients(patients, requete) : []
   const affiches = requete.trim() ? resultats : (patients ?? []).slice(-10).reverse()
+  // Aide : patients dont le nom s'écrit autrement (« Kwasi » → KOUASSI)
+  const proches = patients && requete.trim() ? rechercheProche(patients, requete).filter((p) => !resultats.includes(p)) : []
 
   return (
     <Carte
@@ -45,7 +48,7 @@ export function RecherchePatients({ titre = 'Patients' }: { titre?: string }) {
       ) : (
         <>
           {!requete.trim() && <h3 className="sous-titre">Derniers dossiers</h3>}
-          {requete.trim() && resultats.length === 0 && (
+          {requete.trim() && resultats.length === 0 && proches.length === 0 && (
             <div className="vide">
               <p>Aucun patient trouvé pour « {requete} ».</p>
               <Link className="bouton bouton-vert" to={`/patients/nouveau?q=${encodeURIComponent(requete)}`}>
@@ -53,25 +56,42 @@ export function RecherchePatients({ titre = 'Patients' }: { titre?: string }) {
               </Link>
             </div>
           )}
-          <ul className="liste-patients">
-            {affiches.map((p) => (
-              <li key={p._id}>
-                <Link to={`/patients/${p.numeroDossier}`}>
-                  {p.photo ? <img src={p.photo} alt="" className="mini-photo" /> : <span className="mini-photo vide-photo"><User size={22} /></span>}
-                  <span className="lp-nom">
-                    <strong>{p.nom}</strong> {p.prenoms}
-                    <small>
-                      {p.numeroDossier} · {calculerAge(p.dateNaissance) ?? '?'} ans · {p.sexe === 'F' ? 'Femme' : 'Homme'}
-                    </small>
-                  </span>
-                  <span className="lp-tel">{formaterTelephone(p.telephone)}</span>
-                  <span className="lp-assurance">{p.assurance ? `${p.assurance.assureur} ${p.assurance.taux} %` : 'Sans assurance'}</span>
+          <ListePatients liste={affiches} />
+          {proches.length > 0 && (
+            <>
+              <h3 className="sous-titre">Orthographe proche : est-ce un de ces patients ?</h3>
+              <ListePatients liste={proches} />
+              {resultats.length === 0 && (
+                <Link className="bouton bouton-vert" to={`/patients/nouveau?q=${encodeURIComponent(requete)}`}>
+                  <UserPlus size={20} /> Non, créer ce patient
                 </Link>
-              </li>
-            ))}
-          </ul>
+              )}
+            </>
+          )}
         </>
       )}
     </Carte>
+  )
+}
+
+function ListePatients({ liste }: { liste: Patient[] }) {
+  return (
+    <ul className="liste-patients">
+      {liste.map((p) => (
+        <li key={p._id}>
+          <Link to={`/patients/${p.numeroDossier}`}>
+            {p.photo ? <img src={p.photo} alt="" className="mini-photo" /> : <span className="mini-photo vide-photo"><User size={22} /></span>}
+            <span className="lp-nom">
+              <strong>{p.nom}</strong> {p.prenoms}
+              <small>
+                {p.numeroDossier} · {calculerAge(p.dateNaissance) ?? '?'} ans · {p.sexe === 'F' ? 'Femme' : 'Homme'}
+              </small>
+            </span>
+            <span className="lp-tel">{formaterTelephone(p.telephone)}</span>
+            <span className="lp-assurance">{p.assurance ? `${p.assurance.assureur} ${p.assurance.taux} %` : 'Sans assurance'}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
   )
 }

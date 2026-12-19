@@ -5,6 +5,8 @@ import type { Acte, Cloture, DroitsCaisse, Paiement, Passage, Patient, Prestatio
 import { creerNotification } from './notifications'
 import { estExamen, estSoin } from './parcours'
 import { aRole } from './roles'
+import { messageUrgence, trier } from './triage'
+import { calculerAge } from './utils/texte'
 import type { Utilisateur } from './utilisateur'
 
 export type ActionCaisse = 'encaisser' | 'annuler' | 'remise'
@@ -24,6 +26,11 @@ export async function enregistrerPassage(passage: Passage, demandePar: string): 
   const patient = await obtenir<Patient>(db, passage.patientId)
   const pr = await obtenir<Prestation>(db, prestationConsultation(passage.serviceId))
   if (patient && pr) await enregistrer(db, creerActe(pr, passage, patient, demandePar))
+  // Aide n° 3 : patient urgent → le médecin est prévenu tout de suite
+  const tri = patient ? trier(passage, calculerAge(patient.dateNaissance)) : null
+  if (patient && tri?.niveau === 'urgent') {
+    await enregistrer(db, creerNotification({ pour: passage.medecinId as `medecin:${string}`, de: demandePar, genre: 'message', message: messageUrgence(`${patient.nom} ${patient.prenoms}`, tri), lien: '/file-attente' }))
+  }
 }
 
 /**

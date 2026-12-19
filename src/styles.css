@@ -548,3 +548,28 @@ a.cloche { display: inline-flex; }
 .champ-lu-incertain .champ-lu-message { color: #b4520a; }
 .tourne { animation: tourne 1s linear infinite; }
 @keyframes tourne { to { transform: rotate(360deg); } }
+
+/* Aide n° 2 : contrôle de l'ordonnance */
+.controle-ordonnance { margin-top: 10px; padding: 12px 14px; border-radius: 12px; border: 2px solid; display: flex; flex-direction: column; gap: 6px; }
+.controle-ordonnance ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.controle-ordonnance li { display: flex; gap: 8px; align-items: flex-start; }
+.controle-ordonnance li svg { flex: none; margin-top: 2px; }
+.controle-ordonnance small { color: #5b6b80; }
+.co-titre { display: flex; align-items: center; gap: 8px; }
+.co-ok { border-color: #8fd1a5; background: #eefaf2; color: #17663a; }
+.co-attention { border-color: #f3b56b; background: #fff6ea; }
+.co-danger { border-color: #e57373; background: #fdeeee; }
+.co-danger .co-titre { color: #a32020; }
+.co-attention .co-titre { color: #a5560c; }
+li.coa-danger { color: #a32020; font-weight: 600; }
+li.coa-attention { color: #8a4b07; }
+li.coa-info { color: #5b6b80; }
+.ligne-ordonnance-danger input { border-color: #e57373; background: #fff5f5; }
+
+/* Aide n° 3 : tri à l'accueil */
+tr.ligne-urgent td { background: #fdeeee; }
+tr.ligne-prioritaire td { background: #fff6ea; }
+.tri { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 4px; padding: 2px 8px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
+.tri small { flex-basis: 100%; font-weight: 500; font-size: 0.75rem; }
+.tri-urgent { background: #d32f2f; color: #fff; border-radius: 10px; }
+.tri-prioritaire { background: #f59e0b; color: #3b2300; border-radius: 10px; }
