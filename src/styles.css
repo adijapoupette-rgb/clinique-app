@@ -111,3 +111,14 @@ main { padding: 20px; }
   .utilisateur-nom, .utilisateur svg:last-child, .separateur { display: none; }
   .date-heure { flex-direction: column; align-items: flex-start; gap: 0; }
 }
+
+/* ---------- Paramètres ---------- */
+.page-vide h2 { font-size: 19px; margin: 24px 0 8px; color: var(--bleu-fonce); }
+.comptes { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 12px; margin: 0; }
+.comptes li { background: var(--bleu-clair); border-radius: 10px; padding: 12px 18px; font-size: 17px; }
+.comptes strong { font-size: 22px; color: var(--bleu); margin-right: 4px; }
+.zone-test { margin-top: 32px; border-top: 1px dashed var(--bordure); padding-top: 12px; color: var(--gris); }
+.zone-test summary { cursor: pointer; font-size: 15px; }
+.bouton-danger { background: var(--rouge); color: white; border: none; border-radius: 10px; padding: 12px 20px; font-size: 16px; font-weight: 600; }
+.bouton-danger:disabled { opacity: 0.6; }
+.message-ok { color: var(--vert); font-weight: 600; }
