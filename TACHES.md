@@ -11,7 +11,7 @@ L'apparence suit les maquettes de `docs/maquettes/`.
 
 - [x] **0.1** Écrire `CLAUDE.md` et cette liste de tâches.
 - [x] **0.1b** Ajouter les maquettes (accueil + médecin) et mettre à jour les règles.
-- [ ] **0.2** Créer le squelette de l'app (Vite + React + TypeScript) avec le cadre des maquettes : menu bleu à gauche, barre du haut (date, heure, cloche, utilisateur), pages vides pour chaque entrée du menu. Commandes `npm run dev`, `npm run build`, `npm test`.
+- [x] **0.2** Créer le squelette de l'app (Vite + React + TypeScript) avec le cadre des maquettes : menu bleu à gauche, barre du haut (date, heure, cloche, utilisateur), pages vides pour chaque entrée du menu. Commandes `npm run dev`, `npm run build`, `npm test`.
 - [ ] **0.3** Mettre l'app en ligne gratuitement sur GitHub Pages (déploiement automatique à chaque fusion). Donner à Abdel le lien à envoyer à sa partenaire.
 - [ ] **0.4** Rendre l'app installable et utilisable hors ligne (PWA : icône, écran plein, fonctionne sans internet après la première ouverture).
 
