@@ -17,6 +17,12 @@ describe('droits par rôle', () => {
     expect(peutVoir('medecin', '/rapports')).toBe(false)
   })
 
+  it('les sous-pages suivent les droits de leur rubrique', () => {
+    expect(peutVoir('accueil', '/patients/MED-000001')).toBe(true)
+    expect(peutVoir('accueil', '/consultations/passage:1')).toBe(false)
+    expect(peutVoir('medecin', '/consultations/passage:1')).toBe(true)
+  })
+
   it('le propriétaire voit tout le menu', () => {
     for (const e of MENU) expect(peutVoir('proprietaire', e.chemin)).toBe(true)
   })

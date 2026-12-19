@@ -19,17 +19,17 @@ L'apparence suit les maquettes de `docs/maquettes/`.
 
 - [x] **1.1** Base de données locale (PouchDB) avec des données fictives : patients, médecins, services, rendez-vous. Bouton caché « Réinitialiser les données de test ».
 - [x] **1.2** Choix de l'utilisateur au démarrage (« Je suis : Accueil / Médecin / Propriétaire ») et **droits par rôle** : chaque rôle ne voit que son menu et ses écrans.
-- [ ] **1.3** **Rechercher un patient** par téléphone, nom ou n° de dossier. Avertir si un patient semblable existe déjà (anti-doublon).
-- [ ] **1.4** **Nouveau patient** : nom, prénoms, sexe, date de naissance (ou âge), téléphone, profession, commune/quartier, personne à prévenir. Numéro de dossier `MED-000001`.
-- [ ] **1.5** Les 3 cas d'admission : **carte d'assurance** (assureur, n° de carte, taux), **pièce d'identité** (type et n°), **sans document**. Liste d'assureurs modifiable.
-- [ ] **1.6** Photo du patient et de la carte ou de la pièce avec l'appareil photo, rangées dans le dossier.
-- [ ] **1.7** **Patient sans rendez-vous** : enregistrer l'arrivée, le motif, les symptômes, le service et le médecin → le patient entre dans la file d'attente.
-- [ ] **1.8** Constantes : température, tension, fréquence cardiaque, poids, taille, IMC calculé. Alerte rouge si une valeur est anormale.
-- [ ] **1.9** **Tableau de bord de l'accueil** (maquette `accueil.png`) : les 4 grandes cartes d'action, compteurs du jour (arrivées, avec RDV, sans RDV), file d'attente avec filtre par service et statut (en attente / en consultation / terminé), raccourcis.
-- [ ] **1.10** **Espace médecin** (maquette `medecin.png`) : sa file d'attente, bouton « Appeler », fiche du patient avec motif, constantes et symptômes.
-- [ ] **1.11** **Consultation** : observations, diagnostic, examens demandés (cases à cocher), traitement et recommandations, bouton « Clôturer la consultation ».
-- [ ] **1.12** **Ordonnance** : imprimer ou partager par WhatsApp.
-- [ ] **1.13** Onglets du dossier : Antécédents, Examens, Ordonnances, Suivi (historique des visites).
+- [x] **1.3** **Rechercher un patient** par téléphone, nom ou n° de dossier. Avertir si un patient semblable existe déjà (anti-doublon).
+- [x] **1.4** **Nouveau patient** : nom, prénoms, sexe, date de naissance (ou âge), téléphone, profession, commune/quartier, personne à prévenir. Numéro de dossier `MED-000001`.
+- [x] **1.5** Les 3 cas d'admission : **carte d'assurance** (assureur, n° de carte, taux), **pièce d'identité** (type et n°), **sans document**. Liste d'assureurs modifiable.
+- [x] **1.6** Photo du patient et de la carte ou de la pièce avec l'appareil photo, rangées dans le dossier.
+- [x] **1.7** **Patient sans rendez-vous** : enregistrer l'arrivée, le motif, les symptômes, le service et le médecin → le patient entre dans la file d'attente.
+- [x] **1.8** Constantes : température, tension, fréquence cardiaque, poids, taille, IMC calculé. Alerte rouge si une valeur est anormale.
+- [x] **1.9** **Tableau de bord de l'accueil** (maquette `accueil.png`) : les 4 grandes cartes d'action, compteurs du jour (arrivées, avec RDV, sans RDV), file d'attente avec filtre par service et statut (en attente / en consultation / terminé), raccourcis.
+- [x] **1.10** **Espace médecin** (maquette `medecin.png`) : sa file d'attente, bouton « Appeler », fiche du patient avec motif, constantes et symptômes.
+- [x] **1.11** **Consultation** : observations, diagnostic, examens demandés (cases à cocher), traitement et recommandations, bouton « Clôturer la consultation ».
+- [x] **1.12** **Ordonnance** : imprimer ou partager par WhatsApp.
+- [x] **1.13** Onglets du dossier : Antécédents, Examens, Ordonnances, Suivi (historique des visites).
 - [ ] **1.14** Test complet avec la partenaire : 5 patients fictifs, de l'accueil à la fin de la consultation. Elle note ce qui gêne ; Claude Code corrige.
 
 ## Étape 2 — Rendez-vous et notifications

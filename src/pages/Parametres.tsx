@@ -1,6 +1,9 @@
-import { Settings } from 'lucide-react'
+import { Plus, Settings, ShieldCheck, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { compter, preparerBase, reinitialiserDonneesTest, type Comptes } from '../db/base'
+import { Carte } from '../components/ui'
+import { compter, enregistrer, preparerBase, reinitialiserDonneesTest, type Comptes } from '../db/base'
+import { useDocument } from '../db/hooks'
+import type { ListeAssureurs } from '../db/types'
 
 export function Parametres() {
   const [comptes, setComptes] = useState<Comptes | null>(null)
@@ -22,32 +25,71 @@ export function Parametres() {
   }
 
   return (
-    <section className="carte page-vide">
-      <h1>
-        <Settings size={30} className="icone-bleue" /> Paramètres
-      </h1>
-      <p className="a-venir">Plus tard ici : services, médecins, assureurs, prestations et prix.</p>
+    <div className="pile">
+      <Assureurs />
+      <Carte titre="Paramètres" icone={Settings}>
+        <p className="a-venir">Plus tard ici : services, médecins, prestations et prix.</p>
 
-      <h2>Données enregistrées sur cet appareil</h2>
-      {comptes ? (
-        <ul className="comptes">
-          <li><strong>{comptes.patients}</strong> patients</li>
-          <li><strong>{comptes.medecins}</strong> médecins</li>
-          <li><strong>{comptes.services}</strong> services</li>
-          <li><strong>{comptes.rendezVous}</strong> rendez-vous</li>
-        </ul>
-      ) : (
-        <p>Chargement…</p>
-      )}
+        <h3 className="sous-titre">Données enregistrées sur cet appareil</h3>
+        {comptes ? (
+          <ul className="comptes">
+            <li><strong>{comptes.patients}</strong> patients</li>
+            <li><strong>{comptes.medecins}</strong> médecins</li>
+            <li><strong>{comptes.services}</strong> services</li>
+            <li><strong>{comptes.rendezVous}</strong> rendez-vous</li>
+          </ul>
+        ) : (
+          <p>Chargement…</p>
+        )}
 
-      <details className="zone-test">
-        <summary>Zone de test</summary>
-        <p>Les données actuelles sont fictives. Ce bouton efface tout ce qui a été saisi sur cet appareil et remet les données de départ.</p>
-        <button className="bouton-danger" onClick={reinitialiser} disabled={enCours}>
-          {enCours ? 'Réinitialisation…' : 'Réinitialiser les données de test'}
-        </button>
-        {message && <p className="message-ok">{message}</p>}
-      </details>
-    </section>
+        <details className="zone-test">
+          <summary>Zone de test</summary>
+          <p>Les données actuelles sont fictives. Ce bouton efface tout ce qui a été saisi sur cet appareil et remet les données de départ (avec une file d'attente et des rendez-vous pour aujourd'hui).</p>
+          <button className="bouton-danger" onClick={reinitialiser} disabled={enCours}>
+            {enCours ? 'Réinitialisation…' : 'Réinitialiser les données de test'}
+          </button>
+          {message && <p className="message-ok">{message}</p>}
+        </details>
+      </Carte>
+    </div>
+  )
+}
+
+/** Tâche 1.5 : liste d'assureurs modifiable. */
+function Assureurs() {
+  const doc = useDocument<ListeAssureurs>('parametre:assureurs')
+  const [nouveau, setNouveau] = useState('')
+  const liste = doc?.liste ?? []
+
+  async function sauver(l: string[]) {
+    const db = await preparerBase()
+    const actuel = doc ?? { _id: 'parametre:assureurs' as const, type: 'parametre' as const, liste: [] }
+    await enregistrer(db, { ...actuel, liste: l })
+  }
+
+  async function ajouter() {
+    const nom = nouveau.trim()
+    if (!nom || liste.some((a) => a.toLowerCase() === nom.toLowerCase())) return
+    await sauver([...liste, nom].sort((a, b) => a.localeCompare(b, 'fr')))
+    setNouveau('')
+  }
+
+  return (
+    <Carte titre="Assureurs" icone={ShieldCheck}>
+      <ul className="liste-assureurs">
+        {liste.map((a) => (
+          <li key={a}>
+            {a}
+            <button className="bouton bouton-secondaire petit" onClick={() => window.confirm(`Retirer ${a} de la liste ?`) && sauver(liste.filter((x) => x !== a))} aria-label={`Retirer ${a}`}>
+              <Trash2 size={16} />
+            </button>
+          </li>
+        ))}
+      </ul>
+      <form className="ajout-ligne" onSubmit={(e) => { e.preventDefault(); ajouter() }}>
+        <input value={nouveau} onChange={(e) => setNouveau(e.target.value)} placeholder="Nouvel assureur" aria-label="Nouvel assureur" />
+        <button className="bouton bouton-primaire" type="submit"><Plus size={18} /> Ajouter</button>
+      </form>
+    </Carte>
   )
 }

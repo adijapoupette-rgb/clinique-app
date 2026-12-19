@@ -23,7 +23,7 @@ export function Menu({ ouvert, fermer }: Props) {
         <ul>
           {entrees.map(({ chemin, libelle, icone: Icone }) => (
             <li key={chemin}>
-              <NavLink to={chemin} end onClick={fermer}>
+              <NavLink to={chemin} end={chemin === "/"} onClick={fermer}>
                 <Icone size={22} />
                 <span>{libelle}</span>
               </NavLink>

@@ -1,11 +1,9 @@
 import PouchDB from 'pouchdb-browser'
-import memoire from 'pouchdb-adapter-memory'
 import { describe, expect, it } from 'vitest'
-import { chargerDonneesTestSiVide, compter, lister, reinitialiserDonneesTest, type Base } from './base'
+import { chargerDonneesTestSiVide, compter, lister, prochainNumeroDossier, reinitialiserDonneesTest, type Base } from './base'
 import { dateISO, genererDonneesTest } from './donneesTest'
 import type { Patient, RendezVous } from './types'
 
-PouchDB.plugin(memoire)
 let n = 0
 const nouvelleBase = () => new PouchDB(`test-${n++}`, { adapter: 'memory' }) as Base
 
@@ -58,6 +56,13 @@ describe('base locale', () => {
     expect(await chargerDonneesTestSiVide(db, jour)).toBe(true)
     expect(await chargerDonneesTestSiVide(db, jour)).toBe(false)
     expect(await compter(db)).toEqual({ patients: 20, medecins: 5, services: 4, rendezVous: 8 })
+  })
+
+  it('donne le numéro de dossier suivant, sans jamais le répéter', async () => {
+    const db = nouvelleBase()
+    await chargerDonneesTestSiVide(db, jour)
+    expect(await prochainNumeroDossier(db)).toBe('MED-000021')
+    expect(await prochainNumeroDossier(db)).toBe('MED-000022')
   })
 
   it('la réinitialisation efface les ajouts et remet les données de départ', async () => {
