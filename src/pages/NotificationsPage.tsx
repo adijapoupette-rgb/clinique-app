@@ -1,4 +1,4 @@
-import { Bell, CalendarX2, CalendarPlus, CalendarClock, CheckCheck, FlaskConical, MessageSquare, Send } from 'lucide-react'
+import { AlertTriangle, Bell, CalendarX2, CalendarPlus, CalendarClock, CheckCheck, FlaskConical, MessageSquare, Send } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Carte, Chargement, Champ } from '../components/ui'
@@ -12,7 +12,7 @@ import { isoVersFr } from '../utils/texte'
 import { dateISO } from '../db/donneesTest'
 
 const ICONES: Record<Notification['genre'], typeof Bell> = {
-  'rdv-annule': CalendarX2, 'rdv-nouveau': CalendarPlus, 'agenda-modifie': CalendarClock, resultat: FlaskConical, message: MessageSquare,
+  'rdv-annule': CalendarX2, 'rdv-nouveau': CalendarPlus, 'agenda-modifie': CalendarClock, resultat: FlaskConical, message: MessageSquare, conflit: AlertTriangle,
 }
 
 export function useMesNotifications() {

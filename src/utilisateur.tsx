@@ -1,5 +1,5 @@
 // L'utilisateur choisi au démarrage. Il est gardé sur l'appareil (même après fermeture).
-// Les comptes avec code PIN remplaceront ce choix simple à la tâche 4.3.
+// Depuis la tâche 4.3, on se connecte avec un compte et un code PIN (voir src/comptes.ts).
 import { createContext, useContext, useState, type ReactNode } from 'react'
 import type { Role } from './roles'
 
@@ -7,6 +7,7 @@ export type Utilisateur = {
   role: Role
   nom: string // "Agent d'accueil", "Dr KONÉ Awa", "Propriétaire"
   medecinId?: string
+  compteId?: string
 }
 
 const CLE = 'medigest-utilisateur'

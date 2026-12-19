@@ -507,3 +507,19 @@ a.cloche { display: inline-flex; }
 .champ-prenom { padding: 14px; font-size: 18px; border: 1px solid var(--bordure); border-radius: 10px; }
 .grille-rapports > * { min-width: 0; overflow-x: auto; }
 .monnaie strong, .ecart strong { display: block; font-size: 26px; }
+
+/* ===== Étape 4 : connexion par code PIN, synchro ===== */
+.texte-blanc { color: white; display: flex; align-items: center; gap: 8px; justify-content: center; margin: 4px 0; }
+.texte-blanc.petit { font-size: 14px; opacity: 0.9; }
+.champ-pin { text-align: center; letter-spacing: 12px; font-size: 28px; }
+.erreur-pin { background: #fde3e4; color: var(--rouge); padding: 8px 12px; border-radius: 8px; font-weight: 600; text-align: center; }
+.voyant { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; padding: 6px 10px; border-radius: 999px; white-space: nowrap; text-decoration: none; }
+.voyant-ok { background: #d9f5e9; color: #0b7a55; }
+.voyant-attente { background: #fff1d6; color: #9a5b00; }
+.voyant-ko { background: #fde3e4; color: var(--rouge); }
+.etapes-guide { padding-left: 20px; line-height: 1.6; }
+.message-info { color: var(--bleu); font-weight: 600; }
+.reglage-synchro { margin-bottom: 12px; }
+.info.encadre { flex-wrap: wrap; }
+.lien-voyant { text-decoration: none; }
+@media (max-width: 600px) { .barre-droite .voyant { font-size: 0; padding: 6px; } .barre-droite .voyant::before { content: "●"; font-size: 14px; } }

@@ -1,6 +1,8 @@
 import { CalendarDays, CircleUserRound, Menu as IconeMenu } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Cloche } from '../pages/NotificationsPage'
+import { useEtatsSynchro, VoyantCible } from './ParametresAppareils'
 import { libelleRole } from '../roles'
 import { useUtilisateur } from '../utilisateur'
 import { dateLongue, heure } from '../utils/dates'
@@ -9,6 +11,7 @@ type Props = { ouvrirMenu: () => void }
 
 export function BarreDuHaut({ ouvrirMenu }: Props) {
   const { utilisateur } = useUtilisateur()
+  const relais = useEtatsSynchro().relais
   const [maintenant, setMaintenant] = useState(() => new Date())
 
   // L'heure se met à jour toutes les 15 secondes.
@@ -29,6 +32,7 @@ export function BarreDuHaut({ ouvrirMenu }: Props) {
         <span>{heure(maintenant)}</span>
       </div>
       <div className="barre-droite">
+        {relais.etat !== 'arrete' && (utilisateur?.role === 'proprietaire' ? <Link to="/parametres" className="lien-voyant"><VoyantCible etat={relais.etat} /></Link> : <VoyantCible etat={relais.etat} />)}
         <Cloche />
         <div className="utilisateur">
           <CircleUserRound size={38} className="icone-bleue" />

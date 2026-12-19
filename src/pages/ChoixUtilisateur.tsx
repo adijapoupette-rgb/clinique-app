@@ -1,23 +1,31 @@
-import { ArrowLeft, BriefcaseMedical, HeartPulse, Stethoscope, UserRound, type LucideIcon } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { ArrowLeft, BriefcaseMedical, HeartPulse, LockKeyhole, Stethoscope, UserRound, type LucideIcon } from 'lucide-react'
+import { useEffect, useState, type FormEvent } from 'react'
+import { codeCorrect, CODE_ESSAI, utilisateurDuCompte } from '../comptes'
 import { lister, preparerBase } from '../db/base'
-import type { Medecin } from '../db/types'
+import type { Compte, Medecin } from '../db/types'
 import { ROLES, type Role } from '../roles'
 import { useUtilisateur } from '../utilisateur'
 
 const ICONES: Record<Role, LucideIcon> = { accueil: UserRound, medecin: Stethoscope, proprietaire: BriefcaseMedical }
 const COULEURS: Record<Role, string> = { accueil: 'carte-bleue', medecin: 'carte-verte', proprietaire: 'carte-orange' }
 
-/** Écran de démarrage : « Je suis : Accueil / Médecin / Propriétaire ». */
+/** Écran de démarrage : « Je suis : Accueil / Médecin / Propriétaire », puis le nom, puis le code PIN. */
 export function ChoixUtilisateur() {
-  const { connecter } = useUtilisateur()
-  const [etape, setEtape] = useState<'roles' | 'medecin' | 'accueil'>('roles')
+  const [role, setRole] = useState<Role | null>(null)
+  const [comptes, setComptes] = useState<Compte[] | null>(null)
+  const [medecins, setMedecins] = useState<Medecin[]>([])
+  const [compte, setCompte] = useState<Compte | null>(null)
 
-  function choisir(role: Role) {
-    if (role === 'medecin') setEtape('medecin')
-    else if (role === 'accueil') setEtape('accueil')
-    else connecter({ role, nom: 'Propriétaire' })
-  }
+  useEffect(() => {
+    preparerBase()
+      .then(async (db) => {
+        setMedecins(await lister<Medecin>(db, 'medecin'))
+        setComptes((await lister<Compte>(db, 'compte')).filter((c) => c.actif))
+      })
+      .catch(() => setComptes([]))
+  }, [])
+
+  const retour = () => (compte ? setCompte(null) : setRole(null))
 
   return (
     <div className="ecran-choix">
@@ -25,18 +33,14 @@ export function ChoixUtilisateur() {
         <HeartPulse size={56} strokeWidth={1.8} />
         <div className="logo-nom">MEDIGEST</div>
       </div>
-      {etape === 'medecin' ? (
-        <ListeMedecins retour={() => setEtape('roles')} />
-      ) : etape === 'accueil' ? (
-        <NomAccueil retour={() => setEtape('roles')} />
-      ) : (
+      {!role ? (
         <>
           <h1>Je suis :</h1>
           <div className="choix-roles">
-            {ROLES.map(({ role, libelle, description }) => {
-              const Icone = ICONES[role]
+            {ROLES.map(({ role: r, libelle, description }) => {
+              const Icone = ICONES[r]
               return (
-                <button key={role} className={`carte-role ${COULEURS[role]}`} onClick={() => choisir(role)}>
+                <button key={r} className={`carte-role ${COULEURS[r]}`} onClick={() => setRole(r)}>
                   <Icone size={44} />
                   <span className="carte-role-titre">{libelle}</span>
                   <span className="carte-role-texte">{description}</span>
@@ -45,66 +49,81 @@ export function ChoixUtilisateur() {
             })}
           </div>
         </>
+      ) : comptes === null ? (
+        <p>Chargement…</p>
+      ) : comptes.length === 0 ? (
+        <SansComptes role={role} medecins={medecins} retour={retour} />
+      ) : compte ? (
+        <SaisieCode compte={compte} retour={retour} />
+      ) : (
+        <>
+          <h1>Qui es-tu ?</h1>
+          <div className="liste-medecins">
+            {comptes.filter((c) => c.role === role).map((c) => {
+              const Icone = ICONES[c.role]
+              return (
+                <button key={c._id} className="bouton-medecin" onClick={() => setCompte(c)}>
+                  <Icone size={24} /> {c.nom}
+                </button>
+              )
+            })}
+            {!comptes.some((c) => c.role === role) && <p className="texte-blanc">Aucun compte pour ce rôle. Le propriétaire peut en créer dans Paramètres.</p>}
+            <button className="bouton-retour" onClick={retour}><ArrowLeft size={20} /> Retour</button>
+          </div>
+        </>
       )}
     </div>
   )
 }
 
-function ListeMedecins({ retour }: { retour: () => void }) {
+function SaisieCode({ compte, retour }: { compte: Compte; retour: () => void }) {
   const { connecter } = useUtilisateur()
-  const [medecins, setMedecins] = useState<Medecin[] | null>(null)
+  const [code, setCode] = useState('')
+  const [erreur, setErreur] = useState('')
 
-  useEffect(() => {
-    preparerBase()
-      .then((db) => lister<Medecin>(db, 'medecin'))
-      .then(setMedecins)
-      .catch(() => setMedecins([]))
-  }, [])
-
-  return (
-    <>
-      <h1>Quel médecin ?</h1>
-      <div className="liste-medecins">
-        {medecins === null && <p>Chargement…</p>}
-        {medecins?.map((m) => {
-          const nom = `${m.titre} ${m.nom} ${m.prenoms}`
-          return (
-            <button key={m._id} className="bouton-medecin" onClick={() => connecter({ role: 'medecin', nom, medecinId: m._id })}>
-              <Stethoscope size={24} /> {nom}
-            </button>
-          )
-        })}
-        <button className="bouton-retour" onClick={retour}>
-          <ArrowLeft size={20} /> Retour
-        </button>
-      </div>
-    </>
-  )
-}
-
-/** L'agent d'accueil donne son prénom : il sert de nom de caissier (reçus, clôture). */
-function NomAccueil({ retour }: { retour: () => void }) {
-  const { connecter } = useUtilisateur()
-  const [prenom, setPrenom] = useState(localStorage.getItem('medigest-dernier-caissier') ?? '')
-
-  function valider(e: React.FormEvent) {
+  async function valider(e: FormEvent) {
     e.preventDefault()
-    const nom = prenom.trim() || 'Agent d\'accueil'
-    localStorage.setItem('medigest-dernier-caissier', nom)
-    connecter({ role: 'accueil', nom })
+    if (await codeCorrect(compte, code)) connecter(utilisateurDuCompte(compte))
+    else {
+      setErreur('Code incorrect. Réessaie.')
+      setCode('')
+    }
   }
 
   return (
     <>
-      <h1>Ton prénom ?</h1>
+      <h1>{compte.nom}</h1>
       <form className="liste-medecins" onSubmit={valider}>
-        <p className="petit-texte">Il apparaît sur les reçus et sur la clôture de caisse.</p>
-        <input className="champ-prenom" aria-label="Ton prénom" value={prenom} onChange={(e) => setPrenom(e.target.value)} placeholder="Ex. : Aminata" autoFocus />
-        <button type="submit" className="bouton bouton-primaire gros">Continuer</button>
-        <button type="button" className="bouton-retour" onClick={retour}>
-          <ArrowLeft size={20} /> Retour
-        </button>
+        <label className="texte-blanc" htmlFor="code-pin"><LockKeyhole size={18} /> Ton code PIN</label>
+        <input id="code-pin" className="champ-prenom champ-pin" type="password" inputMode="numeric" autoComplete="off" maxLength={6}
+          value={code} onChange={(e) => { setCode(e.target.value.replace(/\D/g, '')); setErreur('') }} autoFocus />
+        {erreur && <p className="erreur-pin" role="alert">{erreur}</p>}
+        {compte.essai && <p className="texte-blanc petit">Données d'essai : le code est {CODE_ESSAI}.</p>}
+        <button type="submit" className="bouton bouton-primaire gros" disabled={code.length < 4}>Entrer</button>
+        <button type="button" className="bouton-retour" onClick={retour}><ArrowLeft size={20} /> Retour</button>
       </form>
+    </>
+  )
+}
+
+/** Appareil sans aucun compte (anciennes données) : on garde le choix simple d'avant. */
+function SansComptes({ role, medecins, retour }: { role: Role; medecins: Medecin[]; retour: () => void }) {
+  const { connecter } = useUtilisateur()
+  const choix = role === 'medecin'
+    ? medecins.map((m) => ({ nom: `${m.titre} ${m.nom} ${m.prenoms}`, medecinId: m._id }))
+    : [{ nom: role === 'accueil' ? 'Agent d\'accueil' : 'Propriétaire', medecinId: undefined }]
+  return (
+    <>
+      <h1>Qui es-tu ?</h1>
+      <div className="liste-medecins">
+        <p className="texte-blanc petit">Aucun compte avec code PIN sur cet appareil. Le propriétaire peut en créer dans Paramètres.</p>
+        {choix.map((c) => (
+          <button key={c.nom} className="bouton-medecin" onClick={() => connecter({ role, nom: c.nom, medecinId: c.medecinId })}>
+            {c.nom}
+          </button>
+        ))}
+        <button className="bouton-retour" onClick={retour}><ArrowLeft size={20} /> Retour</button>
+      </div>
     </>
   )
 }

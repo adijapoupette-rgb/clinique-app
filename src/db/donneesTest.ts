@@ -1,5 +1,7 @@
 // Données FICTIVES pour tester l'app. Aucun vrai patient ici.
 import { creerActe, creerPaiement, prestationConsultation } from '../caisse'
+import { comptesEssai } from '../comptes'
+import { slug } from '../utils/texte'
 import { numeroDossier } from './numeroDossier'
 import type { Acte, Compteur, DroitsCaisse, Paiement, Prestation, Document, Horaires, ListeAssureurs, Notification, Medecin, Passage, Patient, RendezVous, Service } from './types'
 
@@ -83,14 +85,6 @@ const PRESTATIONS: [string, string, Prestation['categorie'], number, boolean][] 
   ['certificat', 'Certificat médical', 'autre', 5000, false],
 ]
 
-function slug(texte: string): string {
-  return texte
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
-}
 
 /** "aaaa-mm-jj" du jour (heure locale) */
 export function dateISO(d: Date): string {
@@ -259,5 +253,5 @@ export function genererDonneesTest(aujourdhui: Date): Document[] {
 
   const compteur: Compteur = { _id: 'compteur:dossier', type: 'compteur', dernier: patients.length }
 
-  return [...services, ...medecins, ...patients, ...rendezVous, ...passages, ...notifications, ...prestations, ...actes, ...paiements, droits, compteurRecu, assureurs, compteur]
+  return [...services, ...medecins, ...patients, ...rendezVous, ...passages, ...notifications, ...prestations, ...actes, ...paiements, droits, compteurRecu, assureurs, compteur, ...comptesEssai(medecins)]
 }
