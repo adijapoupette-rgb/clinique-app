@@ -30,16 +30,17 @@ export function Prestations() {
   }
 
   return (
-    <Carte titre="Prestations et prix" icone={Receipt}>
-      <p className="a-venir">Un nouveau prix compte pour les prochaines demandes ; ce qui est déjà demandé garde son prix.</p>
+    <Carte titre="Tarifs : ce que la clinique fait payer" icone={Receipt}>
+      <p className="a-venir">C'est la liste des prix de la clinique : consultation, analyses, soins, imagerie… Quand le médecin demande un examen ou un soin, ou quand l'accueil encaisse, l'app prend le prix ici. Si le patient est assuré et que la case « Remboursé par l'assurance » est cochée, l'app calcule toute seule la part de l'assurance et la part du patient.</p>
+      <p className="a-venir">Changer un prix compte pour les prochaines demandes ; ce qui est déjà demandé garde son ancien prix. Décoche « Active » pour retirer une prestation de la liste sans l'effacer.</p>
       <div className="tableau-defilant">
         <table className="tableau">
-          <thead><tr><th>Prestation</th><th>Catégorie</th><th>Prix (FCFA)</th><th>Pris en charge par l'assurance</th><th>Active</th><th></th></tr></thead>
+          <thead><tr><th>Prestation</th><th>Catégorie</th><th>Prix (FCFA)</th><th>Remboursé par l'assurance</th><th>Active</th><th></th></tr></thead>
           <tbody>{liste?.sort((a, b) => a.categorie.localeCompare(b.categorie) || a.nom.localeCompare(b.nom)).map((p) => <LignePrestation key={p._id + p._rev} p={p} />)}</tbody>
         </table>
       </div>
       <form className="ajout-ligne large" onSubmit={(e) => { e.preventDefault(); ajouter() }}>
-        <input value={nom} onChange={(e) => setNom(e.target.value)} placeholder="Nouvelle prestation" aria-label="Nom de la nouvelle prestation" />
+        <input value={nom} onChange={(e) => setNom(e.target.value)} placeholder="Nouvelle prestation (ex. Échographie)" aria-label="Nom de la nouvelle prestation" />
         <select value={categorie} onChange={(e) => setCategorie(e.target.value as CategoriePrestation)} aria-label="Catégorie">
           {CATEGORIES.map(([c, l]) => <option key={c} value={c}>{l}</option>)}
         </select>

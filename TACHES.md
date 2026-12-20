@@ -58,6 +58,7 @@ L'apparence suit les maquettes de `docs/maquettes/`.
 - [x] **4.3** Comptes utilisateurs avec code PIN, remplaçant le simple choix de rôle.
 - [x] **4.4** Code personnel (décision d'Abdel du 20/12/2026) : l'administrateur donne un code provisoire, la personne choisit le sien à la première connexion ; code oublié = réinitialisation par l'administrateur, sans jamais voir l'ancien ; « Changer mon code » pour tous. Appareil sans compte : création du compte administrateur ou ajout des comptes d'essai.
 - [x] **4.5** Installation vide (décision d'Abdel du 20/12/2026) : « Tout effacer » dans Paramètres → aucun compte, aucun médecin, aucun service. Seul l'écran Administrateur crée le premier compte ; l'administrateur ajoute ensuite les services, les médecins (avec leur compte) et les autres comptes. « Propriétaire » est renommé « Administrateur ».
+- [x] **4.6** Droits « qui fait quoi » (décision d'Abdel du 20/12/2026) : seul l'accueil crée/modifie/admet un patient et prend les RDV ; le médecin consulte, fixe le prochain RDV en consultation et peut annuler ses RDV ; l'administrateur ne voit plus patients ni file (gestion seulement). Services à cocher dans une liste toute prête ; nom, prénoms et téléphone obligatoires pour un compte ; code provisoire obligatoire pour un médecin ; carte « Tarifs » expliquée.
 
 ## Rôles « need to know » (décision d'Abdel du 19/12/2026)
 

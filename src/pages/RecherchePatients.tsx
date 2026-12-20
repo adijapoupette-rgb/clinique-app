@@ -6,6 +6,8 @@ import { useListe } from '../db/hooks'
 import type { Patient } from '../db/types'
 import { rechercherPatients } from '../patients'
 import { rechercheProche } from '../ressemblance'
+import { peutFaire } from '../roles'
+import { useUtilisateur } from '../utilisateur'
 import { calculerAge } from '../utils/texte'
 import { formaterTelephone } from '../utils/texte'
 
@@ -14,6 +16,8 @@ export function RecherchePatients({ titre = 'Patients' }: { titre?: string }) {
   const patients = useListe<Patient>('patient')
   const [requete, setRequete] = useState('')
   const naviguer = useNavigate()
+  // Seule l'accueil crée des patients ; les autres cherchent et consultent.
+  const peutCreer = peutFaire(useUtilisateur().utilisateur, 'creerPatient')
   const resultats = patients ? rechercherPatients(patients, requete) : []
   const affiches = requete.trim() ? resultats : (patients ?? []).slice(-10).reverse()
   // Aide : patients dont le nom s'écrit autrement (« Kwasi » → KOUASSI)
@@ -24,7 +28,7 @@ export function RecherchePatients({ titre = 'Patients' }: { titre?: string }) {
       titre={titre}
       icone={titre === 'Dossiers' ? FolderOpen : User}
       actions={
-        <Link className="bouton bouton-vert" to={`/patients/nouveau${requete ? `?q=${encodeURIComponent(requete)}` : ''}`}>
+        peutCreer && <Link className="bouton bouton-vert" to={`/patients/nouveau${requete ? `?q=${encodeURIComponent(requete)}` : ''}`}>
           <UserPlus size={20} /> Nouveau patient
         </Link>
       }
@@ -41,7 +45,7 @@ export function RecherchePatients({ titre = 'Patients' }: { titre?: string }) {
           aria-label="Rechercher un patient"
         />
       </div>
-      <p className="a-venir">Cherche toujours le patient avant d'en créer un nouveau, pour éviter les doublons.</p>
+      {peutCreer && <p className="a-venir">Cherche toujours le patient avant d'en créer un nouveau, pour éviter les doublons.</p>}
 
       {patients === null ? (
         <Chargement />
@@ -51,9 +55,11 @@ export function RecherchePatients({ titre = 'Patients' }: { titre?: string }) {
           {requete.trim() && resultats.length === 0 && proches.length === 0 && (
             <div className="vide">
               <p>Aucun patient trouvé pour « {requete} ».</p>
-              <Link className="bouton bouton-vert" to={`/patients/nouveau?q=${encodeURIComponent(requete)}`}>
-                <UserPlus size={20} /> Créer ce patient
-              </Link>
+              {peutCreer && (
+                <Link className="bouton bouton-vert" to={`/patients/nouveau?q=${encodeURIComponent(requete)}`}>
+                  <UserPlus size={20} /> Créer ce patient
+                </Link>
+              )}
             </div>
           )}
           <ListePatients liste={affiches} />
@@ -61,7 +67,7 @@ export function RecherchePatients({ titre = 'Patients' }: { titre?: string }) {
             <>
               <h3 className="sous-titre">Orthographe proche : est-ce un de ces patients ?</h3>
               <ListePatients liste={proches} />
-              {resultats.length === 0 && (
+              {peutCreer && resultats.length === 0 && (
                 <Link className="bouton bouton-vert" to={`/patients/nouveau?q=${encodeURIComponent(requete)}`}>
                   <UserPlus size={20} /> Non, créer ce patient
                 </Link>
