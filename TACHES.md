@@ -56,6 +56,7 @@ L'apparence suit les maquettes de `docs/maquettes/`.
 - [x] **4.1** Synchronisation entre appareils sur le Wi-Fi de la clinique (indispensable pour que la file d'attente de l'accueil arrive chez le médecin). Guide : `docs/relais-wifi.md`.
 - [x] **4.2** Sauvegarde et synchronisation dans le cloud quand internet est disponible. Fait : sauvegarde par fichier + réglage « Copie en ligne » prêt. Reste : choisir le service en ligne (décision d'Abdel).
 - [x] **4.3** Comptes utilisateurs avec code PIN, remplaçant le simple choix de rôle.
+- [x] **4.4** Code personnel (décision d'Abdel du 20/12/2026) : le propriétaire donne un code provisoire, la personne choisit le sien à la première connexion ; code oublié = réinitialisation par le propriétaire, sans jamais voir l'ancien ; « Changer mon code » pour tous. Appareil sans compte : création du compte propriétaire ou ajout des comptes d'essai.
 
 ## Rôles « need to know » (décision d'Abdel du 19/12/2026)
 

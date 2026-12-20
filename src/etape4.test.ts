@@ -1,7 +1,7 @@
 import PouchDB from 'pouchdb-browser'
 import memoire from 'pouchdb-adapter-memory'
 import { describe, expect, it } from 'vitest'
-import { codeCorrect, comptesEssai, creerCompte, peutDesactiver, verifierCode } from './comptes'
+import { choisirSonCode, codeCorrect, comptesEssai, creerCompte, peutDesactiver, reinitialiserCode, verifierCode } from './comptes'
 import { prochainNumeroDossier, type Base } from './db/base'
 import { resoudreConflit } from './db/conflits'
 import type { Compte, Compteur, Notification, Patient } from './db/types'
@@ -43,6 +43,46 @@ describe('4.3 : codes PIN', () => {
     const p2 = { role: 'proprietaire', actif: true } as Compte
     expect(peutDesactiver(p1, [p1])).toBe(false)
     expect(peutDesactiver(p1, [p1, p2])).toBe(true)
+  })
+})
+
+describe('code PIN personnel', () => {
+  it('un compte créé par le propriétaire a un code provisoire', async () => {
+    const c = await creerCompte({ nom: 'Mariam', roles: ['accueil'], code: '2580' })
+    expect(c.codeProvisoire).toBe(true)
+    expect((await creerCompte({ nom: 'Patron', roles: ['proprietaire'], code: '2580', provisoire: false })).codeProvisoire).toBe(false)
+  })
+
+  it('la personne choisit son propre code : le provisoire ne marche plus', async () => {
+    const c = await creerCompte({ nom: 'Mariam', roles: ['accueil'], code: '2580' })
+    const perso = await choisirSonCode(c, '2580', '7391', '7391')
+    expect(perso.codeProvisoire).toBe(false)
+    expect(await codeCorrect(perso, '7391')).toBe(true)
+    expect(await codeCorrect(perso, '2580')).toBe(false)
+  })
+
+  it('refuse un mauvais code actuel, deux codes différents, le même code', async () => {
+    const c = await creerCompte({ nom: 'Mariam', roles: ['accueil'], code: '2580' })
+    await expect(choisirSonCode(c, '1111', '7391', '7391')).rejects.toThrow('code actuel est faux')
+    await expect(choisirSonCode(c, '2580', '7391', '7392')).rejects.toThrow('pas pareils')
+    await expect(choisirSonCode(c, '2580', '2580', '2580')).rejects.toThrow('différent')
+    await expect(choisirSonCode(c, '2580', '9999', '9999')).rejects.toThrow('moins simple')
+  })
+
+  it('code oublié : le propriétaire réinitialise avec un nouveau code provisoire', async () => {
+    const c = await choisirSonCode(await creerCompte({ nom: 'Mariam', roles: ['accueil'], code: '2580' }), '2580', '7391', '7391')
+    const r = await reinitialiserCode(c, '4826')
+    expect(r.codeProvisoire).toBe(true)
+    expect(await codeCorrect(r, '4826')).toBe(true)
+    expect(await codeCorrect(r, '7391')).toBe(false)
+    await expect(reinitialiserCode(c, '12')).rejects.toThrow('4 à 6')
+  })
+
+  it('un compte d\'essai qui change de code n\'est plus « essai »', async () => {
+    const [proprio] = comptesEssai([])
+    const c = await choisirSonCode(proprio, '1234', '7391', '7391')
+    expect(c.essai).toBe(false)
+    expect(await codeCorrect(c, '1234')).toBe(false)
   })
 })
 
