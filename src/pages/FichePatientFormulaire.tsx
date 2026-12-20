@@ -2,10 +2,10 @@ import { AlertTriangle, CreditCard, IdCard, Save, UserX } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { LecteurCarte } from '../components/LecteurCarte'
-import { PrisePhoto } from '../components/PrisePhoto'
 import { Carte, Chargement, Champ, ChoixBoutons } from '../components/ui'
 import { enregistrer, preparerBase, prochainNumeroDossier } from '../db/base'
 import { useDocument, useListe } from '../db/hooks'
+import { listeAssureurs, memoriserAssureur } from '../assureurs'
 import type { ListeAssureurs, ModeAdmission, Patient } from '../db/types'
 import { appliquerLecture, type MarquesLecture } from '../lectureFormulaire'
 import {
@@ -26,7 +26,7 @@ function Formulaire({ existant }: { existant: Patient | null }) {
   const naviguer = useNavigate()
   const [params] = useSearchParams()
   const patients = useListe<Patient>('patient')
-  const assureurs = useDocument<ListeAssureurs>('parametre:assureurs')?.liste ?? []
+  const assureurs = listeAssureurs(useDocument<ListeAssureurs>('parametre:assureurs')?.liste)
 
   const [f, setF] = useState<FormulairePatient>(() => {
     if (existant) return formulaireDepuisPatient(existant)
@@ -76,6 +76,8 @@ function Formulaire({ existant }: { existant: Patient | null }) {
         base = { _id: `patient:${numero}`, numeroDossier: numero, creeLe: new Date().toISOString() }
       }
       const patient = await enregistrer(db, patientDepuisFormulaire(f, base))
+      // « Autre assurance » : elle est gardée pour les prochains patients
+      if (f.modeAdmission === 'assurance') await memoriserAssureur(db, f.assureur)
       naviguer(`/patients/${patient.numeroDossier}`, { replace: true })
     } finally {
       setEnCours(false)
@@ -175,9 +177,10 @@ function Formulaire({ existant }: { existant: Patient | null }) {
             key={f.modeAdmission}
             quoi={f.modeAdmission}
             assureurs={assureurs}
-            lu={(lecture, photo) => {
+            lu={(lecture) => {
+              // La photo sert seulement à lire le texte : elle n'est pas gardée
               const r = appliquerLecture(f, lecture)
-              setF({ ...r.formulaire, photoDocument: f.photoDocument ?? photo })
+              setF(r.formulaire)
               setMarques((m) => ({ ...m, ...r.marques }))
               return r.remplis
             }}
@@ -188,7 +191,7 @@ function Formulaire({ existant }: { existant: Patient | null }) {
           <div className="grille-3">
             <Champ libelle="Assureur *" erreur={erreurs.assureur} marque={marques.assureur}>
               {autreAssureur ? (
-                <input value={f.assureur} onChange={(e) => maj('assureur', e.target.value)} placeholder="Nom de l'assureur" autoFocus />
+                <input value={f.assureur} onChange={(e) => maj('assureur', e.target.value)} placeholder="Nom de la nouvelle assurance" aria-label="Nom de la nouvelle assurance" autoFocus />
               ) : (
                 <select
                   value={f.assureur}
@@ -201,7 +204,7 @@ function Formulaire({ existant }: { existant: Patient | null }) {
                   {[...new Set([...assureurs, ...(f.assureur ? [f.assureur] : [])])].map((a) => (
                     <option key={a}>{a}</option>
                   ))}
-                  <option value="__autre__">Autre assureur…</option>
+                  <option value="__autre__">Autre assurance (pas dans la liste)…</option>
                 </select>
               )}
             </Champ>
@@ -227,14 +230,6 @@ function Formulaire({ existant }: { existant: Patient | null }) {
             </Champ>
           </div>
         )}
-
-        <h3 className="sous-titre">Photos</h3>
-        <div className="grille-2">
-          <PrisePhoto libelle="Photo du patient" photo={f.photo} changer={(p) => maj('photo', p)} />
-          {f.modeAdmission && f.modeAdmission !== 'aucun' && (
-            <PrisePhoto libelle={f.modeAdmission === 'assurance' ? 'Photo de la carte d\'assurance' : 'Photo de la pièce d\'identité'} photo={f.photoDocument} changer={(p) => maj('photoDocument', p)} />
-          )}
-        </div>
 
         <div className="barre-boutons">
           <button type="button" className="bouton bouton-secondaire" onClick={() => naviguer(-1)}>

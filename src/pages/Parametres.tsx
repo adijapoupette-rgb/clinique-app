@@ -6,6 +6,7 @@ import { ComptesCarte, SauvegardeCarte, SynchroCarte } from '../components/Param
 import { DroitsCaisseCarte, Prestations } from '../components/ParametresCaisse'
 import { Carte } from '../components/ui'
 import { compter, effacerTout, enregistrer, preparerBase, reinitialiserDonneesTest, type Comptes } from '../db/base'
+import { ASSUREURS_COURANTS, listeAssureurs } from '../assureurs'
 import { useUtilisateur } from '../utilisateur'
 import { useDocument } from '../db/hooks'
 import type { ListeAssureurs } from '../db/types'
@@ -84,6 +85,8 @@ function Assureurs() {
   const doc = useDocument<ListeAssureurs>('parametre:assureurs')
   const [nouveau, setNouveau] = useState('')
   const liste = doc?.liste ?? []
+  const toutes = listeAssureurs(liste)
+  const ajoutee = (a: string) => !ASSUREURS_COURANTS.some((c) => c.toLowerCase() === a.toLowerCase())
 
   async function sauver(l: string[]) {
     const db = await preparerBase()
@@ -93,25 +96,26 @@ function Assureurs() {
 
   async function ajouter() {
     const nom = nouveau.trim()
-    if (!nom || liste.some((a) => a.toLowerCase() === nom.toLowerCase())) return
+    if (!nom || toutes.some((a) => a.toLowerCase() === nom.toLowerCase())) return
     await sauver([...liste, nom].sort((a, b) => a.localeCompare(b, 'fr')))
     setNouveau('')
   }
 
   return (
-    <Carte titre="Assureurs" icone={ShieldCheck}>
+    <Carte titre="Assurances" icone={ShieldCheck}>
+      <p className="a-venir">Les assurances proposées à l'accueil : les plus courantes en Côte d'Ivoire sont déjà là. Ajoute ici celles qui manquent (l'accueil peut aussi en ajouter une avec « Autre assurance » en enregistrant un patient).</p>
       <ul className="liste-assureurs">
-        {liste.map((a) => (
+        {toutes.map((a) => (
           <li key={a}>
             {a}
-            <button className="bouton bouton-secondaire petit" onClick={() => window.confirm(`Retirer ${a} de la liste ?`) && sauver(liste.filter((x) => x !== a))} aria-label={`Retirer ${a}`}>
+            {ajoutee(a) && liste.includes(a) && <button className="bouton bouton-secondaire petit" onClick={() => window.confirm(`Retirer ${a} de la liste ?`) && sauver(liste.filter((x) => x !== a))} aria-label={`Retirer ${a}`}>
               <Trash2 size={16} />
-            </button>
+            </button>}
           </li>
         ))}
       </ul>
       <form className="ajout-ligne" onSubmit={(e) => { e.preventDefault(); ajouter() }}>
-        <input value={nouveau} onChange={(e) => setNouveau(e.target.value)} placeholder="Nouvel assureur" aria-label="Nouvel assureur" />
+        <input value={nouveau} onChange={(e) => setNouveau(e.target.value)} placeholder="Autre assurance" aria-label="Nouvelle assurance" />
         <button className="bouton bouton-primaire" type="submit"><Plus size={18} /> Ajouter</button>
       </form>
     </Carte>
