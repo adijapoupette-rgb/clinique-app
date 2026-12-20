@@ -271,7 +271,10 @@ export type Compte = {
   _id: string // "compte:aminata-x1y2"
   _rev?: string
   type: 'compte'
-  nom: string // « Aminata », « Dr KONÉ Awa », « Administrateur »
+  nom: string // nom affiché : « Aminata KOUASSI », « Dr KONÉ Awa », « Administrateur »
+  nomFamille?: string // obligatoires pour les nouveaux comptes (pas pour les comptes d'essai)
+  prenoms?: string
+  telephone?: string
   role: Role // rôle principal
   roles?: Role[] // tous ses rôles (au moins le principal)
   medecinId?: string

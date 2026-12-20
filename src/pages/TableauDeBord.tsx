@@ -116,3 +116,43 @@ export function RendezVousDuJour({ medecinId, titre = 'Rendez-vous à venir' }: 
     </Carte>
   )
 }
+
+/** Tableau de bord de l'administrateur : la gestion seulement (ni patients, ni file, ni médical). */
+export function TableauDeBordAdmin() {
+  const passages = useListe<Passage>('passage')
+  const c = passages ? compteursDuJour(passages, dateISO(new Date())) : null
+  const raccourcis = [
+    { libelle: 'Caisse et reçus', vers: '/facturation', icone: FileText },
+    { libelle: 'Clôture de caisse', vers: '/facturation/cloture', icone: CalendarCheck },
+    { libelle: 'Rapports et recettes', vers: '/rapports', icone: BarChart3 },
+    { libelle: 'Paramètres (comptes, médecins, prix)', vers: '/parametres', icone: Settings },
+  ]
+  return (
+    <div className="tableau-de-bord">
+      <section className="bandeau-bienvenue">
+        <div>
+          <h1>Bonjour,<br />Bienvenue sur MEDIGEST</h1>
+          <p>Administrateur – Gestion de la clinique</p>
+        </div>
+        <p className="devise">Ensemble pour une meilleure santé</p>
+      </section>
+      <div className="compteurs">
+        <div className="compteur c-bleu"><Users size={30} /><strong>{c?.arrivees ?? '…'}</strong><span>Arrivées<br /><small>du jour</small></span></div>
+        <div className="compteur c-vert"><CalendarCheck size={30} /><strong>{c?.avecRdv ?? '…'}</strong><span>Avec RDV</span></div>
+        <div className="compteur c-orange"><Footprints size={30} /><strong>{c?.sansRdv ?? '…'}</strong><span>Sans RDV</span></div>
+      </div>
+      <div className="grille-tableau">
+        <Carte titre="Raccourcis" icone={Zap}>
+          <div className="raccourcis">
+            {raccourcis.map(({ libelle, vers, icone: Icone }) => (
+              <Link key={vers} to={vers}><Icone size={32} /> {libelle}</Link>
+            ))}
+          </div>
+        </Carte>
+        <Carte titre="Notifications récentes" icone={Bell} actions={<Link to="/notifications">Voir tout ›</Link>}>
+          <ListeNotifications max={4} />
+        </Carte>
+      </div>
+    </div>
+  )
+}

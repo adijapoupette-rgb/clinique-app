@@ -9,6 +9,7 @@ import { nomMedecin, useAnnuaire, useListe } from '../db/hooks'
 import type { Patient, RendezVous } from '../db/types'
 import { nomComplet, rechercherPatients } from '../patients'
 import { ajouterJours, dateDepuisIso, NOMS_JOURS, nouveauRendezVous, rdvDuJour } from '../rendezvous'
+import { peutFaire } from '../roles'
 import { useUtilisateur } from '../utilisateur'
 import { formaterTelephone, isoVersFr } from '../utils/texte'
 
@@ -52,9 +53,11 @@ export function PageRendezVous() {
       titre={estMedecin ? 'Mon agenda' : 'Rendez-vous'}
       icone={CalendarDays}
       actions={
-        <Link className="bouton bouton-orange" to="/rendez-vous/nouveau">
-          <CalendarPlus size={20} /> Programmer un RDV
-        </Link>
+        peutFaire(utilisateur, 'programmerRdv') && (
+          <Link className="bouton bouton-orange" to="/rendez-vous/nouveau">
+            <CalendarPlus size={20} /> Programmer un RDV
+          </Link>
+        )
       }
     >
       <div className="barre-date">
@@ -77,7 +80,7 @@ export function PageRendezVous() {
         <ul className="liste-rdv agenda">
           {liste.map((r) => {
             const p = annuaire.patient.get(r.patientId)
-            const peutArriver = !estMedecin && date === aujourdhui && r.statut !== 'annule' && !r.passageId
+            const peutArriver = peutFaire(utilisateur, 'confirmerArrivee') && date === aujourdhui && r.statut !== 'annule' && !r.passageId
             return (
               <li key={r._id} className={r.statut === 'annule' ? 'rdv-annule' : ''}>
                 <span className="rdv-heure">{r.heure}</span>
@@ -95,7 +98,7 @@ export function PageRendezVous() {
                       <LogIn size={16} /> Arrivé
                     </button>
                   )}
-                  {r.statut !== 'annule' && !r.passageId && (
+                  {peutFaire(utilisateur, 'annulerRdv') && r.statut !== 'annule' && !r.passageId && (
                     <button className="bouton bouton-secondaire petit" onClick={() => annuler(r)} aria-label={`Annuler le RDV de ${r.heure}`}>
                       <X size={16} /> Annuler
                     </button>
@@ -211,7 +214,7 @@ export function NouveauRendezVous() {
               </ul>
               {requete.trim() && resultats.length === 0 && (
                 <p className="a-venir">
-                  Aucun patient trouvé. <Link to={`/patients/nouveau?q=${encodeURIComponent(requete)}`}>Créer le dossier</Link>, puis programme le RDV depuis sa fiche.
+                  Aucun patient trouvé.{peutFaire(utilisateur, 'creerPatient') && <> <Link to={`/patients/nouveau?q=${encodeURIComponent(requete)}`}>Créer le dossier</Link>, puis programme le RDV depuis sa fiche.</>}
                 </p>
               )}
             </>

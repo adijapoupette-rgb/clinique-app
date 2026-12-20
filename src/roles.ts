@@ -22,9 +22,42 @@ const DROITS: Record<Role, string[]> = {
   laboratoire: ['/', '/laboratoire', '/notifications'],
   // L'infirmier / aide-soignant : constantes de la file du jour et soins payés à faire.
   infirmier: ['/', '/file-attente', '/soins', '/notifications'],
-  // L\x27administrateur : la gestion (recettes, prix, comptes, réglages), sans le contenu médical.
-  proprietaire: ['/', '/patients', '/rendez-vous', '/file-attente', '/dossiers', '/facturation', '/rapports', '/parametres', '/notifications'],
+  // L'administrateur : la gestion (caisse, recettes, prix, comptes, réglages). Ni patients, ni file, ni contenu médical.
+  proprietaire: ['/', '/facturation', '/rapports', '/parametres', '/notifications'],
 }
+
+/** Ce qu'on peut FAIRE (et pas seulement voir). Un seul endroit pour décider qui fait quoi. */
+export type Action =
+  | 'creerPatient' | 'modifierPatient' | 'enregistrerPassage'
+  | 'programmerRdv' | 'confirmerArrivee' | 'annulerRdv' | 'saisirConstantes'
+
+const ACTIONS: Record<Action, Role[]> = {
+  // Créer ou modifier un patient, l'admettre (nouveau passage) : uniquement l'accueil.
+  creerPatient: ['accueil'],
+  modifierPatient: ['accueil'],
+  enregistrerPassage: ['accueil'],
+  // Prendre un RDV et confirmer l'arrivée : l'accueil. (Le médecin fixe le prochain RDV pendant la consultation.)
+  programmerRdv: ['accueil'],
+  confirmerArrivee: ['accueil'],
+  // Annuler un RDV : l'accueil, ou le médecin pour son agenda (l'accueil est prévenue).
+  annulerRdv: ['accueil', 'medecin'],
+  // Constantes : l'accueil (petite clinique), l'infirmier, et le médecin peut les corriger.
+  saisirConstantes: ['accueil', 'infirmier', 'medecin'],
+}
+
+/** Un de ses rôles permet-il cette action ? */
+export function peutFaire(u: Pick<Utilisateur, 'role' | 'roles'> | null | undefined, action: Action): boolean {
+  return rolesDe(u).some((r) => ACTIONS[action].includes(r))
+}
+
+/** Pages qui servent à une action précise : seul celui qui a le droit de l'action peut les ouvrir. */
+const PAGES_ACTION: [RegExp, Action][] = [
+  [/^\/patients\/nouveau$/, 'creerPatient'],
+  [/^\/patients\/[^/]+\/modifier$/, 'modifierPatient'],
+  [/^\/patients\/[^/]+\/passage$/, 'enregistrerPassage'],
+  [/^\/rendez-vous\/nouveau$/, 'programmerRdv'],
+  [/^\/file-attente\/[^/]+\/constantes$/, 'saisirConstantes'],
+]
 
 /** Tous les rôles d'un utilisateur. */
 export function rolesDe(u: Pick<Utilisateur, 'role' | 'roles'> | null | undefined): Role[] {
@@ -44,6 +77,8 @@ export function roleVoit(role: Role, chemin: string): boolean {
 
 /** Un de ses rôles permet-il d'ouvrir cette page ? */
 export function peutVoir(u: Pick<Utilisateur, 'role' | 'roles'> | null | undefined, chemin: string): boolean {
+  const action = PAGES_ACTION.find(([motif]) => motif.test(chemin))?.[1]
+  if (action) return peutFaire(u, action)
   return rolesDe(u).some((r) => roleVoit(r, chemin))
 }
 

@@ -10,7 +10,7 @@ import type { Acte, Passage, StatutPassage } from '../db/types'
 import { consultationPayee } from '../caisse'
 import { fileDuJour } from '../passages'
 import { etapesPassage } from '../parcours'
-import { aRole, peutVoir } from '../roles'
+import { aRole, peutFaire, peutVoir } from '../roles'
 import { ordreFile, trier, type Tri } from '../triage'
 import { useUtilisateur } from '../utilisateur'
 import { calculerAge } from '../utils/texte'
@@ -138,7 +138,7 @@ export function TableauFile({ compact = false, medecinId }: { compact?: boolean;
                       {sonPatient && p.statut !== 'en-attente' && (
                         <Link className="bouton bouton-secondaire petit" to={`/consultations/${encodeURIComponent(p._id)}`}>Ouvrir</Link>
                       )}
-                      {!estMedecin && p.statut !== 'termine' && (
+                      {!estMedecin && peutFaire(utilisateur, 'saisirConstantes') && p.statut !== 'termine' && (
                         <Link className={`bouton petit ${constantesVides(p.constantes) ? 'bouton-orange' : 'bouton-secondaire'}`} to={`/file-attente/${encodeURIComponent(p._id)}/constantes`}>
                           <Thermometer size={16} /> {constantesVides(p.constantes) ? 'Constantes' : 'Constantes ✓'}
                         </Link>

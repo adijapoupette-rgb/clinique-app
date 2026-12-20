@@ -47,11 +47,16 @@ describe('appareil sans compte', () => {
     await sansComptes()
     ouvrirApp()
     fireEvent.click(screen.getByRole('button', { name: /Administrateur/ }))
-    fireEvent.change(await screen.findByLabelText('Nom de l\'administrateur'), { target: { value: 'M. Koné' } })
+    fireEvent.change(await screen.findByLabelText('Nom de l\'administrateur'), { target: { value: 'Koné' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Créer le compte de l\'administrateur' }))
+    // Sans prénoms ni téléphone : refusé
+    expect(await screen.findByText('Écris les prénoms.')).toBeTruthy()
+    fireEvent.change(screen.getByLabelText('Prénoms de l\'administrateur'), { target: { value: 'Abdel' } })
+    fireEvent.change(screen.getByLabelText('Téléphone de l\'administrateur'), { target: { value: '0707123456' } })
     fireEvent.change(screen.getByLabelText('Code de l\'administrateur'), { target: { value: '4826' } })
     fireEvent.change(screen.getByLabelText('Confirmer le code de l\'administrateur'), { target: { value: '4826' } })
     fireEvent.click(screen.getByRole('button', { name: 'Créer le compte de l\'administrateur' }))
-    expect(await screen.findByText('M. Koné')).toBeTruthy()
+    expect(await screen.findByText('Abdel KONÉ')).toBeTruthy()
   })
 })
 

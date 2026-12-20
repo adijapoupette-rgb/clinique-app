@@ -41,11 +41,15 @@ export const rolesDuCompte = (c: Pick<Compte, 'role' | 'roles'>): Role[] => (c.r
  * À sa première connexion, la personne choisit son propre code, que l'administrateur ne connaît pas.
  * (provisoire = false seulement pour le tout premier compte, créé par l'administrateur pour lui-même.)
  */
-export async function creerCompte(d: { nom: string; roles: Role[]; medecinId?: string; code: string; provisoire?: boolean }): Promise<Compte> {
+export async function creerCompte(d: {
+  nom: string; roles: Role[]; medecinId?: string; code: string; provisoire?: boolean
+  nomFamille?: string; prenoms?: string; telephone?: string
+}): Promise<Compte> {
   if (!d.roles.length) throw new Error('Choisis au moins un rôle.')
   const _id = nouvelIdCompte(d.nom)
   return {
-    _id, type: 'compte', nom: d.nom.trim(), role: d.roles[0], roles: d.roles, medecinId: d.medecinId,
+    _id, type: 'compte', nom: d.nom.trim(), nomFamille: d.nomFamille, prenoms: d.prenoms, telephone: d.telephone,
+    role: d.roles[0], roles: d.roles, medecinId: d.medecinId,
     pin: await empreinteCode(_id, d.code), actif: true, codeProvisoire: d.provisoire ?? true,
   }
 }

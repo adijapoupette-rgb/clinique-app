@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { nouveauMedecin, nouveauService } from './equipe'
+import { nomAffiche, nouveauMedecin, nouveauService, SERVICES_COURANTS, verifierIdentite } from './equipe'
 import type { Service } from './db/types'
 
 const services: Service[] = [{ _id: 'service:gynecologie', type: 'service', nom: 'Gynécologie' }]
@@ -29,7 +29,28 @@ describe('nouveauMedecin', () => {
     const m = nouveauMedecin(base, [], services)
     expect(() => nouveauMedecin(base, [m], services)).toThrow('existe déjà')
   })
-  it('accepte un médecin sans téléphone', () => {
-    expect(nouveauMedecin({ ...base, telephone: '' }, [], services).telephone).toBe('')
+  it('exige le téléphone du médecin', () => {
+    expect(() => nouveauMedecin({ ...base, telephone: '' }, [], services)).toThrow('téléphone')
+  })
+})
+
+describe('services courants', () => {
+  it('la liste toute prête contient les services des données d\'essai, sans doublon', () => {
+    for (const n of ['Médecine générale', 'Gynécologie', 'Cardiologie', 'Pneumologie']) expect(SERVICES_COURANTS).toContain(n)
+    expect(new Set(SERVICES_COURANTS).size).toBe(SERVICES_COURANTS.length)
+  })
+})
+
+describe('verifierIdentite (nouveau compte)', () => {
+  it('nom, prénoms et téléphone sont obligatoires', () => {
+    expect(() => verifierIdentite({ nom: '', prenoms: 'Aminata', telephone: '0707123456' })).toThrow('nom')
+    expect(() => verifierIdentite({ nom: 'Kouassi', prenoms: ' ', telephone: '0707123456' })).toThrow('prénoms')
+    expect(() => verifierIdentite({ nom: 'Kouassi', prenoms: 'Aminata', telephone: '' })).toThrow('téléphone')
+    expect(() => verifierIdentite({ nom: 'Kouassi', prenoms: 'Aminata', telephone: '0707' })).toThrow('10 chiffres')
+  })
+  it('met le nom en majuscules et nettoie le téléphone', () => {
+    const i = verifierIdentite({ nom: ' kouassi ', prenoms: 'Aminata', telephone: '07 07 12 34 56' })
+    expect(i).toEqual({ nomFamille: 'KOUASSI', prenoms: 'Aminata', telephone: '0707123456' })
+    expect(nomAffiche(i)).toBe('Aminata KOUASSI')
   })
 })

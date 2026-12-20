@@ -3,6 +3,7 @@ import { CloudUpload, Download, KeyRound, Plus, RefreshCw, Upload, Users, Wifi }
 import { useEffect, useRef, useState } from 'react'
 import { creerCompte, peutDesactiver, reinitialiserCode, rolesDuCompte, verifierCode } from '../comptes'
 import { enregistrer, preparerBase } from '../db/base'
+import { nomAffiche, verifierIdentite } from '../equipe'
 import { useListe } from '../db/hooks'
 import type { Compte, Medecin } from '../db/types'
 import { libelleRole, libelleRoles, ROLES, type Role } from '../roles'
@@ -11,7 +12,7 @@ import {
   demarrerSynchro, ecouterEtats, ecrireReglages, estAdresseLocale, lireEtats, lireReglages, NOMS_CIBLES, rejoindre, testerConnexion, verifierAdresse,
   type CibleSynchro, type ReglageCible,
 } from '../synchro'
-import { isoVersFr } from '../utils/texte'
+import { formaterTelephone, isoVersFr } from '../utils/texte'
 import { Carte, Pastilles } from './ui'
 
 // ---------- 4.3 Comptes ----------
@@ -25,6 +26,8 @@ export function ComptesCarte() {
   const medecins = useListe<Medecin>('medecin')
   const [roles, setRoles] = useState<Role[]>(['accueil'])
   const [nom, setNom] = useState('')
+  const [prenoms, setPrenoms] = useState('')
+  const [telephone, setTelephone] = useState('')
   const [medecinId, setMedecinId] = useState('')
   const [code, setCode] = useState('')
   const [message, setMessage] = useState('')
@@ -34,12 +37,20 @@ export function ComptesCarte() {
     if (!roles.length) return setMessage('Choisis au moins un rôle.')
     const medecin = medecins?.find((m) => m._id === medecinId)
     if (estMedecin && !medecin) return setMessage('Choisis le médecin.')
-    const nomFinal = nom.trim() || (medecin ? `${medecin.titre} ${medecin.nom} ${medecin.prenoms}` : '')
-    if (!nomFinal) return setMessage('Écris le prénom ou le nom.')
+    // Nom, prénoms et téléphone obligatoires. Pour un médecin, ils viennent de sa fiche (carte « Médecins »).
+    let identite
+    try {
+      identite = verifierIdentite(medecin ? { nom: medecin.nom, prenoms: medecin.prenoms, telephone: medecin.telephone } : { nom, prenoms, telephone })
+    } catch (err) {
+      return setMessage(medecin ? `Fiche du médecin incomplète : ${(err as Error).message}` : (err as Error).message)
+    }
+    const nomFinal = medecin ? `${medecin.titre} ${medecin.nom} ${medecin.prenoms}` : nomAffiche(identite)
     const e = verifierCode(code)
     if (e) return setMessage(e)
-    await enregistrer(await preparerBase(), await creerCompte({ nom: nomFinal, roles, medecinId: estMedecin ? medecin?._id : undefined, code }))
+    await enregistrer(await preparerBase(), await creerCompte({ nom: nomFinal, ...identite, roles, medecinId: estMedecin ? medecin?._id : undefined, code }))
     setNom('')
+    setPrenoms('')
+    setTelephone('')
     setCode('')
     setMessage(`Compte créé pour ${nomFinal}. Donne-lui ce code provisoire : à sa première connexion, l'app lui demandera de choisir son propre code.`)
   }
@@ -56,7 +67,7 @@ export function ComptesCarte() {
         </table>
       </div>
       <h3 className="sous-titre">Nouveau compte</h3>
-      <p className="petit-texte">Rôles (un ou plusieurs) :</p>
+      <p className="petit-texte">Nom, prénoms et téléphone sont obligatoires. Pour un médecin, ils viennent de sa fiche (carte « Médecins »). Rôles (un ou plusieurs) :</p>
       <Pastilles options={versLibelles(TOUS_ROLES)} choisies={versLibelles(roles)} changer={(l) => { setRoles(depuisLibelles(l)); setMessage('') }} />
       <form className="ajout-ligne large" onSubmit={(e) => { e.preventDefault(); ajouter() }}>
         {estMedecin && (
@@ -65,7 +76,13 @@ export function ComptesCarte() {
             {medecins?.map((m) => <option key={m._id} value={m._id}>{m.titre} {m.nom} {m.prenoms}</option>)}
           </select>
         )}
-        <input value={nom} onChange={(e) => setNom(e.target.value)} placeholder={estMedecin ? 'Nom (facultatif)' : 'Prénom ou nom'} aria-label="Nom du nouveau compte" />
+        {!estMedecin && (
+          <>
+            <input value={nom} onChange={(e) => setNom(e.target.value)} placeholder="Nom" aria-label="Nom du nouveau compte" />
+            <input value={prenoms} onChange={(e) => setPrenoms(e.target.value)} placeholder="Prénoms" aria-label="Prénoms du nouveau compte" />
+            <input inputMode="tel" value={telephone} onChange={(e) => setTelephone(e.target.value)} placeholder="Téléphone" aria-label="Téléphone du nouveau compte" />
+          </>
+        )}
         <input type="password" inputMode="numeric" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} placeholder="Code provisoire" aria-label="Code provisoire du nouveau compte" />
         <button className="bouton bouton-primaire" type="submit"><Plus size={18} /> Créer le compte</button>
       </form>
@@ -101,7 +118,7 @@ function LigneCompte({ c, tous }: { c: Compte; tous: Compte[] }) {
 
   return (
     <tr className={c.actif ? '' : 'ligne-annulee'}>
-      <td>{c.nom}{c.essai && <small className="a-venir"> (code d'essai 1234)</small>}</td>
+      <td>{c.nom}{c.telephone && <small className="a-venir"><br />{formaterTelephone(c.telephone)}</small>}{c.essai && <small className="a-venir"> (code d'essai 1234)</small>}</td>
       <td>{libelleRoles(rolesDuCompte(c))}</td>
       <td>{c.actif ? 'Actif' : 'Désactivé'}{c.actif && c.codeProvisoire && <small className="a-venir"><br />Code provisoire : pas encore changé</small>}</td>
       <td>

@@ -25,7 +25,7 @@ import { Encaisser } from './pages/caisse/Encaisser'
 import { Facturation } from './pages/caisse/Facturation'
 import { Rapports } from './pages/caisse/Rapports'
 import { Recu } from './pages/caisse/Recu'
-import { TableauDeBordAccueil } from './pages/TableauDeBord'
+import { TableauDeBordAccueil, TableauDeBordAdmin } from './pages/TableauDeBord'
 import { peutVoir } from './roles'
 import { FournisseurUtilisateur, useUtilisateur } from './utilisateur'
 
@@ -44,6 +44,7 @@ function Accueil() {
     case 'medecin': return <EspaceMedecin />
     case 'laboratoire': return <EspaceLaboratoire />
     case 'infirmier': return <EspaceInfirmier />
+    case 'proprietaire': return <TableauDeBordAdmin />
     default: return <TableauDeBordAccueil />
   }
 }

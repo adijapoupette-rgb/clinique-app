@@ -5,6 +5,7 @@ import { codeCorrect, CODE_ESSAI, comptesEssai, creerCompte, rolesDuCompte, util
 import { enregistrer, lister, preparerBase, reinitialiserDonneesTest } from '../db/base'
 import type { Compte, Medecin } from '../db/types'
 import { libelleRole, ROLES, type Role } from '../roles'
+import { nomAffiche, verifierIdentite } from '../equipe'
 import { useUtilisateur } from '../utilisateur'
 
 const ICONES: Record<Role, LucideIcon> = { accueil: UserRound, medecin: Stethoscope, laboratoire: Microscope, infirmier: Syringe, proprietaire: BriefcaseMedical }
@@ -144,15 +145,23 @@ function SaisieCode({ compte, role, retour }: { compte: Compte; role: Role; reto
 function PremierDemarrage({ medecins, recharger, retour }: { medecins: Medecin[]; recharger: () => void; retour: () => void }) {
   const { connecter } = useUtilisateur()
   const [nom, setNom] = useState('')
+  const [prenoms, setPrenoms] = useState('')
+  const [telephone, setTelephone] = useState('')
   const [code, setCode] = useState('')
   const [confirmation, setConfirmation] = useState('')
   const [erreur, setErreur] = useState('')
 
   async function creerProprietaire(e: FormEvent) {
     e.preventDefault()
-    const err = !nom.trim() ? 'Écris ton nom.' : verifierCode(code) ?? (code !== confirmation ? 'Les deux codes ne sont pas pareils.' : null)
+    let identite
+    try {
+      identite = verifierIdentite({ nom, prenoms, telephone })
+    } catch (er) {
+      return setErreur((er as Error).message)
+    }
+    const err = verifierCode(code) ?? (code !== confirmation ? 'Les deux codes ne sont pas pareils.' : null)
     if (err) return setErreur(err)
-    const c = await creerCompte({ nom, roles: ['proprietaire'], code, provisoire: false })
+    const c = await creerCompte({ nom: nomAffiche(identite), ...identite, roles: ['proprietaire'], code, provisoire: false })
     await enregistrer(await preparerBase(), c)
     connecter(utilisateurDuCompte(c, 'proprietaire'))
   }
@@ -173,6 +182,12 @@ function PremierDemarrage({ medecins, recharger, retour }: { medecins: Medecin[]
         <form className="formulaire-code" onSubmit={creerProprietaire}>
           <label className="texte-blanc">Nom de l'administrateur
             <input className="champ-prenom" value={nom} onChange={(e) => { setNom(e.target.value); setErreur('') }} aria-label="Nom de l'administrateur" />
+          </label>
+          <label className="texte-blanc">Prénoms
+            <input className="champ-prenom" value={prenoms} onChange={(e) => { setPrenoms(e.target.value); setErreur('') }} aria-label="Prénoms de l'administrateur" />
+          </label>
+          <label className="texte-blanc">Téléphone
+            <input className="champ-prenom" inputMode="tel" value={telephone} onChange={(e) => { setTelephone(e.target.value); setErreur('') }} aria-label="Téléphone de l'administrateur" />
           </label>
           <label className="texte-blanc">Son code (4 à 6 chiffres)
             <input className="champ-pin" type="password" inputMode="numeric" value={code} onChange={(e) => { setCode(e.target.value.replace(/\D/g, '').slice(0, 6)); setErreur('') }} aria-label="Code de l'administrateur" />

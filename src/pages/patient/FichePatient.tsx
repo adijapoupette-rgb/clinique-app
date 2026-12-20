@@ -7,7 +7,7 @@ import { nomMedecin, useAnnuaire, useDocument, useListe } from '../../db/hooks'
 import type { Passage, Patient, RendezVous } from '../../db/types'
 import { rdvAVenirPatient } from '../../rendezvous'
 import { dejaEnFile } from '../../passages'
-import { aRole, voitMedical } from '../../roles'
+import { peutFaire, voitMedical } from '../../roles'
 import { useUtilisateur } from '../../utilisateur'
 import { calculerAge, formaterTelephone, isoVersFr } from '../../utils/texte'
 
@@ -32,7 +32,7 @@ export function FichePatient() {
     <div className="pile">
       <EnteteDossier patient={patient} />
       <div className="barre-boutons gauche">
-        {(aRole(utilisateur, 'accueil') || aRole(utilisateur, 'proprietaire')) &&
+        {peutFaire(utilisateur, 'enregistrerPassage') &&
           (enFile ? (
             <span className="info">Déjà dans la file d'attente aujourd'hui (<BadgeStatut statut={enFile.statut} />)</span>
           ) : (
@@ -40,12 +40,16 @@ export function FichePatient() {
               <CalendarPlus size={20} /> Enregistrer l'arrivée (sans RDV)
             </Link>
           ))}
-        <Link className="bouton bouton-orange" to={`/rendez-vous/nouveau?patient=${patient.numeroDossier}`}>
-          <CalendarDays size={20} /> Programmer un RDV
-        </Link>
-        <Link className="bouton bouton-secondaire" to={`/patients/${patient.numeroDossier}/modifier`}>
-          <Pencil size={18} /> Modifier
-        </Link>
+        {peutFaire(utilisateur, 'programmerRdv') && (
+          <Link className="bouton bouton-orange" to={`/rendez-vous/nouveau?patient=${patient.numeroDossier}`}>
+            <CalendarDays size={20} /> Programmer un RDV
+          </Link>
+        )}
+        {peutFaire(utilisateur, 'modifierPatient') && (
+          <Link className="bouton bouton-secondaire" to={`/patients/${patient.numeroDossier}/modifier`}>
+            <Pencil size={18} /> Modifier
+          </Link>
+        )}
       </div>
 
       {aVenir.length > 0 && (
