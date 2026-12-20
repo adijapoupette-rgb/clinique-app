@@ -2,9 +2,9 @@ import { ArrowLeft, BriefcaseMedical, HeartPulse, LockKeyhole, Microscope, Steth
 import { useEffect, useState, type FormEvent } from 'react'
 import { FormulaireNouveauCode } from '../components/ChangerCode'
 import { codeCorrect, CODE_ESSAI, comptesEssai, creerCompte, rolesDuCompte, utilisateurDuCompte, verifierCode } from '../comptes'
-import { enregistrer, lister, preparerBase } from '../db/base'
+import { enregistrer, lister, preparerBase, reinitialiserDonneesTest } from '../db/base'
 import type { Compte, Medecin } from '../db/types'
-import { ROLES, type Role } from '../roles'
+import { libelleRole, ROLES, type Role } from '../roles'
 import { useUtilisateur } from '../utilisateur'
 
 const ICONES: Record<Role, LucideIcon> = { accueil: UserRound, medecin: Stethoscope, laboratoire: Microscope, infirmier: Syringe, proprietaire: BriefcaseMedical }
@@ -66,7 +66,7 @@ export function ChoixUtilisateur() {
         <>
           <h1>Aucun compte sur cet appareil</h1>
           <div className="liste-medecins">
-            <p className="texte-blanc">Le propriétaire doit d'abord créer son compte (Retour → Propriétaire), puis celui de chaque personne dans Paramètres.</p>
+            <p className="texte-blanc">Aucun compte {libelleRole(role)} n'a encore été créé. Le propriétaire doit d'abord créer son compte, puis il pourra créer les comptes des autres.</p>
             <button className="bouton-retour" onClick={retour}><ArrowLeft size={20} /> Retour</button>
           </div>
         </>
@@ -84,7 +84,7 @@ export function ChoixUtilisateur() {
                 </button>
               )
             })}
-            {!comptes.some((c) => rolesDuCompte(c).includes(role)) && <p className="texte-blanc">Aucun compte pour ce rôle. Le propriétaire peut en créer dans Paramètres.</p>}
+            {!comptes.some((c) => rolesDuCompte(c).includes(role)) && <p className="texte-blanc">Aucun compte {libelleRole(role)} n'a encore été créé. Le propriétaire peut le créer dans Paramètres → Comptes.</p>}
             <button className="bouton-retour" onClick={retour}><ArrowLeft size={20} /> Retour</button>
           </div>
         </>
@@ -157,9 +157,11 @@ function PremierDemarrage({ medecins, recharger, retour }: { medecins: Medecin[]
     connecter(utilisateurDuCompte(c, 'proprietaire'))
   }
 
-  async function ajouterEssai() {
+  async function chargerEssai() {
     const db = await preparerBase()
-    await db.bulkDocs(comptesEssai(medecins))
+    // Anciennes données (patients sans comptes) : on ajoute seulement les comptes ; appareil vide : toutes les données d'essai
+    if (medecins.length) await db.bulkDocs(comptesEssai(medecins))
+    else await reinitialiserDonneesTest(db)
     recharger()
   }
 
@@ -181,8 +183,8 @@ function PremierDemarrage({ medecins, recharger, retour }: { medecins: Medecin[]
           {erreur && <p className="erreur-pin" role="alert">{erreur}</p>}
           <button type="submit" className="bouton bouton-primaire gros">Créer le compte du propriétaire</button>
         </form>
-        <p className="texte-blanc petit">Pour un essai : ajouter les comptes de test (Aminata, Fatou, les médecins…, code {CODE_ESSAI}).</p>
-        <button className="bouton bouton-secondaire" onClick={ajouterEssai}>Ajouter les comptes d'essai</button>
+        <p className="texte-blanc petit">Pour un essai seulement : charger les données fictives (patients, médecins, comptes Aminata, Fatou…, code {CODE_ESSAI}).</p>
+        <button className="bouton bouton-secondaire" onClick={chargerEssai}>Charger les données d'essai</button>
         <button className="bouton-retour" onClick={retour}><ArrowLeft size={20} /> Retour</button>
       </div>
     </>
