@@ -32,7 +32,7 @@ export function Facturation() {
   return (
     <div className="pile">
       {!peutEncaisser && (
-        <p className="info encadre"><Lock size={18} /> Tu n'as pas le droit d'encaisser. Demande au propriétaire (Paramètres → Droits de caisse).</p>
+        <p className="info encadre"><Lock size={18} /> Tu n'as pas le droit d'encaisser. Demande à l'administrateur (Paramètres → Droits de caisse).</p>
       )}
       <Carte titre="À encaisser" icone={Banknote}>
         {attente.length === 0 ? (

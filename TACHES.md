@@ -18,7 +18,7 @@ L'apparence suit les maquettes de `docs/maquettes/`.
 ## Étape 1 — Accueil, file d'attente et espace médecin (MVP 1)
 
 - [x] **1.1** Base de données locale (PouchDB) avec des données fictives : patients, médecins, services, rendez-vous. Bouton caché « Réinitialiser les données de test ».
-- [x] **1.2** Choix de l'utilisateur au démarrage (« Je suis : Accueil / Médecin / Propriétaire ») et **droits par rôle** : chaque rôle ne voit que son menu et ses écrans.
+- [x] **1.2** Choix de l'utilisateur au démarrage (« Je suis : Accueil / Médecin / Administrateur ») et **droits par rôle** : chaque rôle ne voit que son menu et ses écrans.
 - [x] **1.3** **Rechercher un patient** par téléphone, nom ou n° de dossier. Avertir si un patient semblable existe déjà (anti-doublon).
 - [x] **1.4** **Nouveau patient** : nom, prénoms, sexe, date de naissance (ou âge), téléphone, profession, commune/quartier, personne à prévenir. Numéro de dossier `MED-000001`.
 - [x] **1.5** Les 3 cas d'admission : **carte d'assurance** (assureur, n° de carte, taux), **pièce d'identité** (type et n°), **sans document**. Liste d'assureurs modifiable.
@@ -43,24 +43,25 @@ L'apparence suit les maquettes de `docs/maquettes/`.
 
 ## Étape 3 — Caisse et facturation
 
-- [x] **3.1** Liste des prestations et des prix (consultation, analyses, soins…), modifiable par le propriétaire.
+- [x] **3.1** Liste des prestations et des prix (consultation, analyses, soins…), modifiable par l'administrateur.
 - [x] **3.2** Paiement de la consultation juste après l'admission : calcul part patient / part assureur avec le taux.
 - [x] **3.3** Modes de paiement : espèces, Orange Money, MTN MoMo, Wave, Moov, carte. Reçu imprimable / partage WhatsApp.
 - [x] **3.4** Règle « payer avant » : une prestation ne peut pas être lancée sans paiement.
 - [x] **3.5** Droits de facturation par agent (qui peut encaisser, annuler, faire une remise).
 - [x] **3.6** Clôture de caisse de fin de journée : montant attendu, montant compté, écart.
-- [x] **3.7** **Rapports du propriétaire** : recettes du jour par mode de paiement, par prestation, par caissier, parts assureurs en attente.
+- [x] **3.7** **Rapports de l'administrateur** : recettes du jour par mode de paiement, par prestation, par caissier, parts assureurs en attente.
 
 ## Étape 4 — Plusieurs appareils
 
 - [x] **4.1** Synchronisation entre appareils sur le Wi-Fi de la clinique (indispensable pour que la file d'attente de l'accueil arrive chez le médecin). Guide : `docs/relais-wifi.md`.
 - [x] **4.2** Sauvegarde et synchronisation dans le cloud quand internet est disponible. Fait : sauvegarde par fichier + réglage « Copie en ligne » prêt. Reste : choisir le service en ligne (décision d'Abdel).
 - [x] **4.3** Comptes utilisateurs avec code PIN, remplaçant le simple choix de rôle.
-- [x] **4.4** Code personnel (décision d'Abdel du 20/12/2026) : le propriétaire donne un code provisoire, la personne choisit le sien à la première connexion ; code oublié = réinitialisation par le propriétaire, sans jamais voir l'ancien ; « Changer mon code » pour tous. Appareil sans compte : création du compte propriétaire ou ajout des comptes d'essai.
+- [x] **4.4** Code personnel (décision d'Abdel du 20/12/2026) : l'administrateur donne un code provisoire, la personne choisit le sien à la première connexion ; code oublié = réinitialisation par l'administrateur, sans jamais voir l'ancien ; « Changer mon code » pour tous. Appareil sans compte : création du compte administrateur ou ajout des comptes d'essai.
+- [x] **4.5** Installation vide (décision d'Abdel du 20/12/2026) : « Tout effacer » dans Paramètres → aucun compte, aucun médecin, aucun service. Seul l'écran Administrateur crée le premier compte ; l'administrateur ajoute ensuite les services, les médecins (avec leur compte) et les autres comptes. « Propriétaire » est renommé « Administrateur ».
 
 ## Rôles « need to know » (décision d'Abdel du 19/12/2026)
 
-- [x] **R.1** Cinq rôles : Accueil (coordination, sans médical), Médecin, Laboratoire, Infirmier, Propriétaire (gestion, sans médical). Un compte peut avoir plusieurs rôles.
+- [x] **R.1** Cinq rôles : Accueil (coordination, sans médical), Médecin, Laboratoire, Infirmier, Administrateur (gestion, sans médical). Un compte peut avoir plusieurs rôles.
 - [x] **R.2** Espace Laboratoire : examens payés à faire, saisie des résultats, notification au médecin (et « résultat prêt » à l'accueil, sans le contenu).
 - [x] **R.3** Espace Infirmier : constantes à prendre et soins payés à faire.
 - [x] **R.4** L'accueil voit l'étape de chaque patient dans la file (examens à payer, au labo, résultats prêts, soins à faire).

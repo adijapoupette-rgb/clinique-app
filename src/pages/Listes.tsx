@@ -8,7 +8,7 @@ import { nomMedecin, useAnnuaire, useListe } from '../db/hooks'
 import type { Acte, Passage } from '../db/types'
 import { useUtilisateur } from '../utilisateur'
 
-/** Les passages du jour du médecin connecté (ou de tous pour le propriétaire). */
+/** Les passages du jour du médecin connecté (ou de tous pour l'administrateur). */
 function usePassagesDuJour() {
   const passages = useListe<Passage>('passage')
   const { utilisateur } = useUtilisateur()

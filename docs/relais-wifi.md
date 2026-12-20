@@ -39,7 +39,7 @@ après une coupure de courant.
 
 Sur le **premier appareil** (celui qui a les bonnes données, par exemple le PC de l'accueil) :
 
-1. Se connecter en **Propriétaire** → **Paramètres** → carte « Synchronisation entre appareils ».
+1. Se connecter en **Administrateur** → **Paramètres** → carte « Synchronisation entre appareils ».
 2. Adresse : celle notée à l'étape 2. Utilisateur : `medigest`. Mot de passe : celui choisi à l'étape 2.
 3. Cliquer **« Premier appareil : envoyer mes données »**.
 

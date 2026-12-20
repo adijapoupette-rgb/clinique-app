@@ -1,6 +1,7 @@
 import { Plus, Settings, ShieldCheck, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { HorairesMedecins } from '../components/HorairesMedecins'
+import { MedecinsCarte, ServicesCarte } from '../components/ServicesMedecins'
 import { ComptesCarte, SauvegardeCarte, SynchroCarte } from '../components/ParametresAppareils'
 import { DroitsCaisseCarte, Prestations } from '../components/ParametresCaisse'
 import { Carte } from '../components/ui'
@@ -39,6 +40,8 @@ export function Parametres() {
 
   return (
     <div className="pile">
+      <ServicesCarte />
+      <MedecinsCarte />
       <ComptesCarte />
       <SynchroCarte />
       <SauvegardeCarte />
@@ -47,8 +50,6 @@ export function Parametres() {
       <HorairesMedecins />
       <Assureurs />
       <Carte titre="Paramètres" icone={Settings}>
-        <p className="a-venir">Plus tard ici : services et liste des médecins.</p>
-
         <h3 className="sous-titre">Données enregistrées sur cet appareil</h3>
         {comptes ? (
           <ul className="comptes">
@@ -68,7 +69,7 @@ export function Parametres() {
             {enCours ? 'Réinitialisation…' : 'Réinitialiser les données de test'}
           </button>
           {message && <p className="message-ok">{message}</p>}
-          <p>Pour tester un tout premier démarrage : ce bouton efface tout, y compris les comptes. L'app revient à l'écran « Je suis ». Il faut alors choisir Propriétaire pour créer le premier compte.</p>
+          <p>Pour tester un tout premier démarrage : ce bouton efface tout, y compris les comptes. L'app revient à l'écran « Je suis ». Il faut alors choisir Administrateur pour créer le premier compte.</p>
           <button className="bouton-danger" onClick={toutEffacer} disabled={enCours}>
             Tout effacer (comme une nouvelle installation)
           </button>

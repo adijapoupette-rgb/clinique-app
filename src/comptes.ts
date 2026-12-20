@@ -37,9 +37,9 @@ export function nouvelIdCompte(nom: string): string {
 export const rolesDuCompte = (c: Pick<Compte, 'role' | 'roles'>): Role[] => (c.roles?.length ? c.roles : [c.role])
 
 /**
- * Nouveau compte créé par le propriétaire : le code qu'il donne est PROVISOIRE.
- * À sa première connexion, la personne choisit son propre code, que le propriétaire ne connaît pas.
- * (provisoire = false seulement pour le tout premier compte, créé par le propriétaire pour lui-même.)
+ * Nouveau compte créé par l'administrateur : le code qu'il donne est PROVISOIRE.
+ * À sa première connexion, la personne choisit son propre code, que l'administrateur ne connaît pas.
+ * (provisoire = false seulement pour le tout premier compte, créé par l'administrateur pour lui-même.)
  */
 export async function creerCompte(d: { nom: string; roles: Role[]; medecinId?: string; code: string; provisoire?: boolean }): Promise<Compte> {
   if (!d.roles.length) throw new Error('Choisis au moins un rôle.')
@@ -50,7 +50,7 @@ export async function creerCompte(d: { nom: string; roles: Role[]; medecinId?: s
   }
 }
 
-/** Code oublié : le propriétaire donne un nouveau code provisoire. L'ancien code n'est jamais visible. */
+/** Code oublié : l'administrateur donne un nouveau code provisoire. L'ancien code n'est jamais visible. */
 export async function reinitialiserCode(c: Compte, codeProvisoire: string): Promise<Compte> {
   const e = verifierCode(codeProvisoire)
   if (e) throw new Error(e)
@@ -67,13 +67,13 @@ export async function choisirSonCode(c: Compte, ancien: string, nouveau: string,
   return { ...c, pin: await empreinteCode(c._id, nouveau), codeProvisoire: false, essai: false }
 }
 
-/** Comptes des données d'essai (code 1234) : propriétaire, accueil, laboratoire, infirmière, chaque médecin.
+/** Comptes des données d'essai (code 1234) : administrateur, accueil, laboratoire, infirmière, chaque médecin.
  *  Fatou montre un compte à deux rôles (accueil + infirmière), courant dans une petite clinique. */
 export function comptesEssai(medecins: Medecin[]): Compte[] {
   const essai = (id: string, nom: string, roles: Role[], medecinId?: string): Compte =>
     ({ _id: `compte:${id}`, type: 'compte', nom, role: roles[0], roles, medecinId, pin: MARQUE_ESSAI, actif: true, essai: true })
   return [
-    essai('proprietaire', 'Propriétaire', ['proprietaire']),
+    essai('proprietaire', 'Administrateur', ['proprietaire']),
     essai('aminata', 'Aminata', ['accueil']),
     essai('fatou', 'Fatou', ['accueil', 'infirmier']),
     essai('adjoua', 'Adjoua', ['laboratoire']),
@@ -89,7 +89,7 @@ export function utilisateurDuCompte(c: Compte, roleChoisi?: Role): Utilisateur {
   return { role, roles, nom: c.nom, medecinId: c.medecinId, compteId: c._id }
 }
 
-/** On ne peut pas désactiver le dernier propriétaire (sinon plus personne ne gère les comptes). */
+/** On ne peut pas désactiver le dernier administrateur (sinon plus personne ne gère les comptes). */
 export function peutDesactiver(c: Compte, tous: Compte[]): boolean {
   const proprio = (x: Compte) => rolesDuCompte(x).includes('proprietaire')
   if (!proprio(c)) return true

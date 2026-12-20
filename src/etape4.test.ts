@@ -38,7 +38,7 @@ describe('4.3 : codes PIN', () => {
     expect(await codeCorrect(proprio, '0000')).toBe(false)
   })
 
-  it('garde toujours au moins un propriétaire actif', () => {
+  it('garde toujours au moins un administrateur actif', () => {
     const p1 = { role: 'proprietaire', actif: true } as Compte
     const p2 = { role: 'proprietaire', actif: true } as Compte
     expect(peutDesactiver(p1, [p1])).toBe(false)
@@ -47,7 +47,7 @@ describe('4.3 : codes PIN', () => {
 })
 
 describe('code PIN personnel', () => {
-  it('un compte créé par le propriétaire a un code provisoire', async () => {
+  it('un compte créé par l\'administrateur a un code provisoire', async () => {
     const c = await creerCompte({ nom: 'Mariam', roles: ['accueil'], code: '2580' })
     expect(c.codeProvisoire).toBe(true)
     expect((await creerCompte({ nom: 'Patron', roles: ['proprietaire'], code: '2580', provisoire: false })).codeProvisoire).toBe(false)
@@ -69,7 +69,7 @@ describe('code PIN personnel', () => {
     await expect(choisirSonCode(c, '2580', '9999', '9999')).rejects.toThrow('moins simple')
   })
 
-  it('code oublié : le propriétaire réinitialise avec un nouveau code provisoire', async () => {
+  it('code oublié : l\'administrateur réinitialise avec un nouveau code provisoire', async () => {
     const c = await choisirSonCode(await creerCompte({ nom: 'Mariam', roles: ['accueil'], code: '2580' }), '2580', '7391', '7391')
     const r = await reinitialiserCode(c, '4826')
     expect(r.codeProvisoire).toBe(true)

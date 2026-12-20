@@ -271,7 +271,7 @@ export type Compte = {
   _id: string // "compte:aminata-x1y2"
   _rev?: string
   type: 'compte'
-  nom: string // « Aminata », « Dr KONÉ Awa », « Propriétaire »
+  nom: string // « Aminata », « Dr KONÉ Awa », « Administrateur »
   role: Role // rôle principal
   roles?: Role[] // tous ses rôles (au moins le principal)
   medecinId?: string
@@ -279,6 +279,6 @@ export type Compte = {
   actif: boolean
   /** Comptes des données d'essai (code 1234, affiché à l'écran) */
   essai?: boolean
-  /** Code donné par le propriétaire : la personne doit choisir son propre code à la prochaine connexion */
+  /** Code donné par l'administrateur : la personne doit choisir son propre code à la prochaine connexion */
   codeProvisoire?: boolean
 }

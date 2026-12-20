@@ -127,7 +127,7 @@ export function attenduCaisse(paiements: Paiement[], date: string, caissier: str
   return { parMode, especes: parMode.especes, total: Object.values(parMode).reduce((a, b) => a + b, 0) }
 }
 
-/** Tâche 3.7 : recettes d'une journée pour le propriétaire. */
+/** Tâche 3.7 : recettes d'une journée pour l'administrateur. */
 export function resumeJournee(paiements: Paiement[], date: string) {
   const ok = valides(paiements, date)
   const parMode = modesVides()
