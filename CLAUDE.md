@@ -29,11 +29,11 @@ Clinique pilote : environ **100 patients par jour**. Une seule personne à l'acc
   - **Médecin** : ses patients et tout le médical. Pas de caisse ni de rapports.
   - **Laboratoire** : seulement les examens **payés** à faire et la saisie des résultats (le médecin est prévenu).
   - **Infirmier / aide-soignant** : constantes de la file du jour et soins **payés** à faire.
-  - **Propriétaire / admin** : recettes, rapports, prix, comptes, réglages. Pas de contenu médical.
-  - Un compte peut cumuler plusieurs rôles si le propriétaire le décide (petite clinique). Les droits de caisse de l'accueil (encaisser, annuler, remise) se règlent dans Paramètres.
+  - **Administrateur** : recettes, rapports, prix, comptes, réglages. Pas de contenu médical.
+  - Un compte peut cumuler plusieurs rôles si l'administrateur le décide (petite clinique). Les droits de caisse de l'accueil (encaisser, annuler, remise) se règlent dans Paramètres.
 - **Notifications internes** : les médecins et services envoient des messages à l'accueil (résultat d'examen disponible, RDV annulé, agenda modifié…).
 - **Paiement** : la consultation est payée juste après l'admission. Chaque autre prestation (analyse, soin…) est payée **avant** d'être faite. Part patient / part assureur calculées avec le taux.
-- Le **propriétaire** voit les recettes du jour **dans l'app** : par mode de paiement, par prestation, par caissier, clôture de caisse avec écart, parts assureurs en attente.
+- Le **administrateur** voit les recettes du jour **dans l'app** : par mode de paiement, par prestation, par caissier, clôture de caisse avec écart, parts assureurs en attente.
 - **Pas de pharmacie** : les ordonnances sont imprimées ou envoyées par WhatsApp.
 - **Pas de serveur dans la clinique.**
 

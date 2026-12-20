@@ -48,7 +48,7 @@ export function ComptesCarte() {
   const tries = (comptes ?? []).sort((a, b) => ordre(a) - ordre(b) || a.nom.localeCompare(b.nom, 'fr'))
   return (
     <Carte titre="Comptes et codes PIN" icone={Users}>
-      <p className="a-venir">Chaque personne a son compte et son code personnel (4 à 6 chiffres). Le propriétaire donne un code provisoire ; la personne choisit le sien à sa première connexion, et le propriétaire ne le connaît pas. Code oublié : « Réinitialiser le code » donne un nouveau code provisoire. Chacun ne voit que ce dont il a besoin pour son travail. Dans une petite clinique, une même personne peut avoir plusieurs rôles (ex. accueil + infirmière).</p>
+      <p className="a-venir">Chaque personne a son compte et son code personnel (4 à 6 chiffres). L'administrateur donne un code provisoire ; la personne choisit le sien à sa première connexion, et l'administrateur ne le connaît pas. Code oublié : « Réinitialiser le code » donne un nouveau code provisoire. Chacun ne voit que ce dont il a besoin pour son travail. Dans une petite clinique, une même personne peut avoir plusieurs rôles (ex. accueil + infirmière).</p>
       <div className="tableau-defilant">
         <table className="tableau">
           <thead><tr><th>Nom</th><th>Rôles</th><th>État</th><th></th></tr></thead>
@@ -61,7 +61,7 @@ export function ComptesCarte() {
       <form className="ajout-ligne large" onSubmit={(e) => { e.preventDefault(); ajouter() }}>
         {estMedecin && (
           <select value={medecinId} onChange={(e) => setMedecinId(e.target.value)} aria-label="Médecin">
-            <option value="">Choisir le médecin…</option>
+            <option value="">{medecins?.length ? 'Choisir le médecin…' : 'Aucun médecin : ajoute-le d’abord dans « Médecins »'}</option>
             {medecins?.map((m) => <option key={m._id} value={m._id}>{m.titre} {m.nom} {m.prenoms}</option>)}
           </select>
         )}
@@ -91,11 +91,11 @@ function LigneCompte({ c, tous }: { c: Compte; tous: Compte[] }) {
     if (!roles.length) return setMessage('Il faut au moins un rôle.')
     if (roles.includes('medecin') && !c.medecinId) return setMessage('Pour un médecin, crée un nouveau compte en choisissant le médecin.')
     const sansProprio = rolesDuCompte(c).includes('proprietaire') && !roles.includes('proprietaire')
-    if (sansProprio && !peutDesactiver(c, tous)) return setMessage('Il faut garder au moins un propriétaire actif.')
+    if (sansProprio && !peutDesactiver(c, tous)) return setMessage('Il faut garder au moins un administrateur actif.')
     await enregistrer(await preparerBase(), { ...c, role: roles[0], roles })
   }
   async function basculer() {
-    if (c.actif && !peutDesactiver(c, tous)) return setMessage('Il faut garder au moins un propriétaire actif.')
+    if (c.actif && !peutDesactiver(c, tous)) return setMessage('Il faut garder au moins un administrateur actif.')
     await enregistrer(await preparerBase(), { ...c, actif: !c.actif })
   }
 
@@ -149,7 +149,7 @@ export function SynchroCarte() {
       <ReglageSynchro cible="relais" exemple="http://192.168.1.10:5984/medigest" />
       <details className="zone-test">
         <summary>{NOMS_CIBLES.enLigne} (plus tard)</summary>
-        <p className="a-venir">Même principe avec une adresse en https (service en ligne). Utile pour garder une copie hors de la clinique et pour le propriétaire à distance.</p>
+        <p className="a-venir">Même principe avec une adresse en https (service en ligne). Utile pour garder une copie hors de la clinique et pour l'administrateur à distance.</p>
         <ReglageSynchro cible="enLigne" exemple="https://exemple.cloudant.com/medigest" />
       </details>
     </Carte>

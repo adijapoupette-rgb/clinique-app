@@ -64,10 +64,10 @@ describe('choix de l\'utilisateur et droits', () => {
     expect(screen.getByRole('heading', { name: 'Accès non autorisé' })).toBeTruthy()
   })
 
-  it('le propriétaire voit tout et la déconnexion ramène au choix', async () => {
+  it('l\'administrateur voit tout et la déconnexion ramène au choix', async () => {
     ouvrirApp()
-    fireEvent.click(screen.getByRole('button', { name: /Propriétaire/ }))
-    fireEvent.click(await screen.findByRole('button', { name: /Propriétaire/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Administrateur/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /Administrateur/ }))
     fireEvent.change(screen.getByLabelText(/Ton code PIN/), { target: { value: '1234' } })
     fireEvent.click(screen.getByRole('button', { name: 'Entrer' }))
     await screen.findByText('Bienvenue sur MEDIGEST', { exact: false })
@@ -78,19 +78,19 @@ describe('choix de l\'utilisateur et droits', () => {
   })
 
   it('la connexion reste pendant la session, mais pas l\'ancienne connexion gardée sur l\'appareil', () => {
-    sessionStorage.setItem('medigest-utilisateur', JSON.stringify({ role: 'proprietaire', nom: 'Propriétaire' }))
+    sessionStorage.setItem('medigest-utilisateur', JSON.stringify({ role: 'proprietaire', nom: 'Administrateur' }))
     ouvrirApp()
     expect(lien('Rapports')).toBeTruthy()
     cleanup()
     sessionStorage.clear()
-    localStorage.setItem('medigest-utilisateur', JSON.stringify({ role: 'proprietaire', nom: 'Propriétaire' }))
+    localStorage.setItem('medigest-utilisateur', JSON.stringify({ role: 'proprietaire', nom: 'Administrateur' }))
     ouvrirApp()
     expect(screen.getByText('Je suis :')).toBeTruthy()
   })
 
   it('déconnexion automatique après 15 minutes sans utilisation', async () => {
     vi.useFakeTimers()
-    sessionStorage.setItem('medigest-utilisateur', JSON.stringify({ role: 'proprietaire', nom: 'Propriétaire' }))
+    sessionStorage.setItem('medigest-utilisateur', JSON.stringify({ role: 'proprietaire', nom: 'Administrateur' }))
     ouvrirApp()
     expect(lien('Rapports')).toBeTruthy()
     await act(async () => { vi.advanceTimersByTime(14 * 60 * 1000) })

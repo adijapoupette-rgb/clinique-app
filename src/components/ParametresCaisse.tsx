@@ -9,7 +9,7 @@ import { Carte } from './ui'
 
 const CATEGORIES: [CategoriePrestation, string][] = [['consultation', 'Consultation'], ['analyse', 'Analyse'], ['imagerie', 'Imagerie'], ['soin', 'Soin'], ['autre', 'Autre']]
 
-/** Tâche 3.1 : liste des prestations et des prix, modifiable par le propriétaire. */
+/** Tâche 3.1 : liste des prestations et des prix, modifiable par l'administrateur. */
 export function Prestations() {
   const liste = useListe<Prestation>('prestation')
   const [nom, setNom] = useState('')
@@ -82,7 +82,7 @@ export function DroitsCaisseCarte() {
   const changer = async (cle: 'encaisser' | 'annuler' | 'remise', v: boolean) => enregistrer(await preparerBase(), { ...d, [cle]: v })
   return (
     <Carte titre="Droits de caisse de l'accueil" icone={ShieldCheck}>
-      <p className="a-venir">Le propriétaire peut toujours tout faire. Le médecin n'a pas accès à la caisse.</p>
+      <p className="a-venir">L'administrateur peut toujours tout faire. Le médecin n'a pas accès à la caisse.</p>
       {([['encaisser', 'Encaisser les paiements'], ['annuler', 'Annuler un paiement (avec motif)'], ['remise', 'Faire une remise']] as const).map(([cle, l]) => (
         <label key={cle} className="case">
           <input type="checkbox" checked={d[cle]} onChange={(e) => changer(cle, e.target.checked)} /> {l}

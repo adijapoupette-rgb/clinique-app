@@ -10,7 +10,7 @@ export const ROLES: { role: Role; libelle: string; description: string }[] = [
   { role: 'medecin', libelle: 'Médecin', description: 'File d\'attente, consultations, ordonnances' },
   { role: 'laboratoire', libelle: 'Laboratoire', description: 'Examens à faire, saisie des résultats' },
   { role: 'infirmier', libelle: 'Infirmier', description: 'Constantes, soins à faire' },
-  { role: 'proprietaire', libelle: 'Propriétaire', description: 'Recettes, prix, comptes, réglages' },
+  { role: 'proprietaire', libelle: 'Administrateur', description: 'Recettes, prix, comptes, réglages' },
 ]
 
 const DROITS: Record<Role, string[]> = {
@@ -22,7 +22,7 @@ const DROITS: Record<Role, string[]> = {
   laboratoire: ['/', '/laboratoire', '/notifications'],
   // L'infirmier / aide-soignant : constantes de la file du jour et soins payés à faire.
   infirmier: ['/', '/file-attente', '/soins', '/notifications'],
-  // Le propriétaire / admin : la gestion (recettes, prix, comptes, réglages), sans le contenu médical.
+  // L\x27administrateur : la gestion (recettes, prix, comptes, réglages), sans le contenu médical.
   proprietaire: ['/', '/patients', '/rendez-vous', '/file-attente', '/dossiers', '/facturation', '/rapports', '/parametres', '/notifications'],
 }
 

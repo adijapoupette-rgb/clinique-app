@@ -26,7 +26,7 @@ export const MENU: EntreeMenu[] = [
   { chemin: '/hospitalisations', libelle: 'Hospitalisations', icone: BedDouble, description: 'Suivi des patients hospitalisés (plus tard).' },
   { chemin: '/dossiers', libelle: 'Dossiers', icone: FolderOpen, description: 'Dossiers des patients : antécédents, examens, ordonnances, suivi des visites.' },
   { chemin: '/facturation', libelle: 'Facturation', icone: FileText, description: 'Caisse : paiements, part patient et part assureur, reçus.' },
-  { chemin: '/rapports', libelle: 'Rapports', icone: BarChart3, description: 'Recettes du jour pour le propriétaire : par mode de paiement, par prestation, par caissier, clôture de caisse.' },
+  { chemin: '/rapports', libelle: 'Rapports', icone: BarChart3, description: 'Recettes du jour pour l\'administrateur : par mode de paiement, par prestation, par caissier, clôture de caisse.' },
   { chemin: '/parametres', libelle: 'Paramètres', icone: Settings, description: 'Services, médecins, assureurs, prestations et prix.' },
 ]
 

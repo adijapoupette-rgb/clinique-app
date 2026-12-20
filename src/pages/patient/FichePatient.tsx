@@ -11,7 +11,7 @@ import { aRole, voitMedical } from '../../roles'
 import { useUtilisateur } from '../../utilisateur'
 import { calculerAge, formaterTelephone, isoVersFr } from '../../utils/texte'
 
-/** Le dossier d'un patient. L'accueil et le propriétaire voient l'administratif ; seul le médecin voit le médical. */
+/** Le dossier d'un patient. L'accueil et l'administrateur voient l'administratif ; seul le médecin voit le médical. */
 export function FichePatient() {
   const { numero } = useParams()
   const patient = useDocument<Patient>(`patient:${numero}`)

@@ -69,7 +69,7 @@ describe('clôture et rapports', () => {
   const p1 = creerPaiement([a], patientAssure, { mode: 'especes', recu: 2000, remise: 0, caissier: 'Aminata', numeroRecu: 'REC-1' }, jour)
   const p2 = creerPaiement([b], patientSans, { mode: 'orange-money', reference: 'OM1', remise: 0, caissier: 'Aminata', numeroRecu: 'REC-2' }, jour)
   const p3 = creerPaiement([b], patientSans, { mode: 'especes', recu: 5000, remise: 1000, caissier: 'Koffi', numeroRecu: 'REC-3' }, jour)
-  const annule = { ...creerPaiement([b], patientSans, { mode: 'especes', recu: 5000, remise: 0, caissier: 'Aminata', numeroRecu: 'REC-4' }, jour), annulation: { par: 'Propriétaire', motif: 'Erreur', le: '' } }
+  const annule = { ...creerPaiement([b], patientSans, { mode: 'especes', recu: 5000, remise: 0, caissier: 'Aminata', numeroRecu: 'REC-4' }, jour), annulation: { par: 'Administrateur', motif: 'Erreur', le: '' } }
   const tous = [p1, p2, p3, annule]
 
   it('attendu en caisse par caissier (sans les annulés)', () => {

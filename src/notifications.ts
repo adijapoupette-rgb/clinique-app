@@ -14,7 +14,7 @@ export async function envoyerNotification(d: Omit<Notification, '_id' | 'type' |
 }
 
 /** Les notifications que cet utilisateur doit voir, les plus récentes d'abord.
- *  Le propriétaire voit aussi celles de l'accueil ; le labo et l'infirmier, les leurs. */
+ *  L'administrateur voit aussi celles de l'accueil ; le labo et l'infirmier, les leurs. */
 export function notificationsPour(notifs: Notification[], u: Utilisateur | null): Notification[] {
   if (!u) return []
   const pourMoi = (pour: Destinataire) =>

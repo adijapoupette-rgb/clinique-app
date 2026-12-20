@@ -10,7 +10,7 @@ import { useUtilisateur } from '../utilisateur'
 const ICONES: Record<Role, LucideIcon> = { accueil: UserRound, medecin: Stethoscope, laboratoire: Microscope, infirmier: Syringe, proprietaire: BriefcaseMedical }
 const COULEURS: Record<Role, string> = { accueil: 'carte-bleue', medecin: 'carte-verte', laboratoire: 'carte-violette', infirmier: 'carte-rose', proprietaire: 'carte-orange' }
 
-/** Écran de démarrage : « Je suis : Accueil / Médecin / Propriétaire », puis le nom, puis le code PIN. */
+/** Écran de démarrage : « Je suis : Accueil / Médecin / Administrateur », puis le nom, puis le code PIN. */
 export function ChoixUtilisateur() {
   const [role, setRole] = useState<Role | null>(null)
   const [comptes, setComptes] = useState<Compte[] | null>(null)
@@ -66,7 +66,7 @@ export function ChoixUtilisateur() {
         <>
           <h1>Aucun compte sur cet appareil</h1>
           <div className="liste-medecins">
-            <p className="texte-blanc">Aucun compte {libelleRole(role)} n'a encore été créé. Le propriétaire doit d'abord créer son compte, puis il pourra créer les comptes des autres.</p>
+            <p className="texte-blanc">Aucun compte {libelleRole(role)} n'a encore été créé. L'administrateur doit d'abord créer son compte, puis il pourra créer les comptes des autres.</p>
             <button className="bouton-retour" onClick={retour}><ArrowLeft size={20} /> Retour</button>
           </div>
         </>
@@ -84,7 +84,7 @@ export function ChoixUtilisateur() {
                 </button>
               )
             })}
-            {!comptes.some((c) => rolesDuCompte(c).includes(role)) && <p className="texte-blanc">Aucun compte {libelleRole(role)} n'a encore été créé. Le propriétaire peut le créer dans Paramètres → Comptes.</p>}
+            {!comptes.some((c) => rolesDuCompte(c).includes(role)) && <p className="texte-blanc">Aucun compte {libelleRole(role)} n'a encore été créé. L'administrateur peut le créer dans Paramètres → Comptes.</p>}
             <button className="bouton-retour" onClick={retour}><ArrowLeft size={20} /> Retour</button>
           </div>
         </>
@@ -113,7 +113,7 @@ function SaisieCode({ compte, role, retour }: { compte: Compte; role: Role; reto
       <>
         <h1>Bienvenue {compte.nom}</h1>
         <div className="liste-medecins">
-          <p className="texte-blanc">Ton code est provisoire. Choisis maintenant ton code personnel. Personne d'autre ne le connaîtra, même pas le propriétaire.</p>
+          <p className="texte-blanc">Ton code est provisoire. Choisis maintenant ton code personnel. Personne d'autre ne le connaîtra, même pas l'administrateur.</p>
           <FormulaireNouveauCode compteId={compte._id} ancien={provisoire} clair fini={(c) => connecter(utilisateurDuCompte(c, role))} />
           <button type="button" className="bouton-retour" onClick={retour}><ArrowLeft size={20} /> Retour</button>
         </div>
@@ -139,7 +139,7 @@ function SaisieCode({ compte, role, retour }: { compte: Compte; role: Role; reto
 
 /**
  * Appareil sans aucun compte (premier démarrage, ou anciennes données d'avant les codes PIN).
- * On crée le compte du propriétaire (il choisit son code), ou on ajoute les comptes d'essai.
+ * On crée le compte de l'administrateur (il choisit son code), ou on ajoute les comptes d'essai.
  */
 function PremierDemarrage({ medecins, recharger, retour }: { medecins: Medecin[]; recharger: () => void; retour: () => void }) {
   const { connecter } = useUtilisateur()
@@ -169,19 +169,19 @@ function PremierDemarrage({ medecins, recharger, retour }: { medecins: Medecin[]
     <>
       <h1>Aucun compte sur cet appareil</h1>
       <div className="liste-medecins">
-        <p className="texte-blanc">Pour commencer, le propriétaire crée son compte. Ensuite, il crée ceux du personnel dans Paramètres.</p>
+        <p className="texte-blanc">Pour commencer, l'administrateur crée son compte. Ensuite, il crée ceux du personnel dans Paramètres.</p>
         <form className="formulaire-code" onSubmit={creerProprietaire}>
-          <label className="texte-blanc">Nom du propriétaire
-            <input className="champ-prenom" value={nom} onChange={(e) => { setNom(e.target.value); setErreur('') }} aria-label="Nom du propriétaire" />
+          <label className="texte-blanc">Nom de l'administrateur
+            <input className="champ-prenom" value={nom} onChange={(e) => { setNom(e.target.value); setErreur('') }} aria-label="Nom de l'administrateur" />
           </label>
           <label className="texte-blanc">Son code (4 à 6 chiffres)
-            <input className="champ-pin" type="password" inputMode="numeric" value={code} onChange={(e) => { setCode(e.target.value.replace(/\D/g, '').slice(0, 6)); setErreur('') }} aria-label="Code du propriétaire" />
+            <input className="champ-pin" type="password" inputMode="numeric" value={code} onChange={(e) => { setCode(e.target.value.replace(/\D/g, '').slice(0, 6)); setErreur('') }} aria-label="Code de l'administrateur" />
           </label>
           <label className="texte-blanc">Le même code une deuxième fois
-            <input className="champ-pin" type="password" inputMode="numeric" value={confirmation} onChange={(e) => { setConfirmation(e.target.value.replace(/\D/g, '').slice(0, 6)); setErreur('') }} aria-label="Confirmer le code du propriétaire" />
+            <input className="champ-pin" type="password" inputMode="numeric" value={confirmation} onChange={(e) => { setConfirmation(e.target.value.replace(/\D/g, '').slice(0, 6)); setErreur('') }} aria-label="Confirmer le code de l'administrateur" />
           </label>
           {erreur && <p className="erreur-pin" role="alert">{erreur}</p>}
-          <button type="submit" className="bouton bouton-primaire gros">Créer le compte du propriétaire</button>
+          <button type="submit" className="bouton bouton-primaire gros">Créer le compte de l'administrateur</button>
         </form>
         <p className="texte-blanc petit">Pour un essai seulement : charger les données fictives (patients, médecins, comptes Aminata, Fatou…, code {CODE_ESSAI}).</p>
         <button className="bouton bouton-secondaire" onClick={chargerEssai}>Charger les données d'essai</button>

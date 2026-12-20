@@ -59,8 +59,8 @@ describe('5 rôles (need to know)', () => {
     expect(within(ligne).getByText('Soins à faire (1)')).toBeTruthy()
   })
 
-  it('le propriétaire n\'ouvre pas les consultations', () => {
-    ouvrirApp('/consultations', { role: 'proprietaire', nom: 'Propriétaire' })
+  it('l\'administrateur n\'ouvre pas les consultations', () => {
+    ouvrirApp('/consultations', { role: 'proprietaire', nom: 'Administrateur' })
     expect(screen.getByRole('heading', { name: 'Accès non autorisé' })).toBeTruthy()
   })
 

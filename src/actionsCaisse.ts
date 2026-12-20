@@ -11,7 +11,7 @@ import type { Utilisateur } from './utilisateur'
 
 export type ActionCaisse = 'encaisser' | 'annuler' | 'remise'
 
-/** Tâche 3.5 : le propriétaire peut tout ; l'accueil selon ses droits ; le médecin rien. */
+/** Tâche 3.5 : l'administrateur peut tout ; l'accueil selon ses droits ; le médecin rien. */
 export function peutCaisse(u: Utilisateur | null, droits: DroitsCaisse | null | undefined, action: ActionCaisse): boolean {
   if (!u) return false
   if (aRole(u, 'proprietaire')) return true

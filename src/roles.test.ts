@@ -24,7 +24,7 @@ describe('droits par rôle (need to know)', () => {
     for (const p of ['/patients', '/consultations', '/facturation', '/laboratoire']) expect(roleVoit('infirmier', p)).toBe(false)
   })
 
-  it('le propriétaire gère, sans contenu médical', () => {
+  it('l\'administrateur gère, sans contenu médical', () => {
     for (const p of ['/rapports', '/parametres', '/facturation']) expect(roleVoit('proprietaire', p)).toBe(true)
     for (const p of ['/consultations', '/examens', '/ordonnances', '/laboratoire']) expect(roleVoit('proprietaire', p)).toBe(false)
     expect(voitMedical({ role: 'proprietaire' })).toBe(false)

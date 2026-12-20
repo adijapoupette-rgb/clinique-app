@@ -10,7 +10,7 @@ export type Utilisateur = {
   role: Role
   /** Tous ses rôles, si le compte en a plusieurs */
   roles?: Role[]
-  nom: string // "Agent d'accueil", "Dr KONÉ Awa", "Propriétaire"
+  nom: string // "Agent d'accueil", "Dr KONÉ Awa", "Administrateur"
   medecinId?: string
   compteId?: string
 }

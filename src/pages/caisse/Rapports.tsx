@@ -9,7 +9,7 @@ import { ajouterJours, dateDepuisIso, NOMS_JOURS } from '../../rendezvous'
 import { heure } from '../../utils/dates'
 import { isoVersFr } from '../../utils/texte'
 
-/** Tâche 3.7 : recettes du jour pour le propriétaire. */
+/** Tâche 3.7 : recettes du jour pour l'administrateur. */
 export function Rapports() {
   const [params, setParams] = useSearchParams()
   const aujourdhui = dateISO(new Date())
