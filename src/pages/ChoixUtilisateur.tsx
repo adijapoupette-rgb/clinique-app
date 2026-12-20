@@ -60,8 +60,16 @@ export function ChoixUtilisateur() {
         </div>
       ) : comptes === null ? (
         <p>Chargement…</p>
-      ) : comptes.length === 0 ? (
+      ) : comptes.length === 0 && role === 'proprietaire' ? (
         <PremierDemarrage medecins={medecins} recharger={charger} retour={retour} />
+      ) : comptes.length === 0 ? (
+        <>
+          <h1>Aucun compte sur cet appareil</h1>
+          <div className="liste-medecins">
+            <p className="texte-blanc">Le propriétaire doit d'abord créer son compte (Retour → Propriétaire), puis celui de chaque personne dans Paramètres.</p>
+            <button className="bouton-retour" onClick={retour}><ArrowLeft size={20} /> Retour</button>
+          </div>
+        </>
       ) : compte ? (
         <SaisieCode compte={compte} role={role} retour={retour} />
       ) : (
