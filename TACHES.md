@@ -81,6 +81,19 @@ L'apparence suit les maquettes de `docs/maquettes/`.
 - [ ] **IA.4** Faire relire par un médecin de la clinique la liste des médicaments, les doses maximales (`src/medicaments.ts`) et les règles de tri (`src/triage.ts`).
 - [ ] **IA.5** Dictée vocale pour le médecin (en ligne, service payant à choisir).
 
+## Sécurité (revue rapide du 20/12/2026)
+
+- [x] Limiter les essais de code PIN (5 codes faux → attente de 1 minute, puis plus longue).
+- [x] Déconnexion après 15 minutes aussi quand le téléphone ou la tablette sort de veille.
+
+À faire **avant d'utiliser de vrais patients** (à décider avec Abdel) :
+
+- [ ] Démarrer la clinique sur un appareil vide (« Tout effacer ») : les comptes d'essai (code 1234) ne doivent jamais exister à côté des vrais comptes, ni partir vers le relais.
+- [ ] Sauvegarde protégée par un mot de passe (aujourd'hui, le fichier se lit en clair, avec tous les patients).
+- [ ] Relais Wi-Fi : Wi-Fi réservé au personnel (pas celui des patients), mot de passe long pour `medigest`, et connexion chiffrée (https) si possible.
+- [ ] Données de l'appareil chiffrées, ou au minimum : appareils avec code de verrouillage, comptes Windows personnels, pas de PC partagé avec d'autres usages.
+- [ ] Revue de sécurité complète.
+
 ## Plus tard (à détailler)
 
 - Rappel de RDV par SMS (service payant, à choisir).
