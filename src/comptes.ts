@@ -36,10 +36,35 @@ export function nouvelIdCompte(nom: string): string {
 /** Tous les rôles d'un compte (anciens comptes : seulement le rôle principal). */
 export const rolesDuCompte = (c: Pick<Compte, 'role' | 'roles'>): Role[] => (c.roles?.length ? c.roles : [c.role])
 
-export async function creerCompte(d: { nom: string; roles: Role[]; medecinId?: string; code: string }): Promise<Compte> {
+/**
+ * Nouveau compte créé par le propriétaire : le code qu'il donne est PROVISOIRE.
+ * À sa première connexion, la personne choisit son propre code, que le propriétaire ne connaît pas.
+ * (provisoire = false seulement pour le tout premier compte, créé par le propriétaire pour lui-même.)
+ */
+export async function creerCompte(d: { nom: string; roles: Role[]; medecinId?: string; code: string; provisoire?: boolean }): Promise<Compte> {
   if (!d.roles.length) throw new Error('Choisis au moins un rôle.')
   const _id = nouvelIdCompte(d.nom)
-  return { _id, type: 'compte', nom: d.nom.trim(), role: d.roles[0], roles: d.roles, medecinId: d.medecinId, pin: await empreinteCode(_id, d.code), actif: true }
+  return {
+    _id, type: 'compte', nom: d.nom.trim(), role: d.roles[0], roles: d.roles, medecinId: d.medecinId,
+    pin: await empreinteCode(_id, d.code), actif: true, codeProvisoire: d.provisoire ?? true,
+  }
+}
+
+/** Code oublié : le propriétaire donne un nouveau code provisoire. L'ancien code n'est jamais visible. */
+export async function reinitialiserCode(c: Compte, codeProvisoire: string): Promise<Compte> {
+  const e = verifierCode(codeProvisoire)
+  if (e) throw new Error(e)
+  return { ...c, pin: await empreinteCode(c._id, codeProvisoire), codeProvisoire: true, essai: false }
+}
+
+/** La personne choisit son propre code (première connexion, ou « Changer mon code »). */
+export async function choisirSonCode(c: Compte, ancien: string, nouveau: string, confirmation: string): Promise<Compte> {
+  if (!(await codeCorrect(c, ancien))) throw new Error('Le code actuel est faux.')
+  const e = verifierCode(nouveau)
+  if (e) throw new Error(e)
+  if (nouveau !== confirmation) throw new Error('Les deux codes ne sont pas pareils. Recommence.')
+  if (nouveau === ancien) throw new Error('Choisis un code différent de l\'ancien.')
+  return { ...c, pin: await empreinteCode(c._id, nouveau), codeProvisoire: false, essai: false }
 }
 
 /** Comptes des données d'essai (code 1234) : propriétaire, accueil, laboratoire, infirmière, chaque médecin.

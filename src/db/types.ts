@@ -279,4 +279,6 @@ export type Compte = {
   actif: boolean
   /** Comptes des données d'essai (code 1234, affiché à l'écran) */
   essai?: boolean
+  /** Code donné par le propriétaire : la personne doit choisir son propre code à la prochaine connexion */
+  codeProvisoire?: boolean
 }

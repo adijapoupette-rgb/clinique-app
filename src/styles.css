@@ -573,3 +573,12 @@ tr.ligne-prioritaire td { background: #fff6ea; }
 .tri small { flex-basis: 100%; font-weight: 500; font-size: 0.75rem; }
 .tri-urgent { background: #d32f2f; color: #fff; border-radius: 10px; }
 .tri-prioritaire { background: #f59e0b; color: #3b2300; border-radius: 10px; }
+
+/* Codes PIN personnels */
+.formulaire-code { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+.formulaire-code label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
+.bouton-mon-code { border: 1px solid #cfdcf0; background: #fff; color: #1456b8; border-radius: 10px; padding: 6px 8px; cursor: pointer; display: inline-flex; }
+.fond-fenetre { position: fixed; inset: 0; background: #0008; display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
+.fenetre { position: relative; background: #fff; border-radius: 16px; padding: 24px; width: min(420px, 100%); display: flex; flex-direction: column; gap: 12px; color: #13233a; }
+.fenetre h2 { display: flex; align-items: center; gap: 8px; margin: 0; color: #1456b8; }
+.fermer-fenetre { position: absolute; top: 12px; right: 12px; border: none; background: none; cursor: pointer; color: #5b6b80; }

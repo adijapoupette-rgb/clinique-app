@@ -1,7 +1,8 @@
 import { ArrowLeft, BriefcaseMedical, HeartPulse, LockKeyhole, Microscope, Stethoscope, Syringe, UserRound, type LucideIcon } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
-import { codeCorrect, CODE_ESSAI, rolesDuCompte, utilisateurDuCompte } from '../comptes'
-import { lister, preparerBase } from '../db/base'
+import { FormulaireNouveauCode } from '../components/ChangerCode'
+import { codeCorrect, CODE_ESSAI, comptesEssai, creerCompte, rolesDuCompte, utilisateurDuCompte, verifierCode } from '../comptes'
+import { enregistrer, lister, preparerBase } from '../db/base'
 import type { Compte, Medecin } from '../db/types'
 import { ROLES, type Role } from '../roles'
 import { useUtilisateur } from '../utilisateur'
@@ -15,15 +16,18 @@ export function ChoixUtilisateur() {
   const [comptes, setComptes] = useState<Compte[] | null>(null)
   const [medecins, setMedecins] = useState<Medecin[]>([])
   const [compte, setCompte] = useState<Compte | null>(null)
+  const [erreurBase, setErreurBase] = useState(false)
 
-  useEffect(() => {
+  function charger() {
+    setErreurBase(false)
     preparerBase()
       .then(async (db) => {
         setMedecins(await lister<Medecin>(db, 'medecin'))
         setComptes((await lister<Compte>(db, 'compte')).filter((c) => c.actif))
       })
-      .catch(() => setComptes([]))
-  }, [])
+      .catch(() => setErreurBase(true))
+  }
+  useEffect(charger, [])
 
   const retour = () => (compte ? setCompte(null) : setRole(null))
 
@@ -49,10 +53,15 @@ export function ChoixUtilisateur() {
             })}
           </div>
         </>
+      ) : erreurBase ? (
+        <div className="liste-medecins">
+          <p className="texte-blanc">Impossible de lire les données de cet appareil. Ferme l'app et rouvre-la.</p>
+          <button className="bouton bouton-primaire" onClick={charger}>Réessayer</button>
+        </div>
       ) : comptes === null ? (
         <p>Chargement…</p>
       ) : comptes.length === 0 ? (
-        <SansComptes role={role} medecins={medecins} retour={retour} />
+        <PremierDemarrage medecins={medecins} recharger={charger} retour={retour} />
       ) : compte ? (
         <SaisieCode compte={compte} role={role} retour={retour} />
       ) : (
@@ -80,14 +89,28 @@ function SaisieCode({ compte, role, retour }: { compte: Compte; role: Role; reto
   const { connecter } = useUtilisateur()
   const [code, setCode] = useState('')
   const [erreur, setErreur] = useState('')
+  const [provisoire, setProvisoire] = useState<string | null>(null)
 
   async function valider(e: FormEvent) {
     e.preventDefault()
-    if (await codeCorrect(compte, code)) connecter(utilisateurDuCompte(compte, role))
-    else {
+    if (!(await codeCorrect(compte, code))) {
       setErreur('Code incorrect. Réessaie.')
       setCode('')
-    }
+    } else if (compte.codeProvisoire) setProvisoire(code) // première connexion : choisir son propre code
+    else connecter(utilisateurDuCompte(compte, role))
+  }
+
+  if (provisoire !== null) {
+    return (
+      <>
+        <h1>Bienvenue {compte.nom}</h1>
+        <div className="liste-medecins">
+          <p className="texte-blanc">Ton code est provisoire. Choisis maintenant ton code personnel. Personne d'autre ne le connaîtra, même pas le propriétaire.</p>
+          <FormulaireNouveauCode compteId={compte._id} ancien={provisoire} clair fini={(c) => connecter(utilisateurDuCompte(c, role))} />
+          <button type="button" className="bouton-retour" onClick={retour}><ArrowLeft size={20} /> Retour</button>
+        </div>
+      </>
+    )
   }
 
   return (
@@ -106,22 +129,52 @@ function SaisieCode({ compte, role, retour }: { compte: Compte; role: Role; reto
   )
 }
 
-/** Appareil sans aucun compte (anciennes données) : on garde le choix simple d'avant. */
-function SansComptes({ role, medecins, retour }: { role: Role; medecins: Medecin[]; retour: () => void }) {
+/**
+ * Appareil sans aucun compte (premier démarrage, ou anciennes données d'avant les codes PIN).
+ * On crée le compte du propriétaire (il choisit son code), ou on ajoute les comptes d'essai.
+ */
+function PremierDemarrage({ medecins, recharger, retour }: { medecins: Medecin[]; recharger: () => void; retour: () => void }) {
   const { connecter } = useUtilisateur()
-  const choix = role === 'medecin'
-    ? medecins.map((m) => ({ nom: `${m.titre} ${m.nom} ${m.prenoms}`, medecinId: m._id }))
-    : [{ nom: ROLES.find((r) => r.role === role)?.libelle ?? 'Agent', medecinId: undefined }]
+  const [nom, setNom] = useState('')
+  const [code, setCode] = useState('')
+  const [confirmation, setConfirmation] = useState('')
+  const [erreur, setErreur] = useState('')
+
+  async function creerProprietaire(e: FormEvent) {
+    e.preventDefault()
+    const err = !nom.trim() ? 'Écris ton nom.' : verifierCode(code) ?? (code !== confirmation ? 'Les deux codes ne sont pas pareils.' : null)
+    if (err) return setErreur(err)
+    const c = await creerCompte({ nom, roles: ['proprietaire'], code, provisoire: false })
+    await enregistrer(await preparerBase(), c)
+    connecter(utilisateurDuCompte(c, 'proprietaire'))
+  }
+
+  async function ajouterEssai() {
+    const db = await preparerBase()
+    await db.bulkDocs(comptesEssai(medecins))
+    recharger()
+  }
+
   return (
     <>
-      <h1>Qui es-tu ?</h1>
+      <h1>Aucun compte sur cet appareil</h1>
       <div className="liste-medecins">
-        <p className="texte-blanc petit">Aucun compte avec code PIN sur cet appareil. Le propriétaire peut en créer dans Paramètres.</p>
-        {choix.map((c) => (
-          <button key={c.nom} className="bouton-medecin" onClick={() => connecter({ role, nom: c.nom, medecinId: c.medecinId })}>
-            {c.nom}
-          </button>
-        ))}
+        <p className="texte-blanc">Pour commencer, le propriétaire crée son compte. Ensuite, il crée ceux du personnel dans Paramètres.</p>
+        <form className="formulaire-code" onSubmit={creerProprietaire}>
+          <label className="texte-blanc">Nom du propriétaire
+            <input className="champ-prenom" value={nom} onChange={(e) => { setNom(e.target.value); setErreur('') }} aria-label="Nom du propriétaire" />
+          </label>
+          <label className="texte-blanc">Son code (4 à 6 chiffres)
+            <input className="champ-pin" type="password" inputMode="numeric" value={code} onChange={(e) => { setCode(e.target.value.replace(/\D/g, '').slice(0, 6)); setErreur('') }} aria-label="Code du propriétaire" />
+          </label>
+          <label className="texte-blanc">Le même code une deuxième fois
+            <input className="champ-pin" type="password" inputMode="numeric" value={confirmation} onChange={(e) => { setConfirmation(e.target.value.replace(/\D/g, '').slice(0, 6)); setErreur('') }} aria-label="Confirmer le code du propriétaire" />
+          </label>
+          {erreur && <p className="erreur-pin" role="alert">{erreur}</p>}
+          <button type="submit" className="bouton bouton-primaire gros">Créer le compte du propriétaire</button>
+        </form>
+        <p className="texte-blanc petit">Pour un essai : ajouter les comptes de test (Aminata, Fatou, les médecins…, code {CODE_ESSAI}).</p>
+        <button className="bouton bouton-secondaire" onClick={ajouterEssai}>Ajouter les comptes d'essai</button>
         <button className="bouton-retour" onClick={retour}><ArrowLeft size={20} /> Retour</button>
       </div>
     </>
