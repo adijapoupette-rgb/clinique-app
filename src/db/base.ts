@@ -32,9 +32,21 @@ export function changerBase(db: Base) {
 export function preparerBase(): Promise<Base> {
   if (!preparation) {
     const db = ouvrirBase()
-    preparation = chargerDonneesTestSiVide(db).then(() => db)
+    preparation = (installationVide() ? Promise.resolve(false) : chargerDonneesTestSiVide(db)).then(() => db)
   }
   return preparation
+}
+
+/** « Tout effacer » a été demandé : l'appareil reste vide, comme une nouvelle installation
+ *  (on ne remet pas les données d'essai automatiquement). */
+const CLE_VIDE = 'medigest-installation-vide'
+export const installationVide = () => typeof localStorage !== 'undefined' && localStorage.getItem(CLE_VIDE) === '1'
+
+/** Efface tout sur cet appareil : plus aucun compte, patient, médecin ni prix. */
+export async function effacerTout(db: Base): Promise<void> {
+  const tout = await db.allDocs()
+  await db.bulkDocs(tout.rows.map((r) => ({ _id: r.id, _rev: r.value.rev, _deleted: true }) as never))
+  localStorage.setItem(CLE_VIDE, '1')
 }
 
 function ecouter() {
@@ -82,6 +94,7 @@ export async function chargerDonneesTestSiVide(db: Base, aujourdhui = new Date()
 
 /** Efface tout et remet les données d'essai de départ. */
 export async function reinitialiserDonneesTest(db: Base, aujourdhui = new Date()): Promise<void> {
+  if (typeof localStorage !== 'undefined') localStorage.removeItem(CLE_VIDE)
   const tout = await db.allDocs()
   await db.bulkDocs(tout.rows.map((r) => ({ _id: r.id, _rev: r.value.rev, _deleted: true }) as never))
   await db.bulkDocs(genererDonneesTest(aujourdhui))

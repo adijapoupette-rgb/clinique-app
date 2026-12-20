@@ -4,7 +4,8 @@ import { HorairesMedecins } from '../components/HorairesMedecins'
 import { ComptesCarte, SauvegardeCarte, SynchroCarte } from '../components/ParametresAppareils'
 import { DroitsCaisseCarte, Prestations } from '../components/ParametresCaisse'
 import { Carte } from '../components/ui'
-import { compter, enregistrer, preparerBase, reinitialiserDonneesTest, type Comptes } from '../db/base'
+import { compter, effacerTout, enregistrer, preparerBase, reinitialiserDonneesTest, type Comptes } from '../db/base'
+import { useUtilisateur } from '../utilisateur'
 import { useDocument } from '../db/hooks'
 import type { ListeAssureurs } from '../db/types'
 
@@ -13,7 +14,16 @@ export function Parametres() {
   const [enCours, setEnCours] = useState(false)
   const [message, setMessage] = useState('')
 
+  const { deconnecter } = useUtilisateur()
   const rafraichir = () => preparerBase().then(compter).then(setComptes)
+
+  async function toutEffacer() {
+    if (!window.confirm('Tout effacer sur cet appareil (comptes, patients, médecins, prix) pour repartir de zéro, comme une nouvelle installation ?')) return
+    setEnCours(true)
+    await effacerTout(await preparerBase())
+    setEnCours(false)
+    deconnecter()
+  }
   useEffect(() => {
     rafraichir()
   }, [])
@@ -58,6 +68,10 @@ export function Parametres() {
             {enCours ? 'Réinitialisation…' : 'Réinitialiser les données de test'}
           </button>
           {message && <p className="message-ok">{message}</p>}
+          <p>Pour tester un tout premier démarrage : ce bouton efface tout, y compris les comptes. L'app revient à l'écran « Je suis ». Il faut alors choisir Propriétaire pour créer le premier compte.</p>
+          <button className="bouton-danger" onClick={toutEffacer} disabled={enCours}>
+            Tout effacer (comme une nouvelle installation)
+          </button>
         </details>
       </Carte>
     </div>
