@@ -25,13 +25,22 @@ async function sansComptes() {
 }
 
 describe('appareil sans compte', () => {
-  it('propose d\'ajouter les comptes d\'essai', async () => {
+  it('un autre rôle ne peut pas créer de compte : il est renvoyé vers le propriétaire', async () => {
     await sansComptes()
     ouvrirApp()
     fireEvent.click(screen.getByRole('button', { name: /Accueil/ }))
+    expect(await screen.findByText(/Le propriétaire doit d'abord créer son compte/)).toBeTruthy()
+    expect(screen.queryByLabelText('Nom du propriétaire')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Ajouter les comptes d\'essai' })).toBeNull()
+  })
+
+  it('le propriétaire peut ajouter les comptes d\'essai', async () => {
+    await sansComptes()
+    ouvrirApp()
+    fireEvent.click(screen.getByRole('button', { name: /Propriétaire/ }))
     expect(await screen.findByText('Aucun compte sur cet appareil')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Ajouter les comptes d\'essai' }))
-    expect(await screen.findByRole('button', { name: /Aminata/ })).toBeTruthy()
+    expect(await screen.findByRole('button', { name: /Propriétaire/ })).toBeTruthy()
   })
 
   it('le propriétaire crée son compte et entre directement', async () => {
