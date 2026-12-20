@@ -48,6 +48,9 @@ export function FournisseurUtilisateur({ children }: { children: ReactNode }) {
 
   const connecter = (u: Utilisateur) => {
     sessionStorage.setItem(CLE, JSON.stringify(u))
+    // Après la connexion, on arrive toujours sur la page d'accueil de son rôle
+    // (et pas sur la page laissée par l'utilisateur précédent).
+    if (typeof window !== 'undefined' && window.location.hash !== '#/') window.location.hash = '#/'
     setUtilisateur(u)
   }
   const deconnecter = () => {

@@ -2,13 +2,12 @@ import { Loader2, ScanLine } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { analyserCarte, nombreChamps, type LectureCarte } from '../lectureCarte'
 import { lireTexte, preparerLecture } from '../ocr'
-import { reduirePhoto } from '../utils/photo'
 
 /**
  * Bouton « Lire la carte » : on prend la carte en photo, l'app lit le texte imprimé
  * (sans internet) et pré-remplit le formulaire. L'accueil vérifie avant d'enregistrer.
  */
-export function LecteurCarte({ assureurs, quoi, lu }: { assureurs: string[]; quoi: 'assurance' | 'piece'; lu: (lecture: LectureCarte, photo: string) => number }) {
+export function LecteurCarte({ assureurs, quoi, lu }: { assureurs: string[]; quoi: 'assurance' | 'piece'; lu: (lecture: LectureCarte) => number }) {
   const entree = useRef<HTMLInputElement>(null)
   const [etat, setEtat] = useState<{ type: 'pret' } | { type: 'lecture'; pct: number } | { type: 'fini'; message: string; ok: boolean }>({ type: 'pret' })
 
@@ -18,9 +17,9 @@ export function LecteurCarte({ assureurs, quoi, lu }: { assureurs: string[]; quo
     if (!fichier) return
     setEtat({ type: 'lecture', pct: 0 })
     try {
-      const [lignes, photo] = await Promise.all([lireTexte(fichier, (pct) => setEtat({ type: 'lecture', pct })), reduirePhoto(fichier)])
+      const lignes = await lireTexte(fichier, (pct) => setEtat({ type: 'lecture', pct }))
       const lecture = analyserCarte(lignes, assureurs)
-      const remplis = nombreChamps(lecture) > 0 ? lu(lecture, photo) : 0
+      const remplis = nombreChamps(lecture) > 0 ? lu(lecture) : 0
       if (remplis > 0) setEtat({ type: 'fini', ok: true, message: `${remplis} champ${remplis > 1 ? 's' : ''} rempli${remplis > 1 ? 's' : ''}. Vérifie ceux en jaune, et bien ceux en orange.` })
       else if (nombreChamps(lecture) > 0) setEtat({ type: 'fini', ok: true, message: 'Les champs étaient déjà remplis : rien n\'a été changé. Compare avec la carte.' })
       else setEtat({ type: 'fini', ok: false, message: 'Je n\'ai pas réussi à lire la carte. Reprends la photo bien à plat, de près, sans reflet, ou remplis à la main.' })
