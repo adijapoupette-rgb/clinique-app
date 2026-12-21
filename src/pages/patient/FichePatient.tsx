@@ -1,10 +1,11 @@
-import { CalendarDays, CalendarPlus, CreditCard, IdCard, Pencil, Phone, User, UserX } from 'lucide-react'
-import { Link, useParams } from 'react-router-dom'
+import { CalendarDays, CalendarPlus, CreditCard, IdCard, Merge, Pencil, Phone, User, UserX } from 'lucide-react'
+import { Link, Navigate, useParams } from 'react-router-dom'
 import { DossierOnglets } from '../../components/DossierOnglets'
 import { BadgeStatut, Carte, Chargement } from '../../components/ui'
 import { dateISO } from '../../db/donneesTest'
 import { nomMedecin, useAnnuaire, useDocument, useListe } from '../../db/hooks'
 import type { Passage, Patient, RendezVous } from '../../db/types'
+import { dossierActuel } from '../../fusionDossiers'
 import { rdvAVenirPatient } from '../../rendezvous'
 import { dejaEnFile } from '../../passages'
 import { peutFaire, voitMedical } from '../../roles'
@@ -19,8 +20,12 @@ export function FichePatient() {
   const rdvs = useListe<RendezVous>('rdv')
   const annuaire = useAnnuaire()
   const { utilisateur } = useUtilisateur()
+  const patients = useListe<Patient>('patient')
 
   if (patient === undefined || passages === null) return <Chargement />
+  // Dossier réuni dans un autre : on ouvre celui qui a été gardé
+  const reuniDans = !patient && numero ? dossierActuel(patients ?? [], numero) : undefined
+  if (reuniDans) return <Navigate to={`/patients/${reuniDans.numeroDossier}`} replace />
   if (!patient) return <Carte titre="Patient introuvable"><Link to="/patients">Retour à la recherche</Link></Carte>
 
   const sesPassages = passages.filter((p) => p.patientId === patient._id).sort((a, b) => b._id.localeCompare(a._id))
@@ -48,6 +53,11 @@ export function FichePatient() {
         {peutFaire(utilisateur, 'modifierPatient') && (
           <Link className="bouton bouton-secondaire" to={`/patients/${patient.numeroDossier}/modifier`}>
             <Pencil size={18} /> Modifier
+          </Link>
+        )}
+        {peutFaire(utilisateur, 'modifierPatient') && (
+          <Link className="bouton bouton-secondaire" to={`/patients/${patient.numeroDossier}/fusionner`}>
+            <Merge size={18} /> Réunir avec un autre dossier
           </Link>
         )}
       </div>

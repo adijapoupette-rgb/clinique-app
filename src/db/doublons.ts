@@ -18,8 +18,8 @@ export async function signalerDoublons(db: Base, recus: Patient[]): Promise<numb
         pour: 'accueil',
         de: 'MEDIGEST',
         genre: 'conflit',
-        message: `Ce patient a peut-être été enregistré deux fois, sur deux postes : ${nomComplet(a)} (${a.numeroDossier}) et ${nomComplet(b)} (${b.numeroDossier}). Vérifie les deux dossiers.`,
-        lien: `/patients/${a.numeroDossier}`,
+        message: `Ce patient a peut-être été enregistré deux fois, sur deux postes : ${nomComplet(a)} (${a.numeroDossier}) et ${nomComplet(b)} (${b.numeroDossier}). Vérifie avec le patient et, si c'est la même personne, réunis les deux dossiers.`,
+        lien: `/patients/${a.numeroDossier}/fusionner?avec=${b.numeroDossier}`,
       })
       try {
         // Même identifiant sur tous les postes : le doublon n'est signalé qu'une fois.

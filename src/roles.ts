@@ -54,6 +54,7 @@ export function peutFaire(u: Pick<Utilisateur, 'role' | 'roles'> | null | undefi
 const PAGES_ACTION: [RegExp, Action][] = [
   [/^\/patients\/nouveau$/, 'creerPatient'],
   [/^\/patients\/[^/]+\/modifier$/, 'modifierPatient'],
+  [/^\/patients\/[^/]+\/fusionner$/, 'modifierPatient'],
   [/^\/patients\/[^/]+\/passage$/, 'enregistrerPassage'],
   [/^\/rendez-vous\/nouveau$/, 'programmerRdv'],
   [/^\/file-attente\/[^/]+\/constantes$/, 'saisirConstantes'],

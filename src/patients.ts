@@ -18,12 +18,13 @@ export function rechercherPatients(patients: Patient[], requete: string): Patien
   const queDesChiffres = /^[\d\s+]+$/.test(q)
   if (queDesChiffres && qChiffres.length >= 2) {
     const tel = nettoyerTelephone(q)
-    return patients.filter((p) => p.telephone.includes(tel) || p.numeroDossier.endsWith(qChiffres.padStart(6, '0')))
+    const fin = qChiffres.padStart(6, '0')
+    return patients.filter((p) => p.telephone.includes(tel) || p.numeroDossier.endsWith(fin) || !!p.anciensNumeros?.some((a) => a.endsWith(fin)))
   }
 
   if (/^med-?\d+$/.test(q)) {
     const n = chiffres(q)
-    return patients.filter((p) => p.numeroDossier.endsWith(n.padStart(6, '0')))
+    return patients.filter((p) => p.numeroDossier.endsWith(n.padStart(6, '0')) || !!p.anciensNumeros?.some((a) => a.endsWith(n.padStart(6, '0'))))
   }
 
   const mots = q.split(' ')

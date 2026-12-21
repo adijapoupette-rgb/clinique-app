@@ -74,6 +74,8 @@ export type Patient = {
   appareil?: string
   /** Dossiers que l'accueil a déclarés « pas la même personne » à l'enregistrement */
   differentDe?: string[]
+  /** Numéros des dossiers réunis dans celui-ci (on les retrouve encore par la recherche) */
+  anciensNumeros?: string[]
 }
 
 export type StatutRendezVous = 'a-venir' | 'confirme' | 'annule'

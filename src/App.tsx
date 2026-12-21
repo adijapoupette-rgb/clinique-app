@@ -19,6 +19,7 @@ import { PageVide } from './pages/PageVide'
 import { Parametres } from './pages/Parametres'
 import { FichePatient } from './pages/patient/FichePatient'
 import { NouveauPassage } from './pages/patient/NouveauPassage'
+import { ReunirDossiers } from './pages/patient/ReunirDossiers'
 import { RecherchePatients } from './pages/RecherchePatients'
 import { Cloture } from './pages/caisse/Cloture'
 import { Encaisser } from './pages/caisse/Encaisser'
@@ -57,6 +58,7 @@ const PAGES: Record<string, ReactNode> = {
   '/patients/:numero': <FichePatient />,
   '/patients/:numero/modifier': <FormulairePatientPage />,
   '/patients/:numero/passage': <NouveauPassage />,
+  '/patients/:numero/fusionner': <ReunirDossiers />,
   '/rendez-vous': <PageRendezVous />,
   '/rendez-vous/nouveau': <NouveauRendezVous />,
   '/notifications': <NotificationsPage />,
