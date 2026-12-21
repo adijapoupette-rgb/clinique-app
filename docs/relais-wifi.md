@@ -4,52 +4,61 @@ Sans relais, chaque appareil (PC de l'accueil, tablette du médecin…) garde **
 Avec le relais, ils voient tous les mêmes patients, la même file d'attente et la même caisse.
 
 Le relais n'est **pas un serveur à acheter** : c'est un PC déjà présent à la clinique (celui de l'accueil, par exemple),
-sur lequel on installe un logiciel **gratuit**, CouchDB. Il doit rester allumé pendant les heures d'ouverture.
+sur lequel on installe le programme gratuit « MEDIGEST Relais » (il contient CouchDB). Il doit rester allumé pendant les heures d'ouverture.
 Si le relais est éteint ou si le Wi-Fi tombe, chacun continue à travailler normalement ; tout se remet d'accord
 dès que le relais revient.
 
 ## Ce qu'il faut
 
-- Un PC Windows 10 ou 11, branché au Wi-Fi (ou au routeur) de la clinique.
-- Les appareils (téléphones, tablettes, PC) sur **le même Wi-Fi**.
-- **Google Chrome** sur chaque appareil (la première fois, Chrome demande l'autorisation d'accéder au réseau local : répondre « Autoriser »).
+- Un PC Windows 10 ou 11, branché au Wi-Fi (ou à la box) de la clinique. Celui de l'accueil peut faire l'affaire.
+- Internet sur ce PC **pendant l'installation seulement** (téléchargement de CouchDB, environ 100 Mo).
+- Les appareils (téléphones, tablettes, PC) sur **le même Wi-Fi**, avec **Google Chrome**.
 
-## 1. Installer CouchDB sur le PC relais (environ 10 minutes)
+## 1. Installer le relais (une seule fois, environ 10 minutes)
 
-1. Télécharger l'installateur Windows de CouchDB : https://neighbourhood.ie/couchdb-support/download-binaries
-   (lien donné par la documentation officielle : https://docs.couchdb.org/en/stable/install/windows.html).
-2. Lancer l'installateur et garder les choix proposés. Quand il le demande :
-   - choisir **« Single Node »** ;
-   - nom d'administrateur : `admin` ;
-   - mot de passe : en choisir un solide et **le noter** (on en a besoin à l'étape 2).
-3. À la fin, CouchDB démarre tout seul, et redémarre aussi à chaque allumage du PC.
+1. Sur le PC relais, ouvrir MEDIGEST → **Paramètres** → « Synchronisation entre appareils » →
+   **Programme « MEDIGEST Relais » (Windows)**. (Lien direct :
+   https://adijapoupette-rgb.github.io/clinique-app/relais/MEDIGEST-Relais-Installation.exe)
+2. Double-cliquer sur le fichier téléchargé.
+   - Chrome peut demander de « Conserver » le fichier, puis Windows peut afficher « Windows a protégé votre ordinateur » :
+     cliquer **« Informations complémentaires »** puis **« Exécuter quand même »**. C'est normal : le programme n'est pas
+     encore « signé » (un certificat payant, à prévoir avant la vente).
+   - Windows demande « Voulez-vous autoriser cette application à apporter des modifications ? » : répondre **Oui**.
+3. Cliquer **Suivant**, attendre (le programme télécharge, installe et règle CouchDB tout seul), puis **Terminer**.
+4. Le navigateur s'ouvre sur l'écran du relais : un **QR code**, l'**adresse** du relais (ex. `192.168.1.10`)
+   et un **code** de 8 caractères (ex. `K7MP-Q4XZ`). Pour le revoir plus tard : icône **« MEDIGEST Relais »** sur le Bureau.
 
-## 2. Préparer le relais (2 minutes)
+Le relais redémarre tout seul à chaque allumage du PC. Il faut juste que le PC reste allumé pendant les heures d'ouverture.
 
-1. Copier le fichier [`relais/preparer-relais.bat`](relais/preparer-relais.bat) sur le PC relais.
-2. Clic droit dessus → **« Exécuter en tant qu'administrateur »**.
-3. Taper le mot de passe administrateur noté à l'étape 1, puis un mot de passe pour l'utilisateur `medigest`
-   (c'est celui que l'on tapera sur les appareils).
-4. À la fin, le script affiche **l'adresse du relais**, par exemple `http://192.168.1.10:5984/medigest`. La noter.
+## 2. Relier chaque appareil (30 secondes par appareil)
 
-Conseil : dans le routeur, donner au PC relais une **adresse fixe** (« réservation DHCP »), sinon l'adresse peut changer
-après une coupure de courant.
-
-## 3. Relier les appareils
-
-Sur le **premier appareil** (celui qui a les bonnes données, par exemple le PC de l'accueil) :
-
-1. Se connecter en **Administrateur** → **Paramètres** → carte « Synchronisation entre appareils ».
-2. Adresse : celle notée à l'étape 2. Utilisateur : `medigest`. Mot de passe : celui choisi à l'étape 2.
-3. Cliquer **« Premier appareil : envoyer mes données »**.
-
-Sur **chaque autre appareil** :
-
-1. Même chose, mais cliquer **« Autre appareil : rejoindre »** puis **« Confirmer : rejoindre »**.
-   Les données de cet appareil sont remplacées par celles du relais.
+1. Connecter l'appareil au Wi-Fi de la clinique, ouvrir MEDIGEST dans Chrome.
+2. Sur l'écran « Je suis : », toucher **« Relier cet appareil au relais de la clinique »**
+   (ou, pour l'administrateur : Paramètres → « Relier cet appareil au relais »).
+3. Toucher **« Scanner le QR code du relais »** et viser l'écran du PC relais.
+   Sans caméra : taper l'adresse et le code affichés sous le QR code.
+   (On peut aussi viser le QR code avec l'appareil photo du téléphone : le lien ouvre MEDIGEST.)
+4. La première fois, Chrome demande l'accès au réseau local : répondre **« Autoriser »**.
+5. L'app choisit toute seule :
+   - **premier appareil** (relais encore vide) : « Envoyer les données de cet appareil » ;
+   - **appareils suivants** : « Recevoir les données de la clinique » (les données d'essai de l'appareil sont effacées).
 
 En haut de l'écran, un petit voyant indique l'état : **À jour** (vert), **Synchronisation…** (orange),
 **Relais injoignable** (rouge).
+
+## Si l'adresse du relais change
+
+Après une coupure de courant, la box peut donner une autre adresse au PC relais (ex. `192.168.1.10` devient `192.168.1.14`).
+Les appareils le **cherchent tout seuls** sur le Wi-Fi au bout d'une minute et reprennent la synchronisation.
+Si ça ne marche pas : rescanner le QR code (icône « MEDIGEST Relais » sur le Bureau du PC relais). Les données de l'appareil sont gardées.
+
+Conseil pour éviter ça : dans la box, donner au PC relais une **adresse fixe** (« réservation DHCP »).
+
+## Méthode manuelle (si le programme d'installation ne marche pas)
+
+1. Installer CouchDB depuis https://couchdb.apache.org (Windows), choisir « Single Node », administrateur `admin`, noter le mot de passe.
+2. Copier [`relais/preparer-relais.bat`](relais/preparer-relais.bat) sur le PC, clic droit → « Exécuter en tant qu'administrateur ».
+3. Sur chaque appareil : Paramètres → « Réglage manuel (avancé) », adresse `http://<adresse du PC>:5984/medigest`, utilisateur `medigest`.
 
 ## Et si deux appareils travaillent sans relais en même temps ?
 

@@ -20,6 +20,8 @@ import { Parametres } from './pages/Parametres'
 import { FichePatient } from './pages/patient/FichePatient'
 import { NouveauPassage } from './pages/patient/NouveauPassage'
 import { RecherchePatients } from './pages/RecherchePatients'
+import { RelaisEcran } from './pages/RelaisEcran'
+import { RelierAppareil } from './pages/RelierAppareil'
 import { Cloture } from './pages/caisse/Cloture'
 import { Encaisser } from './pages/caisse/Encaisser'
 import { Facturation } from './pages/caisse/Facturation'
@@ -81,7 +83,11 @@ const PAGES: Record<string, ReactNode> = {
 export function Cadre() {
   const { utilisateur } = useUtilisateur()
   const [menuOuvert, setMenuOuvert] = useState(false)
+  const { pathname } = useLocation()
 
+  // Relais Wi-Fi : ces deux écrans s'ouvrent sans se connecter (appareil neuf, écran du PC relais).
+  if (pathname === '/relier') return <RelierAppareil />
+  if (pathname === '/relais-ecran') return <RelaisEcran />
   if (!utilisateur) return <ChoixUtilisateur />
 
   return (
