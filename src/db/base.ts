@@ -3,7 +3,8 @@
 import PouchDB from 'pouchdb-browser'
 import { lireNumeroDossier, numeroDossier } from './numeroDossier'
 import { genererDonneesTest } from './donneesTest'
-import type { Compteur, Document } from './types'
+import { finDesCarnets, prendreEnReserve } from './carnets'
+import type { Compteur, Document, Serie } from './types'
 
 export type Base = PouchDB.Database<Document>
 
@@ -142,21 +143,35 @@ async function plusGrandDossier(db: Base): Promise<number> {
   return res.rows.reduce((max, r) => Math.max(max, lireNumeroDossier(r.id.slice('patient:'.length)) ?? 0), 0)
 }
 
-/** Donne le prochain numéro de dossier libre (MED-000021, …) et le réserve.
- *  Avec plusieurs appareils, on vérifie aussi les dossiers déjà reçus pour ne jamais réutiliser un numéro. */
-export async function prochainNumeroDossier(db: Base): Promise<string> {
+/** Le plus grand numéro déjà utilisé d'une série (sert aussi à placer les nouveaux carnets). */
+export async function dernierNumeroUtilise(db: Base, serie: Serie): Promise<number> {
+  const compteur = await obtenir<Compteur>(db, `compteur:${serie}`)
+  return Math.max(compteur?.dernier ?? 0, serie === 'dossier' ? await plusGrandDossier(db) : 0)
+}
+
+/** Numéro suivant d'une série : d'abord dans les carnets réservés par cet appareil (aucun autre poste
+ *  ne peut avoir le même) ; sinon (pas de relais) on compte après tout ce qu'on connaît. */
+async function prochainNumero(db: Base, serie: Serie, libre: (n: number) => Promise<boolean>): Promise<number> {
+  const reserve = await prendreEnReserve(db, serie, libre)
+  if (reserve !== null) return reserve
   for (let essai = 0; essai < 20; essai++) {
-    const max = await plusGrandDossier(db)
-    const n = await incrementer(db, 'compteur:dossier', max)
-    const numero = numeroDossier(n)
-    if (!(await obtenir(db, `patient:${numero}`))) return numero
+    const auMoins = Math.max(await dernierNumeroUtilise(db, serie), await finDesCarnets(db, serie))
+    const n = await incrementer(db, `compteur:${serie}`, auMoins)
+    if (await libre(n)) return n
   }
-  throw new Error('Impossible de trouver un numéro de dossier libre')
+  throw new Error('Impossible de trouver un numéro libre')
+}
+
+/** Donne le prochain numéro de dossier libre (MED-000021, …) et le réserve.
+ *  Avec plusieurs appareils, chaque poste pioche dans ses propres carnets : jamais deux fois le même numéro. */
+export async function prochainNumeroDossier(db: Base): Promise<string> {
+  const n = await prochainNumero(db, 'dossier', async (n) => !(await obtenir(db, `patient:${numeroDossier(n)}`)))
+  return numeroDossier(n)
 }
 
 /** Prochain numéro de reçu (REC-000001, …). */
 export async function prochainNumeroRecu(db: Base): Promise<string> {
-  return `REC-${String(await incrementer(db, 'compteur:recu')).padStart(6, '0')}`
+  return `REC-${String(await prochainNumero(db, 'recu', async () => true)).padStart(6, '0')}`
 }
 
 export type Comptes = { patients: number; medecins: number; services: number; rendezVous: number }

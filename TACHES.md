@@ -60,6 +60,7 @@ L'apparence suit les maquettes de `docs/maquettes/`.
 - [x] **4.5** Installation vide (décision d'Abdel du 20/12/2026) : « Tout effacer » dans Paramètres → aucun compte, aucun médecin, aucun service. Seul l'écran Administrateur crée le premier compte ; l'administrateur ajoute ensuite les services, les médecins (avec leur compte) et les autres comptes. « Propriétaire » est renommé « Administrateur ».
 - [x] **4.6** Droits « qui fait quoi » (décision d'Abdel du 20/12/2026) : seul l'accueil crée/modifie/admet un patient et prend les RDV ; le médecin consulte, fixe le prochain RDV en consultation et peut annuler ses RDV ; l'administrateur ne voit plus patients ni file (gestion seulement). Services à cocher dans une liste toute prête ; nom, prénoms et téléphone obligatoires pour un compte ; code provisoire obligatoire pour un médecin ; carte « Tarifs » expliquée.
 - [x] **4.7** Après la connexion, chacun arrive sur sa page d'accueil ; plus de photos du patient ni de la carte dans l'enregistrement (la photo sert seulement à « Lire la carte », sans être gardée) ; liste des assurances courantes en Côte d'Ivoire + « Autre assurance » gardée pour la suite.
+- [x] **4.8** Plusieurs postes d'accueil en même temps (demande d'Abdel du 21/12/2026) : numéros de dossier et de reçu uniques entre appareils (carnets de 20 numéros réservés sur le relais), même dossier modifié sur deux postes sans rien perdre, notification « enregistré deux fois ? » après la synchro.
 
 ## Rôles « need to know » (décision d'Abdel du 19/12/2026)
 

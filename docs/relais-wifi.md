@@ -51,11 +51,23 @@ Sur **chaque autre appareil** :
 En haut de l'écran, un petit voyant indique l'état : **À jour** (vert), **Synchronisation…** (orange),
 **Relais injoignable** (rouge).
 
-## Et si deux appareils travaillent sans relais en même temps ?
+## Et si plusieurs postes d'accueil travaillent en même temps ?
 
-Tout est gardé. Si deux nouveaux patients ont reçu le même numéro de dossier, le second reçoit automatiquement
-un nouveau numéro et l'accueil reçoit une notification. Si le même créneau de rendez-vous a été pris deux fois,
-l'accueil reçoit une notification pour reprogrammer.
+Aucun problème, même à 5 postes :
+
+- **Numéros de dossier et de reçu** : chaque appareil réserve à l'avance, sur le relais, un « carnet » de 20 numéros
+  (le relais ne donne jamais le même carnet à deux appareils). Chaque poste pioche dans son carnet, même si le Wi-Fi
+  est coupé : deux patients ne peuvent pas recevoir le même numéro. Les numéros ne se suivent donc pas toujours
+  d'un poste à l'autre (ex. MED-000021 à l'accueil 1, MED-000041 à l'accueil 2) : c'est normal.
+- **Même patient enregistré sur deux postes** : à l'enregistrement, l'app montre les patients qui ressemblent.
+  Si deux postes l'ont créé au même moment, l'accueil reçoit après la synchro une notification
+  « Ce patient a peut-être été enregistré deux fois » avec les deux dossiers à vérifier.
+- **Même dossier modifié sur deux postes** : les changements des deux sont gardés (ex. téléphone corrigé
+  à l'accueil 1 et quartier corrigé à l'accueil 2). Si la même information a été changée des deux côtés,
+  une seule valeur est gardée et l'accueil reçoit une notification pour vérifier avec le patient.
+- **Cas rare** (appareil jamais relié au relais) : si deux patients ont reçu le même numéro, le second reçoit
+  automatiquement un nouveau numéro et l'accueil reçoit une notification. Si le même créneau de rendez-vous
+  a été pris deux fois, l'accueil reçoit une notification pour reprogrammer.
 
 ## Sauvegarde
 

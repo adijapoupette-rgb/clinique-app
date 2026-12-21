@@ -57,6 +57,23 @@ export function doublonsPossibles(
   })
 }
 
+/**
+ * Doublons presque sûrs, signalés après la synchronisation entre postes : même identité
+ * (même nom et prénoms, ou qui se prononcent pareil) ET même téléphone ou même date de naissance.
+ * Plus strict que doublonsPossibles : une mère et son enfant partagent souvent le même téléphone.
+ */
+export function doublonsProbables(patients: Patient[], p: Patient): Patient[] {
+  const mots = (t: string) => normaliser(t).split(' ').filter(Boolean).sort().join(' ')
+  const identite = mots(`${p.nom} ${p.prenoms}`)
+  return patients.filter((q) => {
+    if (q._id === p._id || p.differentDe?.includes(q._id) || q.differentDe?.includes(p._id)) return false
+    const memeNom = mots(`${q.nom} ${q.prenoms}`) === identite || identitesProches(`${p.nom} ${p.prenoms}`, `${q.nom} ${q.prenoms}`)
+    const memeTel = p.telephone.length === 10 && q.telephone === p.telephone
+    const memeNaissance = !!p.dateNaissance && !p.dateApproximative && !q.dateApproximative && q.dateNaissance === p.dateNaissance
+    return memeNom && (memeTel || memeNaissance)
+  })
+}
+
 // ---------- Formulaire patient (tâches 1.4 et 1.5) ----------
 
 export const TYPES_PIECE = ['CNI', 'Passeport', 'Permis de conduire', 'Carte consulaire', 'Attestation d\'identité', 'Autre']
@@ -132,7 +149,7 @@ export function verifierFormulaire(f: FormulairePatient, aujourdhui = new Date()
 /** Construit le patient à enregistrer à partir du formulaire (déjà vérifié). */
 export function patientDepuisFormulaire(
   f: FormulairePatient,
-  base: { _id: string; numeroDossier: string; creeLe: string; _rev?: string; antecedents?: string },
+  base: { _id: string; numeroDossier: string; creeLe: string; _rev?: string; antecedents?: string; appareil?: string },
   aujourdhui = new Date(),
 ): Patient {
   const mode = f.modeAdmission || 'aucun'
