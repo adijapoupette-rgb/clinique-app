@@ -1,5 +1,6 @@
-import { ArrowLeft, BriefcaseMedical, HeartPulse, LockKeyhole, Microscope, Stethoscope, Syringe, UserRound, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, BriefcaseMedical, HeartPulse, LockKeyhole, Microscope, Stethoscope, Syringe, UserRound, Wifi, type LucideIcon } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { FormulaireNouveauCode } from '../components/ChangerCode'
 import { codeCorrect, CODE_ESSAI, comptesEssai, creerCompte, rolesDuCompte, utilisateurDuCompte, verifierCode } from '../comptes'
 import { enregistrer, lister, preparerBase, reinitialiserDonneesTest } from '../db/base'
@@ -53,6 +54,7 @@ export function ChoixUtilisateur() {
               )
             })}
           </div>
+          <LienRelier />
         </>
       ) : erreurBase ? (
         <div className="liste-medecins">
@@ -91,6 +93,16 @@ export function ChoixUtilisateur() {
         </>
       )}
     </div>
+  )
+}
+
+/** Appareil neuf : on le relie au relais Wi-Fi de la clinique (QR code) pour recevoir les comptes et les patients. */
+function LienRelier() {
+  const naviguer = useNavigate()
+  return (
+    <button className="lien-relier" onClick={() => naviguer('/relier')}>
+      <Wifi size={18} /> Relier cet appareil au relais de la clinique
+    </button>
   )
 }
 

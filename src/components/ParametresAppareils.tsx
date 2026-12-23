@@ -1,6 +1,7 @@
 // Étape 4 : comptes et codes PIN (4.3), synchronisation (4.1), sauvegarde (4.2).
-import { CloudUpload, Download, KeyRound, Plus, RefreshCw, Upload, Users, Wifi } from 'lucide-react'
+import { CloudUpload, Download, KeyRound, Plus, QrCode, RefreshCw, Upload, Users, Wifi } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { creerCompte, peutDesactiver, reinitialiserCode, rolesDuCompte, verifierCode } from '../comptes'
 import { enregistrer, preparerBase } from '../db/base'
 import { nomAffiche, verifierIdentite } from '../equipe'
@@ -156,14 +157,34 @@ export function useEtatsSynchro() {
 const VIDE: ReglageCible = { adresse: '', utilisateur: '', motDePasse: '', actif: false }
 
 export function SynchroCarte() {
+  const naviguer = useNavigate()
   return (
     <Carte titre="Synchronisation entre appareils" icone={Wifi}>
       <p className="a-venir">
         Pour que l'accueil et les médecins voient les mêmes patients, tous les appareils se relient à un <strong>relais</strong> :
-        un PC de la clinique, allumé pendant les heures d'ouverture, sur lequel on installe le logiciel gratuit CouchDB.
-        Le guide d'installation est dans le dossier <code>docs/relais-wifi.md</code> du projet. Sans relais, chaque appareil garde ses propres données.
+        un PC Windows de la clinique, allumé pendant les heures d'ouverture. Sans relais, chaque appareil garde ses propres données.
       </p>
-      <ReglageSynchro cible="relais" exemple="http://192.168.1.10:5984/medigest" />
+      <ol className="etapes-relais">
+        <li>
+          Sur le PC relais : télécharge le programme, double-clique dessus et suis les étapes (Suivant, Installer, Terminer).
+          À la fin, son écran affiche un QR code.
+          <div className="barre-boutons gauche">
+            <a className="bouton bouton-secondaire" href={`${import.meta.env.BASE_URL}relais/MEDIGEST-Relais-Installation.exe`} download>
+              <Download size={18} /> Programme « MEDIGEST Relais » (Windows)
+            </a>
+          </div>
+        </li>
+        <li>
+          Sur chaque appareil : relie-le en scannant ce QR code.
+          <div className="barre-boutons gauche">
+            <button className="bouton bouton-primaire" onClick={() => naviguer('/relier')}><QrCode size={18} /> Relier cet appareil au relais</button>
+          </div>
+        </li>
+      </ol>
+      <details className="zone-test">
+        <summary>Réglage manuel (avancé)</summary>
+        <ReglageSynchro cible="relais" exemple="http://192.168.1.10:5984/medigest" />
+      </details>
       <details className="zone-test">
         <summary>{NOMS_CIBLES.enLigne} (plus tard)</summary>
         <p className="a-venir">Même principe avec une adresse en https (service en ligne). Utile pour garder une copie hors de la clinique et pour l'administrateur à distance.</p>

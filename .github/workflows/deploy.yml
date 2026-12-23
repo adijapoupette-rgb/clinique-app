@@ -29,6 +29,9 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      # Programme d'installation Windows du relais Wi-Fi, mis en ligne avec l'app (dist/relais/)
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq nsis
+      - run: ./scripts/construire-relais.sh
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
         with:
