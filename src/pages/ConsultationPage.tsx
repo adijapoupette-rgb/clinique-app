@@ -7,6 +7,7 @@ import { DossierOnglets } from '../components/DossierOnglets'
 import { ProchainRdv } from '../components/ProchainRdv'
 import { BadgeStatut, Carte, Chargement, Champ, Pastilles } from '../components/ui'
 import { cloturer, CONSULTATION_VIDE, DIAGNOSTICS_FREQUENTS, EXAMENS, nettoyerConsultation } from '../consultation'
+import { useSaisieEnCours } from '../components/BoutonRetour'
 import { controlerOrdonnance, estEnceinte } from '../controleOrdonnance'
 import { enregistrer, preparerBase } from '../db/base'
 import { MEDICAMENTS } from '../medicaments'
@@ -37,9 +38,11 @@ function Ecran({ passage, patient, historique }: { passage: Passage; patient: Pa
   const soinsPossibles = (prestations ?? []).filter((p) => p.categorie === 'soin' && p.actif).map((p) => p.nom)
   const [c, setC] = useState<Consultation>(passage.consultation ?? CONSULTATION_VIDE)
   const [autreExamen, setAutreExamen] = useState('')
+  const [modifie, setModifie] = useState(false)
+  useSaisieEnCours(modifie || !!autreExamen.trim())
   const [message, setMessage] = useState<{ ok: boolean; texte: string } | null>(null)
   const age = calculerAge(patient.dateNaissance)
-  const maj = <K extends keyof Consultation>(k: K, v: Consultation[K]) => { setC((x) => ({ ...x, [k]: v })); setMessage(null) }
+  const maj = <K extends keyof Consultation>(k: K, v: Consultation[K]) => { setC((x) => ({ ...x, [k]: v })); setModifie(true); setMessage(null) }
 
   const examensChoisis = () => [...c.examens, ...autreExamen.split(',').map((s) => s.trim()).filter(Boolean)]
 
@@ -54,6 +57,7 @@ function Ecran({ passage, patient, historique }: { passage: Passage; patient: Pa
       const sansPrix = await synchroniserActes(nouveau, [...(nouveau.consultation?.examens ?? []), ...(nouveau.consultation?.soins ?? [])], utilisateur?.nom ?? 'Médecin')
       setAutreExamen('')
       setC(nouveau.consultation!)
+      setModifie(false)
       if (clore) naviguer('/')
       else setMessage({ ok: true, texte: `Consultation enregistrée.${sansPrix.length ? ` Sans prix dans la liste des prestations : ${sansPrix.join(', ')}.` : ''}` })
     } catch (e) {

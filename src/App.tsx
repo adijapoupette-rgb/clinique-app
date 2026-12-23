@@ -2,6 +2,7 @@ import { Lock } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { HashRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { BarreDuHaut } from './components/BarreDuHaut'
+import { BoutonRetour } from './components/BoutonRetour'
 import { Menu } from './components/Menu'
 import { MENU } from './menu'
 import { ChoixUtilisateur } from './pages/ChoixUtilisateur'
@@ -21,6 +22,8 @@ import { FichePatient } from './pages/patient/FichePatient'
 import { NouveauPassage } from './pages/patient/NouveauPassage'
 import { ReunirDossiers } from './pages/patient/ReunirDossiers'
 import { RecherchePatients } from './pages/RecherchePatients'
+import { RelaisEcran } from './pages/RelaisEcran'
+import { RelierAppareil } from './pages/RelierAppareil'
 import { Cloture } from './pages/caisse/Cloture'
 import { Encaisser } from './pages/caisse/Encaisser'
 import { Facturation } from './pages/caisse/Facturation'
@@ -59,6 +62,7 @@ const PAGES: Record<string, ReactNode> = {
   '/patients/:numero/modifier': <FormulairePatientPage />,
   '/patients/:numero/passage': <NouveauPassage />,
   '/patients/:numero/fusionner': <ReunirDossiers />,
+  '/patients/:numero/passage/:type': <NouveauPassage />,
   '/rendez-vous': <PageRendezVous />,
   '/rendez-vous/nouveau': <NouveauRendezVous />,
   '/notifications': <NotificationsPage />,
@@ -83,7 +87,11 @@ const PAGES: Record<string, ReactNode> = {
 export function Cadre() {
   const { utilisateur } = useUtilisateur()
   const [menuOuvert, setMenuOuvert] = useState(false)
+  const { pathname } = useLocation()
 
+  // Relais Wi-Fi : ces deux écrans s'ouvrent sans se connecter (appareil neuf, écran du PC relais).
+  if (pathname === '/relier') return <RelierAppareil />
+  if (pathname === '/relais-ecran') return <RelaisEcran />
   if (!utilisateur) return <ChoixUtilisateur />
 
   return (
@@ -92,6 +100,7 @@ export function Cadre() {
       <div className="contenu">
         <BarreDuHaut ouvrirMenu={() => setMenuOuvert(true)} />
         <main>
+          <BoutonRetour />
           <Routes>
             {Object.entries(PAGES).map(([chemin, page]) => (
               <Route key={chemin} path={chemin} element={<Protegee>{page}</Protegee>} />

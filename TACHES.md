@@ -60,8 +60,14 @@ L'apparence suit les maquettes de `docs/maquettes/`.
 - [x] **4.5** Installation vide (décision d'Abdel du 20/12/2026) : « Tout effacer » dans Paramètres → aucun compte, aucun médecin, aucun service. Seul l'écran Administrateur crée le premier compte ; l'administrateur ajoute ensuite les services, les médecins (avec leur compte) et les autres comptes. « Propriétaire » est renommé « Administrateur ».
 - [x] **4.6** Droits « qui fait quoi » (décision d'Abdel du 20/12/2026) : seul l'accueil crée/modifie/admet un patient et prend les RDV ; le médecin consulte, fixe le prochain RDV en consultation et peut annuler ses RDV ; l'administrateur ne voit plus patients ni file (gestion seulement). Services à cocher dans une liste toute prête ; nom, prénoms et téléphone obligatoires pour un compte ; code provisoire obligatoire pour un médecin ; carte « Tarifs » expliquée.
 - [x] **4.7** Après la connexion, chacun arrive sur sa page d'accueil ; plus de photos du patient ni de la carte dans l'enregistrement (la photo sert seulement à « Lire la carte », sans être gardée) ; liste des assurances courantes en Côte d'Ivoire + « Autre assurance » gardée pour la suite.
-- [x] **4.8** Plusieurs postes d'accueil en même temps (demande d'Abdel du 21/12/2026) : numéros de dossier et de reçu uniques entre appareils (carnets de 20 numéros réservés sur le relais), même dossier modifié sur deux postes sans rien perdre, notification « enregistré deux fois ? » après la synchro.
-- [x] **4.9** Réunir deux dossiers du même patient (accord d'Abdel du 21/12/2026) : bouton « Réunir avec un autre dossier » sur la fiche (accueil), ou depuis la notification « enregistré deux fois ». Visites, RDV, actes et paiements passent dans le dossier gardé ; l'ancien numéro se retrouve par la recherche.
+- [x] **4.8** Relais simple (accord d'Abdel du 21/12/2026) : programme Windows « MEDIGEST Relais » à double-cliquer (installe et règle CouchDB tout seul), écran du relais avec QR code + adresse et code de 8 caractères pour les PC sans caméra, « Relier cet appareil au relais » dès l'écran de démarrage, relais retrouvé automatiquement sur le Wi-Fi s'il change d'adresse.
+- [x] **4.9** Plusieurs postes d'accueil en même temps (demande d'Abdel du 21/12/2026) : numéros de dossier et de reçu uniques entre appareils (carnets de 20 numéros réservés sur le relais), même dossier modifié sur deux postes sans rien perdre, notification « enregistré deux fois ? » après la synchro.
+- [x] **4.10** Réunir deux dossiers du même patient (accord d'Abdel du 21/12/2026) : bouton « Réunir avec un autre dossier » sur la fiche (accueil), ou depuis la notification « enregistré deux fois ». Visites, RDV, actes et paiements passent dans le dossier gardé ; l'ancien numéro se retrouve par la recherche.
+
+## « Venu pour » à l'arrivée (demande d'Abdel du 23/12/2026)
+
+- [x] **V.1** À l'arrivée d'un patient, la liste « Venu pour » (Analyse, Radio, Soins infirmiers, Contrôle, Consultation) remplace le motif de visite ; chaque choix ouvre sa page. Analyse, radio et soins : choisir les prestations → caisse → labo ou infirmier, sans payer de consultation.
+- [x] **V.2** Bouton « Retour » bien visible en haut de chaque page (sauf l'accueil), avec confirmation si une saisie n'est pas enregistrée.
 
 ## Rôles « need to know » (décision d'Abdel du 19/12/2026)
 
@@ -82,6 +88,19 @@ L'apparence suit les maquettes de `docs/maquettes/`.
 - [x] **IA.3** Tri à l'accueil : badge « URGENT » / « Prioritaire » selon constantes, symptômes et motif ; ces patients passent en tête de la file ; le médecin est prévenu d'un cas urgent.
 - [ ] **IA.4** Faire relire par un médecin de la clinique la liste des médicaments, les doses maximales (`src/medicaments.ts`) et les règles de tri (`src/triage.ts`).
 - [ ] **IA.5** Dictée vocale pour le médecin (en ligne, service payant à choisir).
+
+## Sécurité (revue rapide du 20/12/2026)
+
+- [x] Limiter les essais de code PIN (5 codes faux → attente de 1 minute, puis plus longue).
+- [x] Déconnexion après 15 minutes aussi quand le téléphone ou la tablette sort de veille.
+
+À faire **avant d'utiliser de vrais patients** (à décider avec Abdel) :
+
+- [ ] Démarrer la clinique sur un appareil vide (« Tout effacer ») : les comptes d'essai (code 1234) ne doivent jamais exister à côté des vrais comptes, ni partir vers le relais.
+- [ ] Sauvegarde protégée par un mot de passe (aujourd'hui, le fichier se lit en clair, avec tous les patients).
+- [ ] Relais Wi-Fi : Wi-Fi réservé au personnel (pas celui des patients), mot de passe long pour `medigest`, et connexion chiffrée (https) si possible.
+- [ ] Données de l'appareil chiffrées, ou au minimum : appareils avec code de verrouillage, comptes Windows personnels, pas de PC partagé avec d'autres usages.
+- [ ] Revue de sécurité complète.
 
 ## Plus tard (à détailler)
 

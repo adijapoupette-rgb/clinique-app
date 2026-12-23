@@ -582,3 +582,47 @@ tr.ligne-prioritaire td { background: #fff6ea; }
 .fenetre { position: relative; background: #fff; border-radius: 16px; padding: 24px; width: min(420px, 100%); display: flex; flex-direction: column; gap: 12px; color: #13233a; }
 .fenetre h2 { display: flex; align-items: center; gap: 8px; margin: 0; color: #1456b8; }
 .fermer-fenetre { position: absolute; top: 12px; right: 12px; border: none; background: none; cursor: pointer; color: #5b6b80; }
+
+/* =====================================================================
+   Relais Wi-Fi : relier un appareil (QR code) et écran du PC relais
+   ===================================================================== */
+.lien-relier {
+  margin-top: 28px; display: flex; align-items: center; gap: 8px; padding: 12px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.6); border-radius: 12px; background: none; color: white; font-size: 16px;
+}
+.ecran-relier {
+  min-height: 100vh; padding: 32px 16px; display: flex; justify-content: center; align-items: flex-start;
+  background: linear-gradient(180deg, var(--bleu) 0%, var(--bleu-fonce) 100%);
+}
+.carte-relier { width: 100%; max-width: 720px; display: flex; flex-direction: column; gap: 14px; }
+.carte-relier.ecran-relais { max-width: 960px; }
+.carte-relier h2 { display: flex; align-items: center; gap: 10px; }
+.bouton-large { width: 100%; justify-content: center; padding: 18px; font-size: 18px; }
+.bouton-retour-sombre { color: var(--bleu-fonce); border-color: var(--bordure, #d6deea); align-self: flex-start; }
+.succes { display: flex; align-items: center; gap: 8px; color: #0f7a4f; font-weight: 600; }
+.scanner-qr video { width: 100%; max-height: 60vh; border-radius: 12px; background: #000; object-fit: cover; }
+.relais-colonnes { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+.relais-qr { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.relais-qr .qr { width: 320px; height: 320px; max-width: 80vw; max-height: 80vw; }
+.relais-qr .qr svg { width: 100%; height: 100%; }
+.qr-cache { display: flex; align-items: center; justify-content: center; background: #eef2f8; border-radius: 12px; color: #6b7a90; }
+.relais-explications { flex: 1; min-width: 260px; }
+.relais-explications ol { padding-left: 20px; line-height: 1.6; }
+.relais-valeurs { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; align-items: baseline; }
+.relais-valeurs dt { color: #6b7a90; }
+.relais-valeurs dd { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: 1px; font-family: ui-monospace, monospace; }
+.etapes-relais { padding-left: 20px; display: flex; flex-direction: column; gap: 14px; line-height: 1.5; }
+.etapes-relais .barre-boutons { margin-top: 8px; }
+
+/* Bouton « Retour » en haut de chaque page */
+.bouton-retour-page { margin-bottom: 16px; min-height: 52px; padding: 12px 26px; font-size: 18px; }
+
+/* Arrivée d'un patient : « Venu pour » et choix des analyses, radios ou soins */
+.champ select.choix-venu-pour { font-size: 20px; font-weight: 600; min-height: 56px; max-width: 460px; }
+.info.encadre { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.choix-prestations { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.choix-prestations label { display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 10px 14px; border: 2px solid var(--bordure); border-radius: 12px; cursor: pointer; }
+.choix-prestations label.choisie { border-color: var(--bleu); background: var(--bleu-clair); }
+.choix-prestations input { width: 22px; height: 22px; flex: none; }
+.choix-prestations span { flex: 1; }
+.choix-prestations strong { white-space: nowrap; }

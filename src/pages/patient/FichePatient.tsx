@@ -42,7 +42,7 @@ export function FichePatient() {
             <span className="info">Déjà dans la file d'attente aujourd'hui (<BadgeStatut statut={enFile.statut} />)</span>
           ) : (
             <Link className="bouton bouton-vert" to={`/patients/${patient.numeroDossier}/passage`}>
-              <CalendarPlus size={20} /> Enregistrer l'arrivée (sans RDV)
+              <CalendarPlus size={20} /> Enregistrer l'arrivée
             </Link>
           ))}
         {peutFaire(utilisateur, 'programmerRdv') && (
@@ -83,14 +83,14 @@ export function FichePatient() {
           ) : (
             <table className="tableau">
               <thead>
-                <tr><th>Date</th><th>Motif</th><th>Service</th><th>Médecin</th><th>Statut</th></tr>
+                <tr><th>Date</th><th>Venu pour</th><th>Service</th><th>Médecin</th><th>Statut</th></tr>
               </thead>
               <tbody>
                 {sesPassages.map((p) => (
                   <tr key={p._id}>
                     <td>{isoVersFr(p.date)} {p.heureArrivee}</td>
                     <td>{p.motif}</td>
-                    <td>{annuaire.service.get(p.serviceId)?.nom}</td>
+                    <td>{annuaire.service.get(p.serviceId)?.nom ?? '—'}</td>
                     <td>{nomMedecin(annuaire.medecin.get(p.medecinId))}</td>
                     <td><BadgeStatut statut={p.statut} /></td>
                   </tr>

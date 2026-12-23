@@ -127,6 +127,7 @@ describe('parcours complet (accueil puis médecin)', () => {
 
     // 1.7 : arrivée sans RDV
     fireEvent.click(screen.getByRole('link', { name: /Enregistrer l'arrivée/ }))
+    fireEvent.change(await screen.findByLabelText('Venu pour *'), { target: { value: 'consultation' } })
     fireEvent.change(await screen.findByPlaceholderText(/Fièvre depuis 3 jours/), { target: { value: 'Toux sèche' } })
     fireEvent.click(await screen.findByRole('button', { name: 'Pneumologie' }))
     // 1.8 : une constante anormale s'affiche en rouge
@@ -240,5 +241,27 @@ describe('étape 2 : rendez-vous et notifications', () => {
     sessionStorage.setItem('medigest-utilisateur', JSON.stringify({ role: 'accueil', nom: 'Agent d\'accueil' }))
     ouvrirApp('/notifications')
     expect(await screen.findByText(/Rendez-vous annulé : KOUAMÉ Pascal/)).toBeTruthy()
+  })
+})
+
+describe('revue de sécurité : trop de codes faux', () => {
+  it('après 5 codes faux, même le bon code doit attendre', async () => {
+    localStorage.removeItem('medigest-essais-code')
+    ouvrirApp()
+    fireEvent.click(screen.getByRole('button', { name: /Infirmier/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /Rose/ }))
+    for (let i = 0; i < 4; i++) {
+      fireEvent.change(screen.getByLabelText(/Ton code PIN/), { target: { value: '9999' } })
+      fireEvent.click(screen.getByRole('button', { name: 'Entrer' }))
+      expect(await screen.findByText('Code incorrect. Réessaie.')).toBeTruthy()
+    }
+    fireEvent.change(screen.getByLabelText(/Ton code PIN/), { target: { value: '9999' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Entrer' }))
+    expect(await screen.findByText(/Trop de codes faux. Attends 1 minute/)).toBeTruthy()
+    fireEvent.change(screen.getByLabelText(/Ton code PIN/), { target: { value: '1234' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Entrer' }))
+    expect(await screen.findByText(/Trop de codes faux. Attends/)).toBeTruthy()
+    expect(screen.queryByText('Bienvenue sur MEDIGEST', { exact: false })).toBeNull()
+    localStorage.removeItem('medigest-essais-code')
   })
 })

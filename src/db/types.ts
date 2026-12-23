@@ -122,6 +122,9 @@ export type Consultation = {
   clotureeLe?: string // date ISO
 }
 
+/** Ce pour quoi le patient vient (liste « Venu pour » de l'accueil). */
+export type VenuPour = 'analyse' | 'radio' | 'soins' | 'controle' | 'consultation'
+
 export type StatutPassage = 'en-attente' | 'en-consultation' | 'termine'
 
 /** Un passage = une venue du patient à la clinique (une ligne de la file d'attente). */
@@ -134,10 +137,14 @@ export type Passage = {
   heureArrivee: string // "10:05"
   avecRendezVous: boolean
   rendezVousId?: string
+  /** Absent sur les anciens passages et les arrivées confirmées depuis l'agenda (= consultation) */
+  venuPour?: VenuPour
   motif: string
   symptomes: string[]
-  serviceId: string
-  medecinId: string
+  serviceId: string // vide pour une analyse, une radio ou un soin sans consultation
+  medecinId: string // vide pour une analyse, une radio ou un soin sans consultation
+  /** Analyse ou radio sans consultation : médecin de la clinique à prévenir du résultat */
+  medecinAPrevenirId?: string
   statut: StatutPassage
   constantes: Constantes
   consultation?: Consultation

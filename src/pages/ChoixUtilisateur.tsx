@@ -1,11 +1,13 @@
-import { ArrowLeft, BriefcaseMedical, HeartPulse, LockKeyhole, Microscope, Stethoscope, Syringe, UserRound, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, BriefcaseMedical, HeartPulse, LockKeyhole, Microscope, Stethoscope, Syringe, UserRound, Wifi, type LucideIcon } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { FormulaireNouveauCode } from '../components/ChangerCode'
 import { codeCorrect, CODE_ESSAI, comptesEssai, creerCompte, rolesDuCompte, utilisateurDuCompte, verifierCode } from '../comptes'
 import { enregistrer, lister, preparerBase, reinitialiserDonneesTest } from '../db/base'
 import type { Compte, Medecin } from '../db/types'
 import { libelleRole, ROLES, type Role } from '../roles'
 import { nomAffiche, verifierIdentite } from '../equipe'
+import { attenteRestante, noterEchec, noterReussite, texteAttente } from '../tentativesCode'
 import { useUtilisateur } from '../utilisateur'
 
 const ICONES: Record<Role, LucideIcon> = { accueil: UserRound, medecin: Stethoscope, laboratoire: Microscope, infirmier: Syringe, proprietaire: BriefcaseMedical }
@@ -53,6 +55,7 @@ export function ChoixUtilisateur() {
               )
             })}
           </div>
+          <LienRelier />
         </>
       ) : erreurBase ? (
         <div className="liste-medecins">
@@ -94,6 +97,16 @@ export function ChoixUtilisateur() {
   )
 }
 
+/** Appareil neuf : on le relie au relais Wi-Fi de la clinique (QR code) pour recevoir les comptes et les patients. */
+function LienRelier() {
+  const naviguer = useNavigate()
+  return (
+    <button className="lien-relier" onClick={() => naviguer('/relier')}>
+      <Wifi size={18} /> Relier cet appareil au relais de la clinique
+    </button>
+  )
+}
+
 function SaisieCode({ compte, role, retour }: { compte: Compte; role: Role; retour: () => void }) {
   const { connecter } = useUtilisateur()
   const [code, setCode] = useState('')
@@ -102,10 +115,23 @@ function SaisieCode({ compte, role, retour }: { compte: Compte; role: Role; reto
 
   async function valider(e: FormEvent) {
     e.preventDefault()
-    if (!(await codeCorrect(compte, code))) {
-      setErreur('Code incorrect. Réessaie.')
+    // Trop de codes faux : on fait attendre (sinon on pourrait essayer tous les codes un par un).
+    const attente = attenteRestante(compte._id)
+    if (attente > 0) {
+      setErreur(`Trop de codes faux. Attends ${texteAttente(attente)} avant de réessayer.`)
       setCode('')
-    } else if (compte.codeProvisoire) setProvisoire(code) // première connexion : choisir son propre code
+      return
+    }
+    if (!(await codeCorrect(compte, code))) {
+      const bloque = noterEchec(compte._id)
+      setErreur(bloque > 0
+        ? `Trop de codes faux. Attends ${texteAttente(bloque)} avant de réessayer, ou demande à l'administrateur de te donner un nouveau code.`
+        : 'Code incorrect. Réessaie.')
+      setCode('')
+      return
+    }
+    noterReussite(compte._id)
+    if (compte.codeProvisoire) setProvisoire(code) // première connexion : choisir son propre code
     else connecter(utilisateurDuCompte(compte, role))
   }
 
