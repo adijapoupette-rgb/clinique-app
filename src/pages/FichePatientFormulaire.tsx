@@ -1,6 +1,7 @@
 import { AlertTriangle, CreditCard, IdCard, Save, UserX } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { useSaisieEnCours } from '../components/BoutonRetour'
 import { LecteurCarte } from '../components/LecteurCarte'
 import { Carte, Chargement, Champ, ChoixBoutons } from '../components/ui'
 import { enregistrer, preparerBase, prochainNumeroDossier } from '../db/base'
@@ -36,6 +37,8 @@ function Formulaire({ existant }: { existant: Patient | null }) {
     const [nom = '', ...prenoms] = q.trim().split(/\s+/)
     return { ...FORMULAIRE_VIDE, nom, prenoms: prenoms.join(' ') }
   })
+  const [depart] = useState(f)
+  useSaisieEnCours(f !== depart)
   const [erreurs, setErreurs] = useState<ReturnType<typeof verifierFormulaire>>({})
   const [doublonsAcceptes, setDoublonsAcceptes] = useState(false)
   const [enCours, setEnCours] = useState(false)

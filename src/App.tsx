@@ -2,6 +2,7 @@ import { Lock } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { HashRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { BarreDuHaut } from './components/BarreDuHaut'
+import { BoutonRetour } from './components/BoutonRetour'
 import { Menu } from './components/Menu'
 import { MENU } from './menu'
 import { ChoixUtilisateur } from './pages/ChoixUtilisateur'
@@ -59,6 +60,7 @@ const PAGES: Record<string, ReactNode> = {
   '/patients/:numero': <FichePatient />,
   '/patients/:numero/modifier': <FormulairePatientPage />,
   '/patients/:numero/passage': <NouveauPassage />,
+  '/patients/:numero/passage/:type': <NouveauPassage />,
   '/rendez-vous': <PageRendezVous />,
   '/rendez-vous/nouveau': <NouveauRendezVous />,
   '/notifications': <NotificationsPage />,
@@ -96,6 +98,7 @@ export function Cadre() {
       <div className="contenu">
         <BarreDuHaut ouvrirMenu={() => setMenuOuvert(true)} />
         <main>
+          <BoutonRetour />
           <Routes>
             {Object.entries(PAGES).map(([chemin, page]) => (
               <Route key={chemin} path={chemin} element={<Protegee>{page}</Protegee>} />

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { genererDonneesTest } from './db/donneesTest'
 import type { Passage } from './db/types'
-import { compteursDuJour, dejaEnFile, fileDuJour, nouveauPassage } from './passages'
+import { compteursDuJour, dejaEnFile, fileDuJour, motifVisite, nouveauPassage, sansConsultation } from './passages'
 
 const jour = new Date(2026, 11, 19, 10, 30)
 const passages = genererDonneesTest(jour).filter((d): d is Passage => d.type === 'passage')
@@ -33,5 +33,16 @@ describe('passages et file d\'attente', () => {
   it('détecte un patient déjà en file', () => {
     expect(dejaEnFile(passages, 'patient:MED-000004', '2026-12-19')).toBeTruthy()
     expect(dejaEnFile(passages, 'patient:MED-000001', '2026-12-19')).toBeUndefined() // terminé
+  })
+})
+
+describe('venu pour', () => {
+  it('écrit le motif affiché dans la file', () => {
+    expect(motifVisite('analyse', 'NFS, CRP')).toBe('Analyse : NFS, CRP')
+    expect(motifVisite('controle', 'contrôle')).toBe('Contrôle')
+    expect(motifVisite('consultation', '  ')).toBe('Consultation')
+  })
+  it('analyse, radio et soins se font sans médecin ; un ancien passage est une consultation', () => {
+    expect((['analyse', 'radio', 'soins', 'controle', 'consultation', undefined] as const).map((venuPour) => sansConsultation({ venuPour }))).toEqual([true, true, true, false, false, false])
   })
 })

@@ -10,6 +10,7 @@ import { dateISO } from '../db/donneesTest'
 import { nomMedecin, useAnnuaire, useListe } from '../db/hooks'
 import type { Acte, Passage, Patient } from '../db/types'
 import { aFaire, enAttenteDePaiement, estExamen, estSoin } from '../parcours'
+import { sansConsultation } from '../passages'
 import { useUtilisateur } from '../utilisateur'
 import { calculerAge } from '../utils/texte'
 
@@ -29,6 +30,11 @@ function ListeAFaire({ titre, icone, filtre, vide, Ligne }: {
   const annuaire = useAnnuaire()
   if (!actes || !passages || !annuaire.pret) return <Chargement />
   const passageParId = new Map(passages.map((p) => [p._id, p]))
+  // Sans consultation, il n'y a pas de médecin : on montre qui a enregistré la demande
+  const demandeur = (a: Acte) => {
+    const m = annuaire.medecin.get(passageParId.get(a.passageId)?.medecinId ?? '')
+    return m ? nomMedecin(m) : a.demandePar
+  }
   const liste = aFaire(actes, filtre)
   const nonPayes = enAttenteDePaiement(actes, filtre)
   const jour = dateISO(new Date())
@@ -44,7 +50,7 @@ function ListeAFaire({ titre, icone, filtre, vide, Ligne }: {
           <div className="pile-serree">
             {liste.map((a) => (
               <Ligne key={a._id + a._rev} a={a} patient={annuaire.patient.get(a.patientId)}
-                medecin={nomMedecin(annuaire.medecin.get(passageParId.get(a.passageId)?.medecinId ?? ''))} />
+                medecin={demandeur(a)} />
             ))}
           </div>
         )}
@@ -116,7 +122,7 @@ export function EspaceInfirmier() {
   const annuaire = useAnnuaire()
   if (!passages || !annuaire.pret) return <Chargement />
   const jour = dateISO(new Date())
-  const aPrendre = passages.filter((p) => p.date === jour && p.statut === 'en-attente' && constantesVides(p.constantes)).sort((a, b) => a.heureArrivee.localeCompare(b.heureArrivee))
+  const aPrendre = passages.filter((p) => p.date === jour && p.statut === 'en-attente' && !sansConsultation(p) && constantesVides(p.constantes)).sort((a, b) => a.heureArrivee.localeCompare(b.heureArrivee))
   return (
     <div className="pile">
       <Carte titre="Constantes à prendre" icone={Thermometer}>

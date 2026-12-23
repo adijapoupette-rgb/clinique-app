@@ -127,6 +127,7 @@ describe('parcours complet (accueil puis médecin)', () => {
 
     // 1.7 : arrivée sans RDV
     fireEvent.click(screen.getByRole('link', { name: /Enregistrer l'arrivée/ }))
+    fireEvent.change(await screen.findByLabelText('Venu pour *'), { target: { value: 'consultation' } })
     fireEvent.change(await screen.findByPlaceholderText(/Fièvre depuis 3 jours/), { target: { value: 'Toux sèche' } })
     fireEvent.click(await screen.findByRole('button', { name: 'Pneumologie' }))
     // 1.8 : une constante anormale s'affiche en rouge

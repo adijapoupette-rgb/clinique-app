@@ -22,6 +22,7 @@ Clinique pilote : environ **100 patients par jour**. Une seule personne à l'acc
 - **Assurances privées** (Allianz, NSIA, MUGEFCI, …) : on saisit l'assureur, le n° de carte et le **taux de prise en charge**. Le taux est souvent sur la carte ; sinon l'accueil le vérifie sur le site de l'assureur et le saisit à la main.
 - Trois cas d'admission : **carte d'assurance**, **pièce d'identité**, **sans document**.
 - Deux types d'arrivée : **avec rendez-vous** (on confirme l'arrivée) ou **sans rendez-vous** (on enregistre un nouveau passage). Toujours chercher le patient avant d'en créer un, pour **éviter les doublons**.
+- **« Venu pour »** (à l'arrivée) : Analyse, Radio, Soins infirmiers, Contrôle ou Consultation. Contrôle et Consultation passent par un médecin ; Analyse, Radio et Soins vont directement à la caisse puis au labo ou à l'infirmier.
 - **Rendez-vous** : prise de RDV selon les disponibilités de chaque médecin ; chaque médecin a son agenda du jour.
 - **Services** (ex. Médecine générale, Gynécologie, Cardiologie, Pneumologie) : la file d'attente se filtre par service.
 - **Rôles et droits (principe « need to know »)**, décidé par Abdel le 19/12/2026 — 5 rôles, définis dans `src/roles.ts` :

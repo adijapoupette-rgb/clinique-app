@@ -5,6 +5,7 @@ import { enregistrer, preparerBase } from '../db/base'
 import { nomMedecin, useAnnuaire, useListe } from '../db/hooks'
 import type { Acte, Passage, Patient } from '../db/types'
 import { estExamen } from '../parcours'
+import { sansConsultation } from '../passages'
 import { isoVersFr } from '../utils/texte'
 import { BadgeStatut } from './ui'
 
@@ -125,7 +126,7 @@ function Suivi({ passages }: { passages: Passage[] }) {
         <p className="a-venir">Aucune visite.</p>
       ) : (
         <table className="tableau">
-          <thead><tr><th>Date</th><th>Motif</th><th>Médecin</th><th>Diagnostic</th><th>Statut</th><th></th></tr></thead>
+          <thead><tr><th>Date</th><th>Venu pour</th><th>Médecin</th><th>Diagnostic</th><th>Statut</th><th></th></tr></thead>
           <tbody>
             {passages.map((p) => (
               <tr key={p._id}>
@@ -134,7 +135,7 @@ function Suivi({ passages }: { passages: Passage[] }) {
                 <td>{nomMedecin(annuaire.medecin.get(p.medecinId))}</td>
                 <td>{p.consultation?.diagnostic || '—'}</td>
                 <td><BadgeStatut statut={p.statut} /></td>
-                <td><Link to={`/consultations/${encodeURIComponent(p._id)}`}>Ouvrir</Link></td>
+                <td>{!sansConsultation(p) && <Link to={`/consultations/${encodeURIComponent(p._id)}`}>Ouvrir</Link>}</td>
               </tr>
             ))}
           </tbody>

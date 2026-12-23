@@ -10,6 +10,7 @@ describe('parcours du patient', () => {
     expect(etapesPassage([acte('1', 'analyse', 'a-payer'), acte('2', 'analyse', 'a-payer')], 'passage:1')).toEqual([{ texte: '2 examens à payer', genre: 'a-payer' }])
     expect(etapesPassage([acte('1', 'analyse', 'paye')], 'passage:1')).toEqual([{ texte: 'Au labo (1)', genre: 'en-cours' }])
     expect(etapesPassage([acte('1', 'analyse', 'paye', true)], 'passage:1')).toEqual([{ texte: 'Résultats prêts', genre: 'pret' }])
+    expect(etapesPassage([acte('1', 'imagerie', 'paye')], 'passage:1')).toEqual([{ texte: 'À la radio (1)', genre: 'en-cours' }])
   })
 
   it('montre les soins et ignore la consultation et les actes annulés', () => {
