@@ -62,6 +62,11 @@ L'apparence suit les maquettes de `docs/maquettes/`.
 - [x] **4.7** Après la connexion, chacun arrive sur sa page d'accueil ; plus de photos du patient ni de la carte dans l'enregistrement (la photo sert seulement à « Lire la carte », sans être gardée) ; liste des assurances courantes en Côte d'Ivoire + « Autre assurance » gardée pour la suite.
 - [x] **4.8** Relais simple (accord d'Abdel du 21/12/2026) : programme Windows « MEDIGEST Relais » à double-cliquer (installe et règle CouchDB tout seul), écran du relais avec QR code + adresse et code de 8 caractères pour les PC sans caméra, « Relier cet appareil au relais » dès l'écran de démarrage, relais retrouvé automatiquement sur le Wi-Fi s'il change d'adresse.
 
+## « Venu pour » à l'arrivée (demande d'Abdel du 23/12/2026)
+
+- [x] **V.1** À l'arrivée d'un patient, la liste « Venu pour » (Analyse, Radio, Soins infirmiers, Contrôle, Consultation) remplace le motif de visite ; chaque choix ouvre sa page. Analyse, radio et soins : choisir les prestations → caisse → labo ou infirmier, sans payer de consultation.
+- [x] **V.2** Bouton « Retour » bien visible en haut de chaque page (sauf l'accueil), avec confirmation si une saisie n'est pas enregistrée.
+
 ## Rôles « need to know » (décision d'Abdel du 19/12/2026)
 
 - [x] **R.1** Cinq rôles : Accueil (coordination, sans médical), Médecin, Laboratoire, Infirmier, Administrateur (gestion, sans médical). Un compte peut avoir plusieurs rôles.

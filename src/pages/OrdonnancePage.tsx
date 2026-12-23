@@ -1,5 +1,5 @@
-import { ArrowLeft, MessageCircle, Printer } from 'lucide-react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { MessageCircle, Printer } from 'lucide-react'
+import { useParams } from 'react-router-dom'
 import { Chargement } from '../components/ui'
 import { ADRESSE_CLINIQUE, NOM_CLINIQUE } from '../config'
 import { lienWhatsApp, texteOrdonnance } from '../consultation'
@@ -10,7 +10,6 @@ import { calculerAge, formaterTelephone, isoVersFr, telephoneWhatsApp } from '..
 /** Tâche 1.12 : ordonnance à imprimer ou à envoyer par WhatsApp. */
 export function OrdonnancePage() {
   const { id } = useParams()
-  const naviguer = useNavigate()
   const passage = useDocument<Passage>(id)
   const patient = useDocument<Patient>(passage?.patientId)
   const medecin = useDocument<Medecin>(passage?.medecinId)
@@ -24,7 +23,6 @@ export function OrdonnancePage() {
   return (
     <div className="pile">
       <div className="barre-boutons gauche ne-pas-imprimer">
-        <button className="bouton bouton-secondaire" onClick={() => naviguer(-1)}><ArrowLeft size={20} /> Retour</button>
         <button className="bouton bouton-primaire" onClick={() => window.print()} disabled={!lignes.length}><Printer size={20} /> Imprimer</button>
         <a className={`bouton bouton-whatsapp ${lignes.length ? '' : 'desactive'}`} href={lignes.length ? whatsapp : undefined} target="_blank" rel="noreferrer">
           <MessageCircle size={20} /> Envoyer par WhatsApp au {formaterTelephone(patient.telephone)}

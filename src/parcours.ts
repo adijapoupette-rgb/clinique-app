@@ -20,7 +20,7 @@ export function etapesPassage(actes: Acte[], passageId: string): Etape[] {
   const soAPayer = compter(soins, (a) => a.statut === 'a-payer')
   const soAFaire = compter(soins, (a) => a.statut === 'paye' && !a.realise)
   if (exAPayer) etapes.push({ texte: `${exAPayer} examen${exAPayer > 1 ? 's' : ''} à payer`, genre: 'a-payer' })
-  if (exEnCours) etapes.push({ texte: `Au labo (${exEnCours})`, genre: 'en-cours' })
+  if (exEnCours) etapes.push({ texte: `${examens.every((a) => a.categorie === 'imagerie') ? 'À la radio' : 'Au labo'} (${exEnCours})`, genre: 'en-cours' })
   if (exPrets && !exEnCours && !exAPayer) etapes.push({ texte: 'Résultats prêts', genre: 'pret' })
   if (soAPayer) etapes.push({ texte: `${soAPayer} soin${soAPayer > 1 ? 's' : ''} à payer`, genre: 'a-payer' })
   if (soAFaire) etapes.push({ texte: `Soins à faire (${soAFaire})`, genre: 'en-cours' })

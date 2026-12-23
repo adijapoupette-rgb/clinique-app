@@ -8,7 +8,7 @@ import { dateISO } from '../db/donneesTest'
 import { useAnnuaire, useListe } from '../db/hooks'
 import type { Acte, Passage, StatutPassage } from '../db/types'
 import { consultationPayee } from '../caisse'
-import { fileDuJour } from '../passages'
+import { fileDuJour, sansConsultation } from '../passages'
 import { etapesPassage } from '../parcours'
 import { aRole, peutFaire, peutVoir } from '../roles'
 import { ordreFile, trier, type Tri } from '../triage'
@@ -83,7 +83,7 @@ export function TableauFile({ compact = false, medecinId }: { compact?: boolean;
           <table className="tableau">
             <thead>
               <tr>
-                <th>N°</th><th>Patient</th><th>Type</th><th>Motif</th>{!medecinId && <th>Service</th>}<th>Arrivée</th><th>Statut</th><th>Action</th>
+                <th>N°</th><th>Patient</th><th>Type</th><th>Venu pour</th>{!medecinId && <th>Service</th>}<th>Arrivée</th><th>Statut</th><th>Action</th>
               </tr>
             </thead>
             <tbody>
@@ -93,6 +93,8 @@ export function TableauFile({ compact = false, medecinId }: { compact?: boolean;
                 const aAlerte = Object.keys(alertes).length > 0
                 const sonPatient = estMedecin && p.medecinId === utilisateur?.medecinId
                 const paye = consultationPayee(actes, p._id)
+                const direct = sansConsultation(p)
+                const aEncaisser = !paye || (direct && actes.some((a) => a.passageId === p._id && a.statut === 'a-payer'))
                 const tri = tris.get(p._id)!
                 const montrerTri = p.statut === 'en-attente' && tri.niveau !== 'normal'
                 return (
@@ -116,7 +118,7 @@ export function TableauFile({ compact = false, medecinId }: { compact?: boolean;
                     </td>
                     <td>{p.avecRendezVous ? 'RDV' : 'Sans RDV'}</td>
                     <td>{p.motif}</td>
-                    {!medecinId && <td>{annuaire.service.get(p.serviceId)?.nom}</td>}
+                    {!medecinId && <td>{annuaire.service.get(p.serviceId)?.nom ?? '—'}</td>}
                     <td>{p.heureArrivee}</td>
                     <td>
                       <BadgeStatut statut={p.statut} />
@@ -130,7 +132,7 @@ export function TableauFile({ compact = false, medecinId }: { compact?: boolean;
                       ) : (
                         <span className="badge badge-a-payer">Consultation non payée</span>
                       ))}
-                      {voitCaisse && !paye && p.statut !== 'termine' && (
+                      {voitCaisse && aEncaisser && p.statut !== 'termine' && (
                         <Link className="bouton bouton-vert petit" to={`/facturation/encaisser/${patient?.numeroDossier}`}>
                           <Banknote size={16} /> Encaisser
                         </Link>
@@ -138,7 +140,7 @@ export function TableauFile({ compact = false, medecinId }: { compact?: boolean;
                       {sonPatient && p.statut !== 'en-attente' && (
                         <Link className="bouton bouton-secondaire petit" to={`/consultations/${encodeURIComponent(p._id)}`}>Ouvrir</Link>
                       )}
-                      {!estMedecin && peutFaire(utilisateur, 'saisirConstantes') && p.statut !== 'termine' && (
+                      {!estMedecin && peutFaire(utilisateur, 'saisirConstantes') && !direct && p.statut !== 'termine' && (
                         <Link className={`bouton petit ${constantesVides(p.constantes) ? 'bouton-orange' : 'bouton-secondaire'}`} to={`/file-attente/${encodeURIComponent(p._id)}/constantes`}>
                           <Thermometer size={16} /> {constantesVides(p.constantes) ? 'Constantes' : 'Constantes ✓'}
                         </Link>

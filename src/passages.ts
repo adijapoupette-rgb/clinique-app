@@ -1,9 +1,27 @@
 // Passages (venues à la clinique) et file d'attente.
 import { dateISO } from './db/donneesTest'
-import type { Constantes, Passage, StatutPassage } from './db/types'
+import type { CategoriePrestation, Constantes, Passage, StatutPassage, VenuPour } from './db/types'
 import { heure } from './utils/dates'
 
-export const MOTIFS_FREQUENTS = ['Fièvre', 'Toux', 'Douleur abdominale', 'Maux de tête', 'Consultation de suivi', 'Contrôle médical', 'Suivi grossesse', 'Douleur thoracique']
+
+/** La liste « Venu pour ». categorie = prestations proposées quand le patient vient sans voir de médecin. */
+export const VENU_POUR: { valeur: VenuPour; libelle: string; categorie?: CategoriePrestation }[] = [
+  { valeur: 'analyse', libelle: 'Analyse', categorie: 'analyse' },
+  { valeur: 'radio', libelle: 'Radio', categorie: 'imagerie' },
+  { valeur: 'soins', libelle: 'Soins infirmiers', categorie: 'soin' },
+  { valeur: 'controle', libelle: 'Contrôle' },
+  { valeur: 'consultation', libelle: 'Consultation' },
+]
+
+/** Texte affiché dans la file : « Analyse : NFS, CRP », « Contrôle », « Consultation : Fièvre depuis 3 jours ». */
+export function motifVisite(venuPour: VenuPour, precisions = ''): string {
+  const libelle = VENU_POUR.find((v) => v.valeur === venuPour)!.libelle
+  const p = precisions.trim()
+  return p && p.toLowerCase() !== libelle.toLowerCase() ? `${libelle} : ${p}` : libelle
+}
+
+/** Le patient vient-il seulement pour une analyse, une radio ou un soin (sans voir de médecin) ? */
+export const sansConsultation = (p: Pick<Passage, 'venuPour'>) => !!VENU_POUR.find((v) => v.valeur === p.venuPour)?.categorie
 
 export const SYMPTOMES = [
   'Fièvre', 'Toux', 'Maux de tête', 'Fatigue', 'Courbatures', 'Frissons', 'Douleur abdominale', 'Nausées', 'Vomissements',
@@ -12,7 +30,7 @@ export const SYMPTOMES = [
 
 /** Nouveau passage « sans rendez-vous » : il entre en file d'attente. */
 export function nouveauPassage(
-  d: { patientId: string; motif: string; symptomes: string[]; serviceId: string; medecinId: string; constantes: Constantes; avecRendezVous?: boolean; rendezVousId?: string },
+  d: { patientId: string; motif: string; symptomes: string[]; serviceId: string; medecinId: string; constantes: Constantes; avecRendezVous?: boolean; rendezVousId?: string; venuPour?: VenuPour; medecinAPrevenirId?: string },
   maintenant = new Date(),
 ): Passage {
   const numero = d.patientId.replace('patient:', '')
@@ -24,6 +42,8 @@ export function nouveauPassage(
     heureArrivee: heure(maintenant),
     avecRendezVous: d.avecRendezVous ?? false,
     rendezVousId: d.rendezVousId,
+    venuPour: d.venuPour,
+    medecinAPrevenirId: d.medecinAPrevenirId,
     motif: d.motif.trim(),
     symptomes: d.symptomes,
     serviceId: d.serviceId,
@@ -52,7 +72,7 @@ export function compteursDuJour(passages: Passage[], date: string) {
   return { arrivees: jour.length, avecRdv, sansRdv: jour.length - avecRdv }
 }
 
-/** Le patient est-il déjà dans la file aujourd'hui (pas encore terminé) ? */
+/** Le patient est-il déjà dans la file d'un médecin aujourd'hui (pas encore terminé) ? */
 export function dejaEnFile(passages: Passage[], patientId: string, date: string): Passage | undefined {
-  return passages.find((p) => p.patientId === patientId && p.date === date && p.statut !== 'termine')
+  return passages.find((p) => p.patientId === patientId && p.date === date && p.statut !== 'termine' && !sansConsultation(p))
 }
