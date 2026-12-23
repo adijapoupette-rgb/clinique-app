@@ -3,9 +3,11 @@
 // avec CouchDB, ou plus tard un service en ligne), il lui envoie ses changements et reçoit
 // ceux des autres. Sans réseau, on continue à travailler : tout repart dès que le réseau revient.
 import PouchDB from 'pouchdb-browser'
-import { ouvrirBase, remplacerBaseLocale, type Base } from './db/base'
-import { resoudreConflit } from './db/conflits'
-import type { Document } from './db/types'
+import { dernierNumeroUtilise, ouvrirBase, remplacerBaseLocale, type Base } from './db/base'
+import { idAppareil, remplirCarnets } from './db/carnets'
+import { resoudreConflit, resoudreTousLesConflits } from './db/conflits'
+import { signalerDoublons } from './db/doublons'
+import type { Document, Patient } from './db/types'
 
 export type CibleSynchro = 'relais' | 'enLigne'
 
@@ -113,15 +115,38 @@ function changerEtat(c: CibleSynchro, e: Partial<EtatSynchro>) {
   ecouteurs.forEach((f) => f())
 }
 
-/** Relie deux bases en continu et règle les conflits qui arrivent. Utilisé par l'app et par les tests. */
-export function relier(locale: Base, distante: PouchDB.Database<Document>, surEtat: (e: Partial<EtatSynchro>) => void) {
+/**
+ * Relie deux bases en continu. À chaque échange : règle les conflits, signale les patients
+ * enregistrés deux fois. Quand tout est à jour : réserve des carnets de numéros si `reserver`
+ * (c'est le relais qui garantit qu'un carnet n'est donné qu'à un seul poste).
+ * Utilisé par l'app et par les tests.
+ */
+export function relier(
+  locale: Base,
+  distante: PouchDB.Database<Document>,
+  surEtat: (e: Partial<EtatSynchro>) => void,
+  options: { reserver?: boolean; appareil?: string } = {},
+) {
+  const appareil = options.appareil ?? idAppareil()
+  let premiere = true
   const synchro = locale.sync(distante, { live: true, retry: true, back_off_function: (d) => Math.min(d === 0 ? 1000 : d * 2, 30_000) })
   synchro
     .on('change', (info) => {
       surEtat({ etat: 'envoi' })
-      for (const doc of info.change.docs) resoudreConflit(locale, doc._id).catch(() => undefined)
+      const docs = info.change.docs as unknown as Document[]
+      Promise.all(docs.map((doc) => resoudreConflit(locale, doc._id, appareil)))
+        .then(() => (info.direction === 'pull' ? signalerDoublons(locale, docs.filter((d): d is Patient => d.type === 'patient' && !(d as { _deleted?: boolean })._deleted)) : 0))
+        .catch(() => undefined)
     })
-    .on('paused', (err) => surEtat(err ? { etat: 'hors-ligne' } : { etat: 'a-jour', derniere: new Date().toISOString(), erreur: undefined }))
+    .on('paused', (err) => {
+      surEtat(err ? { etat: 'hors-ligne' } : { etat: 'a-jour', derniere: new Date().toISOString(), erreur: undefined })
+      if (err) return
+      if (premiere) {
+        premiere = false
+        resoudreTousLesConflits(locale, appareil).catch(() => undefined)
+      }
+      if (options.reserver) remplirCarnets(locale, distante, (s) => dernierNumeroUtilise(locale, s), appareil).catch(() => undefined)
+    })
     .on('active', () => surEtat({ etat: 'envoi' }))
     .on('denied', (err) => surEtat({ etat: 'erreur', erreur: expliquerErreur(err) }))
     .on('error', (err) => surEtat({ etat: 'erreur', erreur: expliquerErreur(err) }))
@@ -144,7 +169,9 @@ export function demarrerSynchro() {
     const r = reglages[c]
     if (!r?.actif || verifierAdresse(r.adresse)) continue
     changerEtat(c, { etat: 'connexion', erreur: undefined })
-    encours[c] = relier(ouvrirBase(), baseDistante(r), (e) => changerEtat(c, e))
+    // Les carnets de numéros se réservent sur le relais Wi-Fi (ou sur la copie en ligne s'il n'y a pas de relais).
+    const reserver = c === 'relais' || !reglages.relais?.actif
+    encours[c] = relier(ouvrirBase(), baseDistante(r), (e) => changerEtat(c, e), { reserver })
   }
 }
 

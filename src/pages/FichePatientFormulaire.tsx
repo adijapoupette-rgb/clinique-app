@@ -5,6 +5,7 @@ import { useSaisieEnCours } from '../components/BoutonRetour'
 import { LecteurCarte } from '../components/LecteurCarte'
 import { Carte, Chargement, Champ, ChoixBoutons } from '../components/ui'
 import { enregistrer, preparerBase, prochainNumeroDossier } from '../db/base'
+import { idAppareil } from '../db/carnets'
 import { useDocument, useListe } from '../db/hooks'
 import { listeAssureurs, memoriserAssureur } from '../assureurs'
 import type { ListeAssureurs, ModeAdmission, Patient } from '../db/types'
@@ -73,12 +74,13 @@ function Formulaire({ existant }: { existant: Patient | null }) {
       const db = await preparerBase()
       let base
       if (existant) {
-        base = { _id: existant._id, _rev: existant._rev, numeroDossier: existant.numeroDossier, creeLe: existant.creeLe, antecedents: existant.antecedents }
+        base = { _id: existant._id, _rev: existant._rev, numeroDossier: existant.numeroDossier, creeLe: existant.creeLe, antecedents: existant.antecedents, appareil: existant.appareil }
       } else {
         const numero = await prochainNumeroDossier(db)
-        base = { _id: `patient:${numero}`, numeroDossier: numero, creeLe: new Date().toISOString() }
+        base = { _id: `patient:${numero}`, numeroDossier: numero, creeLe: new Date().toISOString(), appareil: idAppareil() }
       }
-      const patient = await enregistrer(db, patientDepuisFormulaire(f, base))
+      const differentDe = [...new Set([...(existant?.differentDe ?? []), ...semblables.map((p) => p._id)])]
+      const patient = await enregistrer(db, { ...patientDepuisFormulaire(f, base), ...(differentDe.length ? { differentDe } : {}) })
       // « Autre assurance » : elle est gardée pour les prochains patients
       if (f.modeAdmission === 'assurance') await memoriserAssureur(db, f.assureur)
       naviguer(`/patients/${patient.numeroDossier}`, { replace: true })

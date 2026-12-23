@@ -18,12 +18,13 @@ export function rechercherPatients(patients: Patient[], requete: string): Patien
   const queDesChiffres = /^[\d\s+]+$/.test(q)
   if (queDesChiffres && qChiffres.length >= 2) {
     const tel = nettoyerTelephone(q)
-    return patients.filter((p) => p.telephone.includes(tel) || p.numeroDossier.endsWith(qChiffres.padStart(6, '0')))
+    const fin = qChiffres.padStart(6, '0')
+    return patients.filter((p) => p.telephone.includes(tel) || p.numeroDossier.endsWith(fin) || !!p.anciensNumeros?.some((a) => a.endsWith(fin)))
   }
 
   if (/^med-?\d+$/.test(q)) {
     const n = chiffres(q)
-    return patients.filter((p) => p.numeroDossier.endsWith(n.padStart(6, '0')))
+    return patients.filter((p) => p.numeroDossier.endsWith(n.padStart(6, '0')) || !!p.anciensNumeros?.some((a) => a.endsWith(n.padStart(6, '0'))))
   }
 
   const mots = q.split(' ')
@@ -54,6 +55,23 @@ export function doublonsPossibles(
     if (nom && nouveau.dateNaissance && normaliser(p.nom) === nom && p.dateNaissance === nouveau.dateNaissance) return true
     if (nouveau.prenoms.trim() && identitesProches(`${nouveau.nom} ${nouveau.prenoms}`, `${p.nom} ${p.prenoms}`)) return true
     return false
+  })
+}
+
+/**
+ * Doublons presque sûrs, signalés après la synchronisation entre postes : même identité
+ * (même nom et prénoms, ou qui se prononcent pareil) ET même téléphone ou même date de naissance.
+ * Plus strict que doublonsPossibles : une mère et son enfant partagent souvent le même téléphone.
+ */
+export function doublonsProbables(patients: Patient[], p: Patient): Patient[] {
+  const mots = (t: string) => normaliser(t).split(' ').filter(Boolean).sort().join(' ')
+  const identite = mots(`${p.nom} ${p.prenoms}`)
+  return patients.filter((q) => {
+    if (q._id === p._id || p.differentDe?.includes(q._id) || q.differentDe?.includes(p._id)) return false
+    const memeNom = mots(`${q.nom} ${q.prenoms}`) === identite || identitesProches(`${p.nom} ${p.prenoms}`, `${q.nom} ${q.prenoms}`)
+    const memeTel = p.telephone.length === 10 && q.telephone === p.telephone
+    const memeNaissance = !!p.dateNaissance && !p.dateApproximative && !q.dateApproximative && q.dateNaissance === p.dateNaissance
+    return memeNom && (memeTel || memeNaissance)
   })
 }
 
@@ -132,7 +150,7 @@ export function verifierFormulaire(f: FormulairePatient, aujourdhui = new Date()
 /** Construit le patient à enregistrer à partir du formulaire (déjà vérifié). */
 export function patientDepuisFormulaire(
   f: FormulairePatient,
-  base: { _id: string; numeroDossier: string; creeLe: string; _rev?: string; antecedents?: string },
+  base: { _id: string; numeroDossier: string; creeLe: string; _rev?: string; antecedents?: string; appareil?: string },
   aujourdhui = new Date(),
 ): Patient {
   const mode = f.modeAdmission || 'aucun'

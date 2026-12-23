@@ -70,6 +70,12 @@ export type Patient = {
   /** Antécédents médicaux, chirurgicaux, allergies (rempli par le médecin) */
   antecedents?: string
   creeLe: string // date ISO
+  /** L'appareil qui a créé le dossier (pour régler un éventuel numéro en double) */
+  appareil?: string
+  /** Dossiers que l'accueil a déclarés « pas la même personne » à l'enregistrement */
+  differentDe?: string[]
+  /** Numéros des dossiers réunis dans celui-ci (on les retrouve encore par la recherche) */
+  anciensNumeros?: string[]
 }
 
 export type StatutRendezVous = 'a-venir' | 'confirme' | 'annule'
@@ -145,6 +151,20 @@ export type Passage = {
 }
 
 /** Garde le dernier numéro de dossier utilisé. */
+/** Une série de numéros partagée entre les appareils. */
+export type Serie = 'dossier' | 'recu'
+
+/** Un « carnet » de 20 numéros réservé sur le relais par un appareil (voir src/db/carnets.ts). */
+export type Carnet = {
+  _id: string // "carnet:dossier:000002" = numéros 41 à 60
+  _rev?: string
+  type: 'carnet'
+  serie: Serie
+  bloc: number
+  appareil: string
+  le: string // date ISO
+}
+
 export type Compteur = {
   _id: 'compteur:dossier' | 'compteur:recu'
   _rev?: string
@@ -177,7 +197,7 @@ export type Notification = {
   lue: boolean
 }
 
-export type Document = Compte | Service | Notification | Prestation | Acte | Paiement | DroitsCaisse | Cloture | Medecin | Patient | RendezVous | Passage | Compteur | ListeAssureurs
+export type Document = Compte | Service | Notification | Prestation | Acte | Paiement | DroitsCaisse | Cloture | Medecin | Patient | RendezVous | Passage | Compteur | Carnet | ListeAssureurs
 
 // ---------- Étape 3 : caisse ----------
 
