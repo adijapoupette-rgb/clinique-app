@@ -7,6 +7,7 @@ import { enregistrer, lister, preparerBase, reinitialiserDonneesTest } from '../
 import type { Compte, Medecin } from '../db/types'
 import { libelleRole, ROLES, type Role } from '../roles'
 import { nomAffiche, verifierIdentite } from '../equipe'
+import { attenteRestante, noterEchec, noterReussite, texteAttente } from '../tentativesCode'
 import { useUtilisateur } from '../utilisateur'
 
 const ICONES: Record<Role, LucideIcon> = { accueil: UserRound, medecin: Stethoscope, laboratoire: Microscope, infirmier: Syringe, proprietaire: BriefcaseMedical }
@@ -114,10 +115,23 @@ function SaisieCode({ compte, role, retour }: { compte: Compte; role: Role; reto
 
   async function valider(e: FormEvent) {
     e.preventDefault()
-    if (!(await codeCorrect(compte, code))) {
-      setErreur('Code incorrect. Réessaie.')
+    // Trop de codes faux : on fait attendre (sinon on pourrait essayer tous les codes un par un).
+    const attente = attenteRestante(compte._id)
+    if (attente > 0) {
+      setErreur(`Trop de codes faux. Attends ${texteAttente(attente)} avant de réessayer.`)
       setCode('')
-    } else if (compte.codeProvisoire) setProvisoire(code) // première connexion : choisir son propre code
+      return
+    }
+    if (!(await codeCorrect(compte, code))) {
+      const bloque = noterEchec(compte._id)
+      setErreur(bloque > 0
+        ? `Trop de codes faux. Attends ${texteAttente(bloque)} avant de réessayer, ou demande à l'administrateur de te donner un nouveau code.`
+        : 'Code incorrect. Réessaie.')
+      setCode('')
+      return
+    }
+    noterReussite(compte._id)
+    if (compte.codeProvisoire) setProvisoire(code) // première connexion : choisir son propre code
     else connecter(utilisateurDuCompte(compte, role))
   }
 

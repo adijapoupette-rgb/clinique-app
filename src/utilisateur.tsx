@@ -61,16 +61,25 @@ export function FournisseurUtilisateur({ children }: { children: ReactNode }) {
   // Déconnexion après 15 minutes d'inactivité (le prochain utilisateur devra taper son code).
   useEffect(() => {
     if (!utilisateur) return
+    let derniereActivite = Date.now()
     let minuterie = setTimeout(deconnecter, DELAI_INACTIVITE_MS)
     const relancer = () => {
+      derniereActivite = Date.now()
       clearTimeout(minuterie)
       minuterie = setTimeout(deconnecter, DELAI_INACTIVITE_MS)
     }
+    // Téléphone ou tablette mis en veille : la minuterie peut être en pause.
+    // Au retour, on regarde l'heure : plus de 15 minutes sans activité = on demande le code.
+    const auRetour = () => {
+      if (document.visibilityState === 'visible' && Date.now() - derniereActivite >= DELAI_INACTIVITE_MS) deconnecter()
+    }
     const evenements = ['pointerdown', 'keydown', 'scroll'] as const
     evenements.forEach((e) => window.addEventListener(e, relancer, { passive: true }))
+    document.addEventListener('visibilitychange', auRetour)
     return () => {
       clearTimeout(minuterie)
       evenements.forEach((e) => window.removeEventListener(e, relancer))
+      document.removeEventListener('visibilitychange', auRetour)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [utilisateur])
